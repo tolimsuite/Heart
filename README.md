@@ -27,9 +27,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/heart-architecture-dark.webp">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/heart-architecture-light.webp">
-    <img src="docs/assets/heart-architecture-light.webp" alt="Heart 架构图：C 端用户与工作台、记忆增强 AI 编排网关、记忆存储与上游 AI 供应商" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/heart-architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/heart-architecture-light.svg">
+    <img src="docs/assets/heart-architecture-light.svg" alt="Heart 架构图：用户工作台、记忆增强 AI 编排网关、上游 AI 供应商与 Memory Store" width="100%">
   </picture>
 </p>
 
