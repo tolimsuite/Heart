@@ -1,0 +1,22 @@
+{
+  "name": "memory",
+  "version": "1.0.0",
+  "description": "Memory admission/TTL/quarantine/promotion/poison rules",
+  "config": {
+    "ttl_days": {
+      "working_memory": 1,
+      "session_memory": 7,
+      "user_profile": 365,
+      "project_memory": 90,
+      "knowledge_memory": 180,
+      "artifact_memory": 30,
+      "negative_memory": 30
+    },
+    "confidence_quarantine_threshold": 0.55,
+    "pollution_quarantine_threshold": 0.65,
+    "promotion_min_confidence": 0.5,
+    "poison_guard_enabled": true,
+    "poison_risk_threshold": 0.7,
+    "batch_write_threshold": 20
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "version": "v1",
+  "models": [
+    {
+      "provider": "mock",
+      "model_name": "seedance-mock-v1",
+      "capabilities": {
+        "max_duration_ms": 10000,
+        "min_duration_ms": 1000,
+        "resolutions": [
+          "720p",
+          "1080p"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": true
+      },
+      "price": {
+        "currency": "placeholder",
+        "per_1k_tokens": 0,
+        "per_second": 0
+      },
+      "rate_limit": {
+        "requests_per_minute": 60,
+        "concurrent_jobs": 1
+      },
+      "region": "local",
+      "version": "v1",
+      "status": "active",
+      "priority": 10
+    },
+    {
+      "provider": "doubao",
+      "model_name": "doubao-seed-1-6",
+      "capabilities": {
+        "max_duration_ms": 60000,
+        "min_duration_ms": 1000,
+        "resolutions": [
+          "720p",
+          "1080p"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false
+      },
+      "price": {
+        "currency": "placeholder",
+        "per_1k_tokens": 0.0008,
+        "per_second": 0
+      },
+      "rate_limit": {
+        "requests_per_minute": 60,
+        "tokens_per_minute": 100000
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 70
+    },
+    {
+      "provider": "seedance",
+      "model_name": "seedance-1-0-pro",
+      "capabilities": {
+        "max_duration_ms": 60000,
+        "min_duration_ms": 1000,
+        "resolutions": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": true
+      },
+      "price": {
+        "currency": "placeholder",
+        "per_1k_tokens": 0,
+        "per_second": 0.02
+      },
+      "rate_limit": {
+        "concurrent_jobs": 5,
+        "requests_per_minute": 30
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 90
+    },
+    {
+      "provider": "seedance",
+      "model_name": "seedance-1-0-lite",
+      "capabilities": {
+        "max_duration_ms": 30000,
+        "min_duration_ms": 1000,
+        "resolutions": [
+          "480p",
+          "720p"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false
+      },
+      "price": {
+        "currency": "placeholder",
+        "per_1k_tokens": 0,
+        "per_second": 0.01
+      },
+      "rate_limit": {
+        "concurrent_jobs": 3,
+        "requests_per_minute": 60
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 50
+    }
+  ],
+  "strategy_defaults": {
+    "default_strategy": "quality",
+    "allow_mock_fallback": true
+  }
+}

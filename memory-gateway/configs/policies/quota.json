@@ -1,0 +1,13 @@
+{
+  "name": "quota",
+  "version": "1.0.0",
+  "description": "Quota/rate limit/routing policy overrides",
+  "config": {
+    "rate_limit_rpm": 600,
+    "quota_max_tokens": 1000000,
+    "quota_max_duration_ms": 3600000,
+    "quota_max_calls": 10000,
+    "model_routing_strategy": "weighted",
+    "model_routing_enabled": false
+  }
+}

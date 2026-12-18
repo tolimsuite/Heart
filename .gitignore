@@ -1,0 +1,20 @@
+# IDE
+.idea/
+.vscode/
+
+# Python build / test artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Local Windows junction mirroring root openspec/ (track only the root copy)
+memory-gateway/openspec/
+
+# Local environment files
+.env
+
+# OS files
+.DS_Store
+Thumbs.db

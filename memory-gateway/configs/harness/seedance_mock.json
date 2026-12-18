@@ -1,0 +1,77 @@
+{
+  "product": "seedance_mock",
+  "version": "v1",
+  "model_version": "seedance-mock-v1",
+  "provider": "mock",
+  "capabilities": {
+    "min_duration_ms": 1000,
+    "max_duration_ms": 10000,
+    "duration_ms": {
+      "min": 1000,
+      "max": 10000
+    },
+    "duration": {
+      "min_ms": 1000,
+      "max_ms": 10000
+    },
+    "resolutions": [
+      "720p",
+      "1080p"
+    ],
+    "default_resolution": "1080p",
+    "aspect_ratios": [
+      "16:9",
+      "9:16",
+      "1:1",
+      "4:3"
+    ],
+    "supports_audio": true,
+    "supports_subtitles": true,
+    "max_references": 8
+  },
+  "prompt_template": "Seedance mock harness {harness_version}\nRender a {duration_ms} ms video at {aspect_ratio}, {resolution}.\nSubject: {subject}\nScene: {scene}\nAction: {action}\nCamera: {camera}\nVisual style: {style}\nLighting: {lighting}\nAudio: {audio}\nSubtitles: {subtitles}\nReferences: {references}\nNegative constraints (must avoid): {negative_constraints}\nSync rules: {sync_rules}\nKeep the subject identity, spatial relationships, motion continuity, audio timing, and subtitle timing consistent across the entire shot.",
+  "param_mapping": {
+    "duration_ms": "duration_ms",
+    "aspect_ratio": "aspect_ratio",
+    "resolution": "resolution",
+    "audio": "audio",
+    "subtitles": "subtitles",
+    "negative_constraints": "negative_constraints",
+    "sync_rules": "sync_rules",
+    "references": "references",
+    "camera": "camera",
+    "style": "style"
+  },
+  "negative_constraints": [
+    "违和感",
+    "错位",
+    "音画不同步",
+    "穿模",
+    "闪烁",
+    "多余肢体",
+    "字幕乱码"
+  ],
+  "sync_rules": {
+    "audio_video_sync": true,
+    "audio_subtitle_sync": true,
+    "lip_sync": true,
+    "require_audio_track": true,
+    "subtitle_timing_source": "audio",
+    "max_av_offset_ms": 80,
+    "max_subtitle_offset_ms": 120
+  },
+  "retry_policy": {
+    "max_attempts": 2,
+    "backoff_ms": 500,
+    "retry_on": [
+      "quality_gate_fail",
+      "provider_timeout",
+      "transient_provider_error"
+    ]
+  },
+  "is_active": true,
+  "model_name": "seedance-mock-v1",
+  "status": "active",
+  "scope_type": "global",
+  "rollout_ratio": 1
+}

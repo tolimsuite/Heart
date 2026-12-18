@@ -1,0 +1,17 @@
+{
+  "name": "safety",
+  "version": "1.0.0",
+  "description": "Safety/compliance rules and whitelist",
+  "config": {
+    "prompt_injection_guard_enabled": true,
+    "memory_poisoning_guard_enabled": true,
+    "url_fetch_guard_enabled": true,
+    "allowed_hosts": [
+      "localhost",
+      "127.0.0.1"
+    ],
+    "stream_moderation_enabled": false,
+    "stream_chunk_size": 512,
+    "virus_scan_enabled": false
+  }
+}

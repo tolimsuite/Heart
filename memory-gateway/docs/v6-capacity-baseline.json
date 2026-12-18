@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-12-18T02:33:41.692+00:00",
+  "scenario": "single_process_mixed_mock",
+  "iterations": 10,
+  "warmup": 2,
+  "database": "sqlite",
+  "task_engine": "synchronous",
+  "providers": "mock/local",
+  "limitations": "单进程 TestClient 基线，不代表多进程或真实网络/真实模型吞吐；未包含 PostgreSQL/Qdrant/Redis 等外部依赖。",
+  "total_requests": 44,
+  "ok_count": 44,
+  "error_count": 0,
+  "error_codes": [],
+  "throughput_rps": 17.85,
+  "latency_ms": {
+    "p50": 41.816,
+    "p95": 160.903,
+    "p99": 163.978,
+    "max": 163.978
+  },
+  "per_endpoint": {
+    "generation": {
+      "count": 10,
+      "ok_count": 10,
+      "avg_ms": 153.779,
+      "p95_ms": 163.978
+    },
+    "health": {
+      "count": 12,
+      "ok_count": 12,
+      "avg_ms": 2.949,
+      "p95_ms": 3.379
+    },
+    "memory_search": {
+      "count": 10,
+      "ok_count": 10,
+      "avg_ms": 39.407,
+      "p95_ms": 49.656
+    },
+    "memory_write": {
+      "count": 10,
+      "ok_count": 10,
+      "avg_ms": 43.395,
+      "p95_ms": 53.589
+    },
+    "metrics": {
+      "count": 2,
+      "ok_count": 2,
+      "avg_ms": 31.753,
+      "p95_ms": 31.881
+    }
+  }
+}

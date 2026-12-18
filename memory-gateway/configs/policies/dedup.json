@@ -1,0 +1,14 @@
+{
+  "name": "dedup",
+  "version": "1.0.0",
+  "description": "Dedup thresholds (file/text/semantic/segment)",
+  "config": {
+    "duplicate_threshold": 0.9,
+    "suspect_threshold": 0.75,
+    "text_duplicate_threshold": 0.9,
+    "file_duplicate_enabled": true,
+    "video_segment_threshold": 0.85,
+    "semantic_duplicate_threshold": 0.92,
+    "semantic_suspect_threshold": 0.78
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "quality",
+  "version": "1.0.0",
+  "description": "Quality gate thresholds and failure_mode retry actions",
+  "config": {
+    "quality_pass_threshold": 0.8,
+    "quality_suspect_threshold": 0.65,
+    "failure_mode_retry_actions": {
+      "违和感": "rewrite_prompt",
+      "错位": "split_scene",
+      "音画不同步": "regenerate_audio",
+      "穿模": "change_seed",
+      "闪烁": "reduce_motion",
+      "字幕乱码": "re_align_subtitle",
+      "文本幻觉/格式错误": "rewrite_prompt",
+      "图像畸变/OCR乱码": "local_rerun",
+      "音频噪声/静音/时长不匹配": "regenerate_audio",
+      "跨模态不一致": "split_scene",
+      "拆解产物低质": "local_rerun",
+      "内容安全风险": "human_review"
+    }
+  }
+}

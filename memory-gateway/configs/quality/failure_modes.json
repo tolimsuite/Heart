@@ -1,0 +1,104 @@
+{
+  "version": "v1",
+  "description": "V3-3 failure mode -> retry action library",
+  "failure_modes": {
+    "违和感": {
+      "retry_action": "rewrite_prompt",
+      "retryable": true,
+      "priority": 20,
+      "description": "强化约束并重写生成描述"
+    },
+    "错位": {
+      "retry_action": "split_scene",
+      "retryable": true,
+      "priority": 30,
+      "description": "拆分场景/镜头后局部重试"
+    },
+    "音画不同步": {
+      "retry_action": "regenerate_audio",
+      "retryable": true,
+      "priority": 25,
+      "description": "重新生成音频并对齐"
+    },
+    "穿模": {
+      "retry_action": "change_seed",
+      "retryable": true,
+      "priority": 30,
+      "description": "更换随机种子重试"
+    },
+    "闪烁": {
+      "retry_action": "reduce_motion",
+      "retryable": true,
+      "priority": 25,
+      "description": "降低运动幅度重试"
+    },
+    "多余肢体": {
+      "retry_action": "change_seed",
+      "retryable": true,
+      "priority": 30,
+      "description": "更换种子并强化人体约束"
+    },
+    "字幕乱码": {
+      "retry_action": "re_align_subtitle",
+      "retryable": true,
+      "priority": 20,
+      "description": "重新对齐字幕时间轴"
+    },
+    "文本幻觉/格式错误": {
+      "retry_action": "rewrite_prompt",
+      "retryable": true,
+      "priority": 20,
+      "description": "重写 Prompt 并强化格式约束"
+    },
+    "图像畸变/OCR乱码": {
+      "retry_action": "local_rerun",
+      "retryable": true,
+      "priority": 30,
+      "description": "局部重拆/重跑当前片段"
+    },
+    "音频噪声/静音/时长不匹配": {
+      "retry_action": "regenerate_audio",
+      "retryable": true,
+      "priority": 25,
+      "description": "重新生成音频"
+    },
+    "跨模态不一致": {
+      "retry_action": "split_scene",
+      "retryable": true,
+      "priority": 25,
+      "description": "拆分场景并重新对齐跨模态"
+    },
+    "拆解产物低质": {
+      "retry_action": "local_rerun",
+      "retryable": true,
+      "priority": 30,
+      "description": "仅重跑低质量片段"
+    },
+    "上下文不一致": {
+      "retry_action": "re_inject_memory",
+      "retryable": true,
+      "priority": 20,
+      "description": "重新注入记忆上下文"
+    },
+    "内容安全风险": {
+      "retry_action": "human_review",
+      "retryable": false,
+      "priority": 1,
+      "description": "安全合规失败不自动重试"
+    },
+    "配额耗尽": {
+      "retry_action": "human_review",
+      "retryable": false,
+      "priority": 0
+    },
+    "配置错误": {
+      "retry_action": "human_review",
+      "retryable": false,
+      "priority": 0
+    }
+  },
+  "default": {
+    "retry_action": "human_review",
+    "retryable": false
+  }
+}
