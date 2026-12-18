@@ -25,34 +25,13 @@
 
 ## 架构一览
 
-```mermaid
-flowchart LR
-  C["创作端 / 调用方"] -->|"/api/v1/*"| GW["memory-gateway<br/>FastAPI"]
-
-  subgraph CORE["记忆增强编排核心"]
-    ORCH["生成编排 / 任务引擎"]
-    PE["Prompt 解析 → 增强 → 记忆注入<br/>→ Harness → 校验"]
-    MEM["记忆服务"]
-    VD["视频反复拆解"]
-    QG["质量门禁 / 去重"]
-    RT["模型路由 / Provider Adapter"]
-    EV["事件 / Webhook / 审计"]
-    ORCH --> PE
-    ORCH --> MEM
-    ORCH --> VD
-    ORCH --> QG
-    ORCH --> EV
-    PE --> RT
-    QG --> RT
-    MEM --> QG
-    VD --> MEM
-  end
-
-  GW --> ORCH
-  RT --> UP["上游 AI 供应商<br/>豆包 · Seedance · Mock"]
-  MEM --> STORE[("SQLite / PostgreSQL + pgvector<br/>本地对象存储 / S3")]
-  VD --> STORE
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/heart-architecture-dark.webp">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/heart-architecture-light.webp">
+    <img src="docs/assets/heart-architecture-light.webp" alt="Heart 架构图：C 端用户与工作台、记忆增强 AI 编排网关、记忆存储与上游 AI 供应商" width="100%">
+  </picture>
+</p>
 
 > 依赖方向固定为 `api → application → domain ← infrastructure`，`memory-gateway/app/container.py` 是唯一组合根。`ProviderRequest` 不包含 `raw_prompt` 且 `extra="forbid"`，原始 Prompt 不能绕过增强、Harness 与校验直达上游。
 
