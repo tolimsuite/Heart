@@ -1,135 +1,212 @@
-<div align="center">
-
-# Heart
-
-### 记忆增强 AI 编排网关
-
-**让原始 Prompt 经过记忆、增强与质量门禁，再抵达模型。**
-
-![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
-![Local-first](https://img.shields.io/badge/Local--first-SQLite%20%2B%20Mock-16A34A)
-![Status](https://img.shields.io/badge/Status-V7--1-2563EB)
-
-[快速开始](#快速开始) · [能力地图](#能力地图) · [仓库结构](#仓库结构) · [文档导航](#文档导航)
-
-</div>
-
----
-
-**Heart** 位于创作端与上游模型之间：向上承接生成与视频拆解请求，向内完成记忆召回、Prompt 增强、产品 Harness、质量与安全门禁，向下通过可替换的 Provider 适配模型能力。
-
-- **Local-first**：默认 `local` 配置使用 SQLite + Mock Provider + 本地向量/对象存储，不配置密钥、不访问外网也能一键运行。
-- **Memory-native**：记忆不是被动存档，而是贯穿召回、注入、写入准入、隔离候选、反馈、版本更新与遗忘的主动服务。
-- **Spec-driven**：行为以 OpenSpec 为真相源，接口以合约为边界；每次变更都有测试与验收记录。
-
-## 架构一览
+<h1 align="center">Heart</h1>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/heart-architecture-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/heart-architecture-light.svg">
-    <img src="docs/assets/heart-architecture-light.svg" alt="Heart 架构图：用户工作台、记忆增强 AI 编排网关、上游 AI 供应商与 Memory Store" width="100%">
-  </picture>
+  <strong>Memory in every prompt. Guardrails on every result.</strong>
 </p>
 
-> 依赖方向固定为 `api → application → domain ← infrastructure`，`memory-gateway/app/container.py` 是唯一组合根。`ProviderRequest` 不包含 `raw_prompt` 且 `extra="forbid"`，原始 Prompt 不能绕过增强、Harness 与校验直达上游。
+<p align="center">
+  Prompt enrichment, active memory, recursive video decomposition, and quality gates in one gateway.<br>
+  Heart is a self-hosted, local-first AI orchestration gateway between creation tools and upstream models.
+</p>
 
-## 能力地图
+<p align="center">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
+  <img alt="FastAPI 0.115+" src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white">
+  <img alt="Local-first: SQLite and Mock" src="https://img.shields.io/badge/Local--first-SQLite%20%2B%20Mock-16A34A">
+  <img alt="Status: V7-1" src="https://img.shields.io/badge/Status-V7--1-2563EB">
+</p>
 
-| 能力域 | 核心能力 |
-|:--|:--|
-| **generation** | 生成主入口；强制 Prompt 增强与 Harness；质量门禁；幂等、重试与取消 |
-| **prompt-harness** | Prompt 解析、增强、Harness 渲染与校验；版本化、灰度与回滚 |
-| **memory-service** | 召回/注入、写入评估与准入、隔离候选、反馈、遗忘与血缘；时序与混合召回 |
-| **video-decompose** | 可插拔拆解管线，递归/重跑，版本树与差异，取消竞态 |
-| **dedup** | 文件、文本、片段与语义分层去重，人工复核与策略降级 |
-| **quality-gate** | 多模态与跨模态质量门禁、FastGate/DeepJudge、失败模式、校准与影子评估 |
-| **routing-provider** | 模型注册与路由、能力过滤、熔断、配额；Mock/豆包/Seedance 适配器 |
-| **events-webhooks** | 事件总线、Webhook 签名投递、DLQ/replay、画布节点状态同步 |
-| **security-compliance** | 租户隔离、RBAC、API Key、限流、KMS、注入/投毒守卫与合规检查 |
-| **platform-governance** | 配置默认值、迁移、durable 任务队列、策略引擎，以及 `/health` `/metrics` `/alerts` |
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#capabilities">Capabilities</a> ·
+  <a href="#repository-layout">Repository layout</a> ·
+  <a href="#build-and-test">Build and test</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#status-and-scope">Status and scope</a>
+</p>
 
-## 快速开始
+## What is Heart
 
-### 本地运行（默认 local/mock）
+Heart is a memory-enhanced AI orchestration gateway. It sits between creation tools and upstream AI models and handles prompt enrichment, active memory recall and injection, recursive video decomposition, provider routing, multimodal quality gates, and governance behind one HTTP API.
 
-需要 **Python 3.11+**，无需数据库、API Key 或外网。
+By default, Heart runs locally with SQLite, local vector and object storage, and the Mock provider. Optional adapters support PostgreSQL + pgvector, Qdrant, Redis, S3-compatible storage, Doubao, and Seedance. The implementation is a single FastAPI deployment under `memory-gateway/`; it follows `api → application → domain ← infrastructure`, with `memory-gateway/app/container.py` as the only composition root.
 
-```powershell
+## Capabilities
+
+- **Prompt enhancement and product Harness.** Every generation is parsed, enhanced, memory-injected, rendered through the active Harness, validated, and mapped to a provider request. `ProviderRequest` has no `raw_prompt` field and uses `extra="forbid"`.
+- **Active memory.** Hybrid recall and reranking, injection, write evaluation and admission, quarantine and promotion, feedback, versioned updates, forgetting, and lineage. Prompt, Harness, and system content cannot be written back as user memory.
+- **Recursive video decomposition.** A pluggable pipeline goes from preprocessing and scene detection through keyframes, OCR, vision captioning, ASR, summarization, embedding, and recursive or incremental reruns, with version trees, diffs, and cancellation.
+- **Layered deduplication and quality gates.** SHA-256, proven-audit video fingerprints, text similarity, and vector semantics produce reviewable `dedup_relation` records. FastGate runs by default, optional DeepJudge adds deeper evaluation, and failure modes map to retry or review actions.
+- **Routing, tasks, and governance.** Model registry, capability routing, circuit breakers, quotas, sync/queue/durable task engines, idempotency, callbacks, events, signed webhooks and DLQ, tenant isolation, RBAC, API keys, rate limits, policy versions, compliance guards, audit, metrics, alerts, and billing.
+- **Local-first and replaceable.** The default local profile uses SQLite, local vector and object stores, and Mock adapters. When a configured optional backend is unavailable, the gateway records a supported fallback and reports `degraded` in health and metrics rather than pretending to succeed.
+
+## Architecture
+
+```text
+User / Browser (local workstation)
+   │
+   ▼
+┌─────────────────────────────────────────────┐
+│ aid-studio SPA (planned, local canvas)      │
+│ generation node / video node / memory panel │
+└──────────────────────┬──────────────────────┘
+                       ▼ HTTP /api/v1/*, /health, /metrics
+┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ memory-gateway: memory-enhanced AI orchestration gateway                                                        │
+│                                                                                                                 │
+│ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ │
+│ │ Access + security       │ │ Prompt + Harness        │ │ Routing + providers     │ │ Tasks + events          │ │
+│ │ auth · tenants · RBAC   │ │ parse → enhance →       │ │ registry · quota        │ │ queue · worker          │ │
+│ │ rate limits · API keys  │ │ inject → validate →     │ │ circuit breaker         │ │ callbacks · webhooks    │ │
+│ │ injection guards        │ │ Harness → map request   │ │ fallback · mock         │ │ DLQ · retries           │ │
+│ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ │
+│              └───────────────────────────┴─────────────┬─────────────┴───────────────────────────┘              │
+│                                                        ▼                                                        │
+│                                                                                                                 │
+│ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ │
+│ │ Memory service          │ │ Video decomposition     │ │ Governance + dedup      │ │ Quality + safety        │ │
+│ │ hybrid recall · rerank  │ │ preprocess → scenes     │ │ clean · redact · score  │ │ FastGate · DeepJudge    │ │
+│ │ admission · feedback    │ │ keyframes → OCR/ASR     │ │ proven-audit · SHA-256  │ │ cross-modal checks      │ │
+│ │ temporal · quarantine   │ │ caption → summary       │ │ text · semantic dedup   │ │ review · retry          │ │
+│ │ anti-poison guard       │ │ embedding → recursive   │ │ review queue            │ │ compliance · watermark  │ │
+│ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ │
+│              └───────────────────────────┴─────────────┬─────────────┴───────────────────────────┘              │
+│                                                        ▼                                                        │
+│                                                                                                                 │
+│ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ │
+│ │ Policy + evaluation     │ │ Tiering · multimodal KG │ │ Observability + audit   │ │ Compliance + scanning   │ │
+│ │ versions · dry-run      │ │ hot · cold · archive    │ │ health · metrics        │ │ deletion · retention    │ │
+│ │ offline regression      │ │ entities · relations    │ │ alerts · traces         │ │ SSRF · virus scan       │ │
+│ │ shadow evaluation       │ │ graph adapter (local)   │ │ audit · cost            │ │ streaming checks        │ │
+│ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ │
+└──────────────┬───────────────────────────┬───────────────────────────┬───────────────────────────┬──────────────┘
+               ▼                           ▼                           ▼                           ▼
+┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐
+│ PostgreSQL + pgvector   │ │ Redis                   │ │ Object + memory store   │ │ Upstream AI providers   │
+│ metadata · lineage      │ │ cache · rate limits     │ │ Local · MinIO · S3      │ │ Doubao LLM · Seedance   │
+│ vectors · audit         │ │ idempotency · queue     │ │ video · frames · audio  │ │ other models / APIs     │
+│ local default: SQLite   │ │ working memory          │ │ artifacts               │ │ mock fallback           │
+└─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘
+```
+
+`memory-gateway` is a single FastAPI service; only the optional durable-queue worker (`python -m app.worker`) runs in a separate process. `aid-studio` is the planned local-canvas client and is not wired in this repository yet; any HTTP client can call the API directly. PostgreSQL/pgvector, Redis, MinIO/S3, and real model adapters are opt-in, while the `local` profile uses SQLite, local vector and object storage, and Mock adapters. Optional backends that are unavailable fall back explicitly and surface as `degraded`.
+
+The dependency direction is fixed at `api → application → domain ← infrastructure`. `memory-gateway/app/container.py` selects and injects adapters. The provider boundary rejects raw prompts: `ProviderRequest` has no `raw_prompt` field and sets `extra="forbid"`.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `memory-gateway/` | FastAPI service, configuration, migrations, scripts, and tests |
+| `memory-gateway/app/` | API, application services, domain model, infrastructure adapters, and the composition root |
+| `memory-gateway/configs/` | Harness profiles, model registry, versioned policies, and the failure-mode library |
+| `memory-gateway/migrations/` | PostgreSQL migrations 001–012 |
+| `memory-gateway/scripts/` | Demo flows, PostgreSQL migration, production preflight, and capacity probe |
+| `memory-gateway/tests/` | Unit, contract, and integration tests; the e2e directory is reserved |
+| `openspec/` | Behavioral specifications and change records |
+| `docs/` | Engineering standards |
+| `README.md` | Repository homepage |
+
+## Quick start
+
+### Run locally with the default local profile
+
+Requirements: Python 3.11+. The default profile needs no PostgreSQL, Redis, API key, or upstream provider.
+
+```bash
 cd memory-gateway
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1   # macOS/Linux: source .venv/bin/activate
+source .venv/bin/activate    # Windows (PowerShell): .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-打开 <http://127.0.0.1:8000/docs> 查看 Swagger，或访问：
+Open <http://127.0.0.1:8000/docs> for Swagger UI, or use these endpoints:
 
-| 入口 | 地址 |
-|---|---|
-| Swagger / OpenAPI | <http://127.0.0.1:8000/docs> |
-| 健康检查 | <http://127.0.0.1:8000/health> |
-| 指标 | <http://127.0.0.1:8000/metrics> |
-| Prometheus 文本指标 | <http://127.0.0.1:8000/metrics?format=prometheus> |
-| 告警快照 | <http://127.0.0.1:8000/alerts> |
+| Endpoint | Address |
+| --- | --- |
+| API docs / OpenAPI | <http://127.0.0.1:8000/docs> |
+| Health | <http://127.0.0.1:8000/health> |
+| Metrics (JSON) | <http://127.0.0.1:8000/metrics> |
+| Prometheus text metrics | <http://127.0.0.1:8000/metrics?format=prometheus> |
+| Alert snapshot | <http://127.0.0.1:8000/alerts> |
 
-> 默认 `MEMORY_GATEWAY_PROFILE=local`：SQLite + Mock Provider + 本地向量/对象存储。切换生产前先运行 `scripts/production_preflight.py`；真实后端缺失或失败时显式标记 `degraded`，不会伪造成功。
+Local data is written under `memory-gateway/data/`, which is ignored by Git.
 
-### Docker（可选）
+### Run with Docker Compose
 
-```powershell
+```bash
 cd memory-gateway
 docker compose up --build
-# 打开 http://127.0.0.1:18080/docs
 ```
 
-### 验证门禁
+The Compose stack publishes the gateway at <http://127.0.0.1:18080> and keeps its local SQLite, vector, and object data in a named volume. Use the same paths shown above on port `18080`.
 
-```powershell
+## Configuration
+
+Settings are read from `MEMORY_GATEWAY_*` environment variables. See [.env.example](memory-gateway/.env.example) and `memory-gateway/app/config/settings.py` for the full list and defaults.
+
+<details>
+<summary>Core environment variables</summary>
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `MEMORY_GATEWAY_PROFILE` | `local` | Local/mock defaults; `production` or `prod` runs the fail-closed preflight before startup. |
+| `MEMORY_GATEWAY_VECTOR_BACKEND` | `sqlite` | `sqlite`, `json`, `pgvector`, or `qdrant`. |
+| `MEMORY_GATEWAY_DB_URL` | empty | PostgreSQL connection URL when a database-backed backend is enabled. |
+| `MEMORY_GATEWAY_MEMORY_BACKEND` | `local` | `local` or optional `mem0`. |
+| `MEMORY_GATEWAY_OBJECT_STORE` | `local` | `local`, `minio`, or `s3`. |
+| `MEMORY_GATEWAY_TASK_ENGINE` | `synchronous` | `synchronous`, `queue` (in-process), or `durable` (database lease queue with an optional separate worker). |
+| `MEMORY_GATEWAY_PROVIDER` | `mock` | Provider selected for generation; real adapters require explicit configuration. |
+
+</details>
+
+The `local` profile requires no external service. Before serving with `MEMORY_GATEWAY_PROFILE=production` (or `prod`), configure the required backends, secrets, and security switches, then run:
+
+```bash
 cd memory-gateway
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe scripts\demo_flows.py
+python scripts/production_preflight.py
 ```
 
-最新 V7-1 验收记录见 [v7-real-ai-adapters.md](memory-gateway/docs/v7-real-ai-adapters.md)。
+The preflight is fail-closed: when blocking checks fail, the gateway refuses to start before the database is initialized. For PostgreSQL, install the optional dependencies with `pip install -e ".[v2_3]"`, set `MEMORY_GATEWAY_DB_URL`, and apply the numbered migrations with `python scripts/migrate_postgres.py`. For the durable queue, set `MEMORY_GATEWAY_TASK_ENGINE=durable` and run `python -m app.worker` alongside the API when a separate worker process is needed.
 
-## 仓库结构
+Keep credentials in environment variables or a secret manager, never in the repository.
 
-```text
-.
-├── memory-gateway/     # FastAPI 网关、配置、迁移与测试（当前实现主体）
-│   ├── app/            # api / application / domain / infrastructure 四层边界
-│   ├── configs/        # Harness、模型注册、版本化策略、失败模式
-│   ├── docs/           # 架构、契约、设计与验收记录
-│   ├── migrations/     # PostgreSQL 001–012 增量迁移
-│   ├── scripts/        # demo、迁移、preflight、容量探针
-│   └── tests/          # unit / contract / integration / e2e
-├── openspec/           # 行为规范（真相源）与变更记录
-├── docs/               # 工程标准
-└── README.md           # 仓库首页
+## Build and test
+
+```bash
+cd memory-gateway
+python -m pytest -q
+python scripts/demo_flows.py
 ```
 
-## 文档导航
+`pytest` covers unit, contract, and integration tests. `tests/unit/test_architecture.py` enforces the Python layer boundaries, and `scripts/demo_flows.py` exercises the local/mock generation, memory, video, and governance flows. The latest V7-1 acceptance record is [v7-real-ai-adapters.md](memory-gateway/docs/v7-real-ai-adapters.md).
 
-| 想了解什么 | 入口 |
-|---|---|
-| 启动、Demo、API 示例与完整使用说明 | [memory-gateway/README.md](memory-gateway/README.md) |
-| 总体架构、模块职责与选型 | [architecture-overview.md](memory-gateway/docs/architecture-overview.md) |
-| API、字段与组件契约 | [v1-contracts.md](memory-gateway/docs/v1-contracts.md) |
-| 行为真相源与规格索引 | [openspec/specs/README.md](openspec/specs/README.md) |
-| 工程标准与验收门禁 | [docs/engineering-standards.md](docs/engineering-standards.md) |
-| 配置项默认值 | [.env.example](memory-gateway/.env.example) |
-| 变更记录 | [openspec/changes/README.md](openspec/changes/README.md) |
-| V7-1 真实 AI 节点适配器 | [v7-real-ai-adapters.md](memory-gateway/docs/v7-real-ai-adapters.md) |
+## Documentation
 
-## 当前状态与边界
+| What you need | Where to look |
+| --- | --- |
+| Startup, demos, API examples, and full usage | [memory-gateway/README.md](memory-gateway/README.md) |
+| Overall architecture, modules, and design choices | [architecture-overview.md](memory-gateway/docs/architecture-overview.md) |
+| API, field, and component contracts | [v1-contracts.md](memory-gateway/docs/v1-contracts.md) |
+| Behavioral specifications | [openspec/specs/README.md](openspec/specs/README.md) |
+| Engineering standards and quality gates | [docs/engineering-standards.md](docs/engineering-standards.md) |
+| Configuration defaults | [.env.example](memory-gateway/.env.example) |
+| Change records | [openspec/changes/README.md](openspec/changes/README.md) |
+| V7-1 real AI node adapters | [v7-real-ai-adapters.md](memory-gateway/docs/v7-real-ai-adapters.md) |
 
-- 当前实现已从 V1 最小闭环演进至 **V7-1**：包含可观测告警、durable 持久任务队列、数据治理，以及豆包视觉描述/摘要/向量等真实适配器（默认仍为 mock）。
-- 真实模型适配器已通过 `httpx.MockTransport` 契约测试；尚未使用真实 API Key 做联网验收。真实配置只通过环境变量或 Secret Manager 注入。
-- `aid-studio` 的最小接入目前是规范中的规划占位，**尚未接线**，不属于本仓库的现有实现。
-- 开发新行为时先走 OpenSpec 变更流程：`explore → propose → review → apply → verify → archive`，并运行 `pytest -q` 与 `scripts/demo_flows.py` 门禁。
+## Status and scope
 
----
+- The implementation has evolved from the V1 baseline to **V7-1**: a durable task queue, alerting, data governance, and real Doubao vision-caption, summary, and embedding adapters are in place, with Mock still the default.
+- The real model adapters are covered by `httpx.MockTransport` contract tests. They have not yet been verified against the live API with a real key; configuration is injected only through environment variables or a secret manager.
+- `aid-studio` is planned and is not wired in this repository yet. It is not part of the current implementation.
+- New behavior follows the OpenSpec workflow: `explore → propose → review → apply → verify → archive`. Run `python -m pytest -q` and `python scripts/demo_flows.py` from `memory-gateway/` before merging.
 
-<p align="center"><sub>Heart · Memory-enhanced AI orchestration gateway</sub></p>
+## Contributing
+
+Read the [engineering standards](docs/engineering-standards.md) and [OpenSpec configuration](openspec/config.yaml) before changing behavior. Keep specs, contracts, the architecture overview, this README, and `.env.example` in sync with behavior changes, and run the test and demo gates above.
+
+## Security
+
+Report vulnerabilities privately to the repository owners; do not open a public issue with exploit details. Never commit credentials, tokens, private keys, or production data.
