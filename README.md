@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="FastAPI 0.115+" src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white">
   <img alt="Local-first: SQLite and Mock" src="https://img.shields.io/badge/Local--first-SQLite%20%2B%20Mock-16A34A">
@@ -27,7 +28,8 @@
   <a href="#repository-layout">Repository layout</a> ·
   <a href="#build-and-test">Build and test</a> ·
   <a href="#documentation">Documentation</a> ·
-  <a href="#status-and-scope">Status and scope</a>
+  <a href="#status-and-scope">Status and scope</a> ·
+  <a href="#license">License</a>
 </p>
 
 ## What is Heart
@@ -112,6 +114,7 @@ The dependency direction is fixed at `api → application → domain ← infrast
 | `docs/` | Engineering standards |
 | `README.md` | Repository homepage |
 | `README.zh-CN.md` | Simplified Chinese homepage |
+| `LICENSE` | Apache License 2.0 |
 
 ## Quick start
 
@@ -215,3 +218,9 @@ Read the [engineering standards](docs/engineering-standards.md) and [OpenSpec co
 ## Security
 
 Report vulnerabilities privately to the repository owners; do not open a public issue with exploit details. Never commit credentials, tokens, private keys, or production data.
+
+## License
+
+Copyright 2026 ParsonByte.
+
+Heart is licensed under the [Apache License, Version 2.0](LICENSE). You may not use this project except in compliance with the License. See [LICENSE](LICENSE) for the full text.

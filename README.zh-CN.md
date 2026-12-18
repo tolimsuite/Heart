@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="FastAPI 0.115+" src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white">
   <img alt="Local-first: SQLite and Mock" src="https://img.shields.io/badge/Local--first-SQLite%20%2B%20Mock-16A34A">
@@ -27,7 +28,8 @@
   <a href="#仓库结构">仓库结构</a> ·
   <a href="#构建与测试">构建与测试</a> ·
   <a href="#文档">文档</a> ·
-  <a href="#当前状态与范围">当前状态与范围</a>
+  <a href="#当前状态与范围">当前状态与范围</a> ·
+  <a href="#许可证">许可证</a>
 </p>
 
 ## Heart 是什么
@@ -112,6 +114,7 @@ Heart 是一个记忆增强的 AI 编排网关。它位于创作工具与上游 
 | `docs/` | 工程标准 |
 | `README.md` | 英文仓库首页 |
 | `README.zh-CN.md` | 简体中文仓库首页 |
+| `LICENSE` | Apache License 2.0 |
 
 ## 快速开始
 
@@ -215,3 +218,9 @@ python scripts/demo_flows.py
 ## 安全
 
 请私下联系仓库所有者报告安全问题，不要在公开 Issue 中披露利用细节。切勿提交凭据、Token、私钥或生产数据。
+
+## 许可证
+
+Copyright 2026 ParsonByte.
+
+Heart 依据 [Apache License, Version 2.0](LICENSE) 授权。除非遵守许可证条款，否则不得使用本项目；完整许可证文本见 [LICENSE](LICENSE)。
