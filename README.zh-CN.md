@@ -1,0 +1,217 @@
+<h1 align="center">Heart</h1>
+
+<p align="center">
+  <strong>让原始 Prompt 经过记忆、增强与质量门禁，再抵达模型。</strong>
+</p>
+
+<p align="center">
+  Prompt 增强、主动记忆、递归视频拆解与质量门禁，汇聚于一个网关。<br>
+  Heart 是一个自托管、本地优先的 AI 编排网关，连接创作工具与上游模型。
+</p>
+
+<p align="center">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
+  <img alt="FastAPI 0.115+" src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white">
+  <img alt="Local-first: SQLite and Mock" src="https://img.shields.io/badge/Local--first-SQLite%20%2B%20Mock-16A34A">
+  <img alt="Status: V7-1" src="https://img.shields.io/badge/Status-V7--1-2563EB">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.zh-CN.md"><strong>简体中文</strong></a>
+</p>
+
+<p align="center">
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#架构">架构</a> ·
+  <a href="#核心能力">核心能力</a> ·
+  <a href="#仓库结构">仓库结构</a> ·
+  <a href="#构建与测试">构建与测试</a> ·
+  <a href="#文档">文档</a> ·
+  <a href="#当前状态与范围">当前状态与范围</a>
+</p>
+
+## Heart 是什么
+
+Heart 是一个记忆增强的 AI 编排网关。它位于创作工具与上游 AI 模型之间，通过统一的 HTTP API 提供 Prompt 增强、主动记忆召回与注入、递归视频拆解、模型路由、多模态质量门禁与治理能力。
+
+默认情况下，Heart 使用 SQLite、本地向量存储与本地对象存储，以及 Mock Provider 在本地运行。可选适配器支持 PostgreSQL + pgvector、Qdrant、Redis、S3 兼容存储、豆包和 Seedance。当前实现是 `memory-gateway/` 下的单个 FastAPI 服务，遵循 `api → application → domain ← infrastructure` 的依赖方向，并只通过 `memory-gateway/app/container.py` 这一组合根装配依赖。
+
+## 核心能力
+
+- **Prompt 增强与产品 Harness。** 每次生成都会经过解析、增强、记忆注入、由当前 Harness 渲染、校验，再映射为 Provider 请求。`ProviderRequest` 不包含 `raw_prompt` 字段，并设置 `extra="forbid"`。
+- **主动记忆。** 覆盖混合召回与重排、记忆注入、写入评估与准入、隔离与晋升、反馈、版本化更新、遗忘及血缘。Prompt、Harness 与系统内容不能作为用户记忆回写。
+- **递归视频拆解。** 可插拔管线覆盖预处理、场景切分、关键帧、OCR、视觉描述、ASR、摘要、Embedding，以及递归或增量重跑，并支持版本树、差异与取消。
+- **分层去重与质量门禁。** SHA-256、proven-audit 视频指纹、文本相似度与向量语义共同生成可复核的 `dedup_relation` 记录。FastGate 默认运行，可选的 DeepJudge 提供更深入的评估，失败模式会映射到重试或人工复核动作。
+- **路由、任务与治理。** 模型注册表、能力路由、熔断、配额、同步/队列/durable 任务引擎、幂等、回调、事件、签名 Webhook 与 DLQ、租户隔离、RBAC、API Key、限流、策略版本、合规守卫、审计、指标、告警与计费。
+- **本地优先、可替换。** 默认 local 配置使用 SQLite、本地向量与对象存储以及 Mock 适配器。配置的可选后端不可用时，网关会记录受支持的回退，并在健康检查与指标中标记 `degraded`，不会假装成功。
+
+## 架构
+
+```text
+用户 / 浏览器（本地工作台）
+   │
+   ▼
+┌────────────────────────────────────┐
+│ aid-studio SPA（规划中，本地画布） │
+│ 生成节点 / 视频节点 / 记忆面板     │
+└──────────────────┬─────────────────┘
+                   ▼ HTTP /api/v1/*, /health, /metrics
+┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ memory-gateway：记忆增强 AI 编排网关（中间框架层）                                                              │
+│                                                                                                                 │
+│ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ │
+│ │ 接入与安全网关          │ │ Prompt 增强 + Harness   │ │ 模型路由 + 上游适配     │ │ 任务 + 事件引擎         │ │
+│ │ 鉴权 · 租户 · RBAC      │ │ 解析 → 增强 →           │ │ 注册表 · 配额           │ │ 队列 · Worker           │ │
+│ │ 限流 · API Key          │ │ 记忆注入 → 校验         │ │ 熔断器                  │ │ 回调 · Webhook          │ │
+│ │ 注入检测                │ │ Harness → 映射请求      │ │ 回退 · Mock             │ │ DLQ · 重试              │ │
+│ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ │
+│              └───────────────────────────┴─────────────┬─────────────┴───────────────────────────┘              │
+│                                                        ▼                                                        │
+│                                                                                                                 │
+│ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ │
+│ │ 记忆服务                │ │ 视频拆解管线            │ │ 治理 + 分层去重         │ │ 多模态质量与安全        │ │
+│ │ 混合召回 · 重排         │ │ 预处理 → 场景           │ │ 清洗 · 脱敏 · 评分      │ │ FastGate · DeepJudge    │ │
+│ │ 写入评估 · 反馈         │ │ 关键帧 → OCR/ASR        │ │ proven-audit · SHA-256  │ │ 跨模态校验              │ │
+│ │ 时序 · 隔离候选         │ │ 描述 → 摘要             │ │ 文本 · 语义去重         │ │ 复核 · 重试             │ │
+│ │ 防污染守卫              │ │ Embedding → 递归        │ │ 人工复核                │ │ 合规 · 水印             │ │
+│ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ │
+│              └───────────────────────────┴─────────────┬─────────────┴───────────────────────────┘              │
+│                                                        ▼                                                        │
+│                                                                                                                 │
+│ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ │
+│ │ 策略 + 评估             │ │ 冷热分层 · 多模态 KG    │ │ 可观测 + 审计           │ │ 合规 + 扫描             │ │
+│ │ 版本 · dry-run          │ │ 热 · 冷 · 归档          │ │ 健康 · 指标             │ │ 删除 · 保留             │ │
+│ │ 离线回归                │ │ 实体 · 关系             │ │ 告警 · 追踪             │ │ SSRF · 病毒扫描         │ │
+│ │ 影子评估                │ │ 本地图适配器            │ │ 审计 · 成本             │ │ 流式检查                │ │
+│ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ └────────────┬────────────┘ │
+└──────────────┬───────────────────────────┬───────────────────────────┬───────────────────────────┬──────────────┘
+               ▼                           ▼                           ▼                           ▼
+┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐
+│ PostgreSQL + pgvector   │ │ Redis                   │ │ 对象 + 记忆存储         │ │ 上游 AI 供应商          │
+│ 元数据 · 血缘           │ │ 缓存 · 限流             │ │ Local · MinIO · S3      │ │ 豆包 LLM · Seedance     │
+│ 向量 · 审计             │ │ 幂等 · 队列             │ │ 视频 · 帧 · 音频        │ │ 其他模型 / API          │
+│ 默认本地：SQLite        │ │ 工作记忆                │ │ 产物                    │ │ Mock 回退               │
+└─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘
+```
+
+`memory-gateway` 是单个 FastAPI 服务；只有可选 durable 队列的 Worker（`python -m app.worker`）会作为独立进程运行。`aid-studio` 是规划中的本地画布客户端，本仓库尚未接线；任何 HTTP 客户端都可以直接调用 API。PostgreSQL/pgvector、Redis、MinIO/S3 和真实模型适配器都是可选项，而 `local` 配置使用 SQLite、本地向量和对象存储以及 Mock 适配器。可选后端不可用时会显式回退，并以 `degraded` 状态暴露。
+
+依赖方向固定为 `api → application → domain ← infrastructure`。`memory-gateway/app/container.py` 负责选择并注入适配器。Provider 边界会拒绝原始 Prompt：`ProviderRequest` 不含 `raw_prompt` 字段，并设置 `extra="forbid"`。
+
+## 仓库结构
+
+| 路径 | 用途 |
+| --- | --- |
+| `memory-gateway/` | FastAPI 服务、配置、迁移、脚本与测试 |
+| `memory-gateway/app/` | API、应用服务、领域模型、基础设施适配器与组合根 |
+| `memory-gateway/configs/` | Harness 配置、模型注册表、版本化策略与失败模式库 |
+| `memory-gateway/migrations/` | PostgreSQL 迁移 001–012 |
+| `memory-gateway/scripts/` | Demo 流程、PostgreSQL 迁移、生产 preflight 与容量探针 |
+| `memory-gateway/tests/` | 单元、契约与集成测试；e2e 目录预留 |
+| `openspec/` | 行为规范与变更记录 |
+| `docs/` | 工程标准 |
+| `README.md` | 英文仓库首页 |
+| `README.zh-CN.md` | 简体中文仓库首页 |
+
+## 快速开始
+
+### 本地运行（默认 local 配置）
+
+环境要求：Python 3.11+。默认配置无需 PostgreSQL、Redis、API Key 或上游供应商。
+
+```bash
+cd memory-gateway
+python -m venv .venv
+source .venv/bin/activate    # Windows（PowerShell）：.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+打开 <http://127.0.0.1:8000/docs> 查看 Swagger UI，或使用以下入口：
+
+| 入口 | 地址 |
+| --- | --- |
+| API 文档 / OpenAPI | <http://127.0.0.1:8000/docs> |
+| 健康检查 | <http://127.0.0.1:8000/health> |
+| 指标（JSON） | <http://127.0.0.1:8000/metrics> |
+| Prometheus 文本指标 | <http://127.0.0.1:8000/metrics?format=prometheus> |
+| 告警快照 | <http://127.0.0.1:8000/alerts> |
+
+本地数据写入 `memory-gateway/data/`，该目录已被 Git 忽略。
+
+### 使用 Docker Compose 运行
+
+```bash
+cd memory-gateway
+docker compose up --build
+```
+
+Compose 会在 <http://127.0.0.1:18080> 发布网关，并将本地 SQLite、向量与对象数据保存在命名卷中。访问上面的入口时请使用 `18080` 端口。
+
+## 配置
+
+配置项从 `MEMORY_GATEWAY_*` 环境变量读取。完整列表和默认值见 [.env.example](memory-gateway/.env.example) 与 `memory-gateway/app/config/settings.py`。
+
+<details>
+<summary>核心环境变量</summary>
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `MEMORY_GATEWAY_PROFILE` | `local` | 本地 / Mock 默认值；`production` 或 `prod` 会在启动前运行 fail-closed preflight。 |
+| `MEMORY_GATEWAY_VECTOR_BACKEND` | `sqlite` | `sqlite`、`json`、`pgvector` 或 `qdrant`。 |
+| `MEMORY_GATEWAY_DB_URL` | 空 | 启用数据库后端时使用的 PostgreSQL 连接串。 |
+| `MEMORY_GATEWAY_MEMORY_BACKEND` | `local` | `local` 或可选的 `mem0`。 |
+| `MEMORY_GATEWAY_OBJECT_STORE` | `local` | `local`、`minio` 或 `s3`。 |
+| `MEMORY_GATEWAY_TASK_ENGINE` | `synchronous` | `synchronous`、`queue`（进程内）或 `durable`（数据库租约队列，可选择独立 Worker）。 |
+| `MEMORY_GATEWAY_PROVIDER` | `mock` | 生成时使用的 Provider；真实适配器需要显式配置。 |
+
+</details>
+
+`local` 配置不需要任何外部服务。使用 `MEMORY_GATEWAY_PROFILE=production`（或 `prod`）对外提供服务前，请配置所需的后端、密钥和安全开关，然后运行：
+
+```bash
+cd memory-gateway
+python scripts/production_preflight.py
+```
+
+preflight 采用 fail-closed 语义：只要存在阻塞项，网关会在初始化数据库之前拒绝启动。PostgreSQL 场景请用 `pip install -e ".[v2_3]"` 安装可选依赖，设置 `MEMORY_GATEWAY_DB_URL`，再通过 `python scripts/migrate_postgres.py` 应用编号迁移。durable 队列请设置 `MEMORY_GATEWAY_TASK_ENGINE=durable`，并在需要独立 Worker 时与 API 一起运行 `python -m app.worker`。
+
+凭据只应放在环境变量或密钥管理器中，不要提交到仓库。
+
+## 构建与测试
+
+```bash
+cd memory-gateway
+python -m pytest -q
+python scripts/demo_flows.py
+```
+
+`pytest` 覆盖单元、契约和集成测试。`tests/unit/test_architecture.py` 会强制校验 Python 分层边界，`scripts/demo_flows.py` 会跑通本地 / Mock 的生成、记忆、视频与治理流程。最新 V7-1 验收记录见 [v7-real-ai-adapters.md](memory-gateway/docs/v7-real-ai-adapters.md)。
+
+## 文档
+
+| 想了解什么 | 入口 |
+| --- | --- |
+| 启动、Demo、API 示例与完整使用说明 | [memory-gateway/README.md](memory-gateway/README.md) |
+| 总体架构、模块职责与设计选型 | [architecture-overview.md](memory-gateway/docs/architecture-overview.md) |
+| API、字段与组件契约 | [v1-contracts.md](memory-gateway/docs/v1-contracts.md) |
+| 行为规范 | [openspec/specs/README.md](openspec/specs/README.md) |
+| 工程标准与质量门禁 | [docs/engineering-standards.md](docs/engineering-standards.md) |
+| 配置项默认值 | [.env.example](memory-gateway/.env.example) |
+| 变更记录 | [openspec/changes/README.md](openspec/changes/README.md) |
+| V7-1 真实 AI 节点适配器 | [v7-real-ai-adapters.md](memory-gateway/docs/v7-real-ai-adapters.md) |
+
+## 当前状态与范围
+
+- 实现已从 V1 基线演进到 **V7-1**：durable 任务队列、告警、数据治理，以及豆包视觉描述、摘要与向量等真实适配器均已落地，默认仍使用 Mock。
+- 真实模型适配器目前由 `httpx.MockTransport` 契约测试覆盖，尚未使用真实 Key 对线上 API 做联网验收；配置只通过环境变量或密钥管理器注入。
+- `aid-studio` 仍是规划项，本仓库尚未接线，也不属于当前实现。
+- 新增行为遵循 OpenSpec 流程：`explore → propose → review → apply → verify → archive`。合并前请在 `memory-gateway/` 下运行 `python -m pytest -q` 与 `python scripts/demo_flows.py`。
+
+## 参与贡献
+
+修改行为前，请先阅读[工程标准](docs/engineering-standards.md)与 [OpenSpec 配置](openspec/config.yaml)。行为变更需要同步规格、契约、总体架构、两种语言的 README 与 `.env.example`，并运行上面的测试与 Demo 门禁。
+
+## 安全
+
+请私下联系仓库所有者报告安全问题，不要在公开 Issue 中披露利用细节。切勿提交凭据、Token、私钥或生产数据。

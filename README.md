@@ -17,6 +17,10 @@
 </p>
 
 <p align="center">
+  <a href="README.md"><strong>English</strong></a> · <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#capabilities">Capabilities</a> ·
@@ -107,6 +111,7 @@ The dependency direction is fixed at `api → application → domain ← infrast
 | `openspec/` | Behavioral specifications and change records |
 | `docs/` | Engineering standards |
 | `README.md` | Repository homepage |
+| `README.zh-CN.md` | Simplified Chinese homepage |
 
 ## Quick start
 
@@ -205,7 +210,7 @@ python scripts/demo_flows.py
 
 ## Contributing
 
-Read the [engineering standards](docs/engineering-standards.md) and [OpenSpec configuration](openspec/config.yaml) before changing behavior. Keep specs, contracts, the architecture overview, this README, and `.env.example` in sync with behavior changes, and run the test and demo gates above.
+Read the [engineering standards](docs/engineering-standards.md) and [OpenSpec configuration](openspec/config.yaml) before changing behavior. Keep specs, contracts, the architecture overview, both README files, and `.env.example` in sync with behavior changes, and run the test and demo gates above.
 
 ## Security
 
