@@ -188,9 +188,9 @@ preflight 采用 fail-closed 语义：只要存在阻塞项，网关会在初始
 
 凭据只应放在环境变量或密钥管理器中，不要提交到仓库。
 
-### RightHand 集成（上游接口转接）
+### RightHand 集成（Heart 完整 AI 编排）
 
-RightHand 保留文本、图片、音频、视频的模型 SKU、ProviderClient 请求构造与计费；Heart 只按 `route_key` 将已经构造好的上游 HTTP 请求转发至上游，不经过生成编排、Harness 或质量门。服务间调用请设置 `MEMORY_GATEWAY_SERVICE_TOKEN`，并通过 `Authorization: Bearer <token>` 或 `X-API-Key: <token>` 发送；有效 service token 是 RightHand 的业务调用凭据，可用于完整 AI 编排 API，但不能访问配置后台。Heart 不使用租户 RBAC 或 `X-Scopes` 权限校验；`tenant_id` 仅作为可选的数据上下文。
+RightHand 保留业务鉴权、模型 SKU、业务任务、资产与计费；`invocationMode=HEART` 的模型提交现在走 Heart 的 `POST /api/v1/generation/tasks`，由 Heart 执行 Prompt 解析/增强、记忆召回与注入、Harness、Prompt 校验、模型路由、Provider 调用、质量门禁与响应后处理。服务间调用设置 `MEMORY_GATEWAY_SERVICE_TOKEN`（`Authorization: Bearer <token>` 或 `X-API-Key: <token>`）；service token 是业务调用凭据，不能访问配置后台。旧的 `/api/v1/upstream/{route_key}` 仅保留为兼容转接能力，不再是 RightHand 模型调用的主路径。
 
 模型注册表按厂商拆分为 `configs/models/registry.<vendor>.json`（例如 `registry.qwen.json`、`registry.minimax.json`），加载器合并全部 `registry*.json`。条目使用 `modality`、`task` 与 `availability`（`always_on` / `on_demand`）标记用途；首批覆盖 Qwen/Wan/HappyWan、MiniMax、Kling、Seedream、Tencent（Hy/WAND）、DeepSeek 与 Zhipu GLM。Harness 同样按厂商拆分为 `configs/harness/harness.<vendor>.json`，用 `profiles[].product`（例如 `qwen.video`、`minimax.image`、`deepseek.text`）选择；`seedance_mock` 保留兼容。
 

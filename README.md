@@ -188,9 +188,9 @@ The preflight is fail-closed: when blocking checks fail, the gateway refuses to 
 
 Keep credentials in environment variables or a secret manager, never in the repository.
 
-### RightHand integration (upstream HTTP relay)
+### RightHand integration (Heart full AI orchestration)
 
-RightHand keeps the model SKUs, ProviderClient request construction, and billing for text, image, audio, and video; Heart only relays an already-built upstream HTTP request by `route_key`. The relay does not enter generation orchestration, harness, or quality gates. For service-to-service access, set `MEMORY_GATEWAY_SERVICE_TOKEN` and send it as `X-API-Key: <token>` or `Authorization: Bearer <token>`. A valid service token is RightHand’s business caller credential. It can call the full AI orchestration API but cannot access the configuration backoffice. Heart does not use tenant RBAC or `X-Scopes` authorization checks; `tenant_id` is only an optional data context.
+RightHand keeps business authentication, model SKUs, business tasks, assets, and billing; models with `invocationMode=HEART` now submit to Heart `POST /api/v1/generation/tasks`. Heart executes prompt parsing/enhancement, memory recall and injection, Harness rendering, prompt validation, model routing, provider invocation, quality gates, and response post-processing. Service calls use `MEMORY_GATEWAY_SERVICE_TOKEN` (`Authorization: Bearer <token>` or `X-API-Key: <token>`); it is a business caller credential and cannot access the configuration backoffice. The old `/api/v1/upstream/{route_key}` remains only as a compatibility relay and is no longer RightHand’s main model path.
 
 The model registry is split by vendor into `configs/models/registry.<vendor>.json` files (for example `registry.qwen.json` and `registry.minimax.json`); the loader merges every `registry*.json`. Entries use `modality`, `task`, and `availability` (`always_on` / `on_demand`) to describe their purpose. The initial set covers Qwen/Wan/HappyWan, MiniMax, Kling, Seedream, Tencent (Hy/WAND), DeepSeek, and Zhipu GLM. Harness configs are also split into `configs/harness/harness.<vendor>.json` files and selected by `profiles[].product` (for example `qwen.video`, `minimax.image`, `deepseek.text`); `seedance_mock` stays as a compatibility profile.
 
