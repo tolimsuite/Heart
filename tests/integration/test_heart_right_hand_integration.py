@@ -50,6 +50,33 @@ def _add_identity_route(app) -> None:
             "api_key_id": identity.api_key_id,
         }
 
+def _add_mock_route(app) -> str:
+    container = app.state.container
+    route_key = "test:mock-video"
+    entry = ModelEntry(
+        provider="mock",
+        model_name="test-mock-video",
+        route_key=route_key,
+        capabilities=ModelCapabilities(
+            max_duration_ms=10_000,
+            min_duration_ms=1_000,
+            resolutions=["720p", "1080p"],
+            aspect_ratios=["16:9", "9:16", "1:1", "4:3"],
+            supports_audio=True,
+            supports_reference_image=True,
+            supports_first_last_frame=True,
+        ),
+        price={"per_second": 0.01, "per_1k_tokens": 0.0},
+        rate_limit={"requests_per_minute": 60, "concurrent_jobs": 1},
+        priority=10,
+        status="active",
+        region="local",
+    )
+    container.model_registry.models.append(entry)
+    if container.model_router is not None:
+        container.model_router.registry = container.model_registry
+    return route_key
+
 
 def test_model_registry_api_exposes_and_filters_route_key(client) -> None:
     registry = client.get("/api/v1/models/registry")
@@ -58,12 +85,16 @@ def test_model_registry_api_exposes_and_filters_route_key(client) -> None:
     assert body["count"] == len(body["models"]) == len(body["items"])
     assert all(item.get("route_key") for item in body["items"])
     route_keys = {item["model_name"]: item["route_key"] for item in body["items"]}
-    assert route_keys["seedance-mock-v1"] == "right-hand.video.mock"
-    assert route_keys["doubao-seed-1-6"] == "right-hand.text.doubao"
-    assert route_keys["seedance-1-0-pro"] == "right-hand.video.seedance-pro"
-    assert route_keys["seedance-1-0-lite"] == "right-hand.video.seedance-lite"
-
+    assert route_keys["doubao-seed-1-6"] == "volcengine:doubao-seed-1-6"
+    assert route_keys["doubao-seedance-2-5-260628"] == "volcengine:doubao-seedance-2-5-260628"
+    assert route_keys["doubao-seedance-2-5-flash-261115"] == "volcengine:doubao-seedance-2-5-flash-261115"
+    assert route_keys["doubao-seedance-2-0-260128"] == "volcengine:doubao-seedance-2-0-260128"
+    assert route_keys["doubao-seedance-2-0-fast-260128"] == "volcengine:doubao-seedance-2-0-fast-260128"
+    assert route_keys["doubao-seedance-2-0-mini-260615"] == "volcengine:doubao-seedance-2-0-mini-260615"
+    assert route_keys["doubao-seedream-5-5-261028"] == "volcengine:doubao-seedream-5-5-261028"
+    assert "mock" not in {item["provider"] for item in body["items"]}
     by_name = {item["model_name"]: item for item in body["items"]}
+    assert by_name["doubao-seed-1-6"]["vendor"] == "volcengine"
     assert by_name["qwen3-vl-embedding"]["modality"] == "multimodal"
     assert by_name["qwen3-vl-embedding"]["task"] == "multimodal_embedding"
     assert by_name["qwen3-vl-embedding"]["availability"] == "always_on"
@@ -74,18 +105,18 @@ def test_model_registry_api_exposes_and_filters_route_key(client) -> None:
 
     filtered = client.get(
         "/api/v1/models/registry",
-        params={"route_key": "RIGHT-HAND.VIDEO.SEEDANCE-PRO"},
+        params={"route_key": "VOLCENGINE:DOUBAO-SEEDANCE-2-5-260628"},
     )
     assert filtered.status_code == 200
     filtered_body = filtered.json()
     assert filtered_body["count"] == 1
-    assert filtered_body["models"][0]["model_name"] == "seedance-1-0-pro"
+    assert filtered_body["models"][0]["model_name"] == "doubao-seedance-2-5-260628"
     assert filtered_body["items"] == filtered_body["models"]
 
     combined = client.get(
         "/api/v1/models/registry",
         params={
-            "route_key": "right-hand.video.seedance-pro",
+            "route_key": "volcengine:doubao-seedance-2-5-260628",
             "provider": "seedance",
             "status": "active",
         },
@@ -93,42 +124,42 @@ def test_model_registry_api_exposes_and_filters_route_key(client) -> None:
     assert combined["count"] == 1
     assert client.get(
         "/api/v1/models/registry",
-        params={"route_key": "right-hand.video.seedance-pro", "provider": "doubao"},
+        params={"route_key": "volcengine:doubao-seedance-2-5-260628", "provider": "doubao"},
     ).json()["count"] == 0
     assert client.get(
         "/api/v1/models/registry",
-        params={"route_key": "right-hand.video.unknown"},
+        params={"route_key": "volcengine:unknown"},
     ).json()["count"] == 0
     assert client.get(
         "/api/v1/models/registry", params={"provider": "seedance"}
-    ).json()["count"] == 2
+    ).json()["count"] == 5
 
 
 def test_generation_route_key_matching_case_unknown_and_disabled(tmp_path: Path) -> None:
-    # An explicit route_key enables that route-specific selection even when
-    # the legacy global routing default is off.
     disabled_app = create_app(_settings(tmp_path / "disabled"))
+    disabled_route = _add_mock_route(disabled_app)
     with TestClient(disabled_app) as client:
         explicit = client.post(
             "/api/v1/generation/tasks",
-            json={"raw_prompt": PROMPT, "route_key": "right-hand.video.mock"},
+            json={"raw_prompt": PROMPT, "route_key": disabled_route},
         )
         assert explicit.status_code == 200, explicit.text
-        assert explicit.json()["routing"]["preferred_route_key"] == "right-hand.video.mock"
+        assert explicit.json()["routing"]["preferred_route_key"] == disabled_route
 
     enabled_app = create_app(_settings(tmp_path / "enabled", model_routing_enabled=True))
+    route_key = _add_mock_route(enabled_app)
     with TestClient(enabled_app) as client:
         response = client.post(
             "/api/v1/generation/tasks",
-            json={"raw_prompt": PROMPT, "route_key": "right-hand.video.mock"},
+            json={"raw_prompt": PROMPT, "route_key": route_key},
         )
         assert response.status_code == 200, response.text
         body = response.json()
         assert body["routing"]["enabled"] is True
         assert body["routing"]["selected_provider"] == "mock"
         assert body["routing"]["route_target_provider"] == "mock"
-        assert body["routing"]["route_target_model"] == "seedance-mock-v1"
-        assert body["routing"]["preferred_route_key"] == "right-hand.video.mock"
+        assert body["routing"]["route_target_model"] == "test-mock-video"
+        assert body["routing"]["preferred_route_key"] == route_key
         assert body["result"]["usage"] == {}
         attempts = {
             attempt["provider"]: attempt
@@ -140,14 +171,14 @@ def test_generation_route_key_matching_case_unknown_and_disabled(tmp_path: Path)
 
         upper = client.post(
             "/api/v1/generation/tasks",
-            json={"raw_prompt": PROMPT, "route_key": "RIGHT-HAND.VIDEO.MOCK"},
+            json={"raw_prompt": PROMPT, "route_key": route_key.upper()},
         )
         assert upper.status_code == 200, upper.text
         assert upper.json()["routing"]["selected_provider"] == "mock"
 
         unknown = client.post(
             "/api/v1/generation/tasks",
-            json={"raw_prompt": PROMPT, "route_key": "right-hand.video.unknown"},
+            json={"raw_prompt": PROMPT, "route_key": "test:unknown"},
         )
         assert unknown.status_code == 404
         assert unknown.json()["error"]["code"] == "route_key_not_found"
@@ -155,34 +186,36 @@ def test_generation_route_key_matching_case_unknown_and_disabled(tmp_path: Path)
 
 def test_text_generation_via_full_orchestration_without_video_capabilities(tmp_path: Path) -> None:
     app = create_app(_settings(tmp_path, model_routing_enabled=True))
+    route_key = _add_mock_route(app)
     with TestClient(app) as client:
         response = client.post(
             "/api/v1/generation/tasks",
             json={
                 "raw_prompt": "请用一句话问候",
                 "product": "deepseek.text",
-                "route_key": "right-hand.video.mock",
+                "route_key": route_key,
             },
         )
         assert response.status_code == 200, response.text
         body = response.json()
         assert body["status"] in {"succeeded", "succeeded_with_suspect"}
-        assert body["routing"]["preferred_route_key"] == "right-hand.video.mock"
+        assert body["routing"]["preferred_route_key"] == route_key
         assert body["harness"]["version"]
 
 
 def test_route_key_registry_capability_overrides_stale_harness_limit(tmp_path: Path) -> None:
     app = create_app(_settings(tmp_path, model_routing_enabled=True))
+    route_key = _add_mock_route(app)
     with TestClient(app) as client:
         container = app.state.container
         for item in container.model_registry.models:
-            if item.route_key == "right-hand.video.mock":
+            if item.route_key == route_key:
                 item.capabilities.max_duration_ms = 30000
         response = client.post(
             "/api/v1/generation/tasks",
             json={
                 "raw_prompt": PROMPT,
-                "route_key": "right-hand.video.mock",
+                "route_key": route_key,
                 "duration_ms": 30000,
             },
         )
@@ -201,7 +234,7 @@ def test_route_key_does_not_fall_back_to_mock_outside_group(tmp_path: Path) -> N
     with TestClient(app) as client:
         response = client.post(
             "/api/v1/generation/tasks",
-            json={"raw_prompt": PROMPT, "route_key": "right-hand.text.doubao"},
+            json={"raw_prompt": PROMPT, "route_key": "volcengine:doubao-seed-1-6"},
         )
         assert response.status_code == 503, response.text
         error = response.json()["error"]

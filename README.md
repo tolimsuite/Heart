@@ -193,7 +193,7 @@ Keep credentials in environment variables or a secret manager, never in the repo
 
 RightHand keeps business authentication, model SKUs, business tasks, assets, and billing; models with `invocationMode=HEART` now submit to Heart `POST /api/v1/generation/tasks`. Heart executes prompt parsing/enhancement, memory recall and injection, Harness rendering, prompt validation, model routing, provider invocation, quality gates, and response post-processing. Service calls use `MEMORY_GATEWAY_SERVICE_TOKEN` (`Authorization: Bearer <token>` or `X-API-Key: <token>`); it is a business caller credential and cannot access the configuration backoffice. The old `/api/v1/upstream/{route_key}` remains only as a compatibility relay and is no longer RightHand’s main model path.
 
-The model registry is split by vendor into `configs/models/registry.<vendor>.json` files (for example `registry.qwen.json` and `registry.minimax.json`); the loader merges every `registry*.json`. Entries use `modality`, `task`, and `availability` (`always_on` / `on_demand`) to describe their purpose. The initial set covers Qwen/Wan/HappyWan, MiniMax, Kling, Seedream, Tencent (Hy/WAND), DeepSeek, and Zhipu GLM. Harness configs are also split into `configs/harness/harness.<vendor>.json` files and selected by `profiles[].product` (for example `qwen.video`, `minimax.image`, `deepseek.text`); `seedance_mock` stays as a compatibility profile.
+The model registry is split by vendor into `configs/models/registry.<vendor>.json` files (for example `registry.qwen.json` and `registry.minimax.json`); the loader merges every `registry*.json`. Entries use `modality`, `task`, and `availability` (`always_on` / `on_demand`) to describe their purpose. The initial set covers Qwen/Wan/HappyWan, MiniMax, Kling, Volcengine (Doubao text, Seedance 2.5/2.0 video and Seedream image, all with `vendor: "volcengine"`), Tencent (Hy/WAND), DeepSeek, and Zhipu GLM. `provider` is the technical adapter key (for example `doubao`, `seedance` or `seedream`); model ownership is carried by `vendor`. Harness configs are also split into `configs/harness/harness.<vendor>.json` files and selected by `profiles[].product`; an explicit model route uses that entry's `harness_product` (for example `volcengine` video routes use `seedance.video`). The legacy `seedance_mock` profile remains only as a local/test compatibility fallback and no mock model is registered.
 
 Each model entry may also carry `capability_definitions` (camelCase, see the contract in `docs/gateway-guide.md`). This is the authoritative capability, parameter-schema, protocol-binding and parameter-mapping source for RightHand; Heart routing also derives its limits from the same registry. Billing execution, balances, quotes and invoices remain in RightHand, while pricing metadata attached to a capability binding is carried through the definition.
 
@@ -212,10 +212,12 @@ A model entry's `upstream` can set `base_url` or `base_url_env` (an environment 
 ```json
 {
   "provider": "seedance",
-  "model_name": "seedance-1-0-pro",
-  "route_key": "right-hand.video.seedance-pro",
+  "vendor": "volcengine",
+  "model_name": "doubao-seedance-2-5-260628",
+  "route_key": "volcengine:doubao-seedance-2-5-260628",
+  "harness_product": "seedance.video",
   "upstream": {
-    "base_url": "https://your-upstream.example/api/v3",
+    "base_url": "https://ark.cn-beijing.volces.com/api/v3",
     "api_key_env": "SEEDANCE_API_KEY",
     "auth_header": "Authorization",
     "auth_prefix": "Bearer "
@@ -223,7 +225,7 @@ A model entry's `upstream` can set `base_url` or `base_url_env` (an environment 
 }
 ```
 
-Heart exposes `/api/v1/upstream/{route_key}` and `/api/v1/upstream/{route_key}/{upstream_path}` for GET/POST/PUT/PATCH/DELETE. It preserves the method, upstream path, query string, request body, and ordinary headers; replaces the authentication header with the route's upstream credential; strips internal service identity headers and middleware-added tenant/user query parameters; and returns the upstream status, headers, and streamed body. `route_key` resolves to the highest-priority active entry with an `upstream`; unknown route keys return 404, while an unconfigured upstream or missing credential environment variable returns 503. RightHand no longer calls `/api/v1/generation/tasks` for upstream traffic.
+Heart exposes `/api/v1/upstream/{route_key}` and `/api/v1/upstream/{route_key}/{upstream_path}` for GET/POST/PUT/PATCH/DELETE. It preserves the method, upstream path, query string, request body, and ordinary headers; replaces the authentication header with the route's upstream credential; strips internal service identity headers and middleware-added tenant/user query parameters; and returns the upstream status, headers, and streamed body. `route_key` resolves to the highest-priority active entry with an `upstream`; unknown route keys return 404, while an unconfigured upstream or missing credential environment variable returns 503. RightHand's primary model path is `/api/v1/generation/tasks`; `/api/v1/upstream/{route_key}` is retained only as an explicit compatibility relay.
 
 ## Build and test
 

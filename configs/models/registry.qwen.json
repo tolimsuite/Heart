@@ -221,7 +221,8 @@
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
-      }
+      },
+      "harness_product": "qwen.video"
     },
     {
       "provider": "qwen",
@@ -262,7 +263,8 @@
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
-      }
+      },
+      "harness_product": "qwen.video"
     },
     {
       "provider": "qwen",
@@ -308,7 +310,8 @@
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
-      }
+      },
+      "harness_product": "qwen.video"
     },
     {
       "provider": "qwen",
@@ -354,7 +357,8 @@
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
-      }
+      },
+      "harness_product": "qwen.video"
     }
   ]
 }

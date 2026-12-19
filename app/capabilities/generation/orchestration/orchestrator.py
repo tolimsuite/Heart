@@ -265,6 +265,25 @@ class GenerationOrchestrator:
                 return True
         return False
 
+    def _harness_product_for_route(self, request: GenerationTaskRequest) -> str:
+        route_key = str(getattr(request, "route_key", "") or "").strip()
+        if route_key and self.model_registry is not None:
+            entries = [
+                entry
+                for entry in self.model_registry.by_route_key(route_key)
+                if str(getattr(entry, "status", "") or "").strip().casefold()
+                == "active"
+            ]
+            if entries:
+                selected = max(
+                    entries,
+                    key=lambda entry: int(getattr(entry, "priority", 0) or 0),
+                )
+                product = str(getattr(selected, "harness_product", "") or "").strip()
+                if product:
+                    return product
+        return request.product
+
     def _build_routing_context(
         self,
         *,
@@ -753,8 +772,9 @@ class GenerationOrchestrator:
             override_version, override_profile_id = (
                 self._extract_harness_overrides(request)
             )
+            harness_product = self._harness_product_for_route(request)
             selection = self.harness.select(
-                request.product,
+                harness_product,
                 tenant_id=request.tenant_id,
                 user_id=request.user_id,
                 override_version=override_version,

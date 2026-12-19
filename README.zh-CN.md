@@ -193,7 +193,7 @@ preflight 采用 fail-closed 语义：只要存在阻塞项，网关会在初始
 
 RightHand 保留业务鉴权、模型 SKU、业务任务、资产与计费；`invocationMode=HEART` 的模型提交现在走 Heart 的 `POST /api/v1/generation/tasks`，由 Heart 执行 Prompt 解析/增强、记忆召回与注入、Harness、Prompt 校验、模型路由、Provider 调用、质量门禁与响应后处理。服务间调用设置 `MEMORY_GATEWAY_SERVICE_TOKEN`（`Authorization: Bearer <token>` 或 `X-API-Key: <token>`）；service token 是业务调用凭据，不能访问配置后台。旧的 `/api/v1/upstream/{route_key}` 仅保留为兼容转接能力，不再是 RightHand 模型调用的主路径。
 
-模型注册表按厂商拆分为 `configs/models/registry.<vendor>.json`（例如 `registry.qwen.json`、`registry.minimax.json`），加载器合并全部 `registry*.json`。条目使用 `modality`、`task` 与 `availability`（`always_on` / `on_demand`）标记用途；首批覆盖 Qwen/Wan/HappyWan、MiniMax、Kling、Seedream、Tencent（Hy/WAND）、DeepSeek 与 Zhipu GLM。Harness 同样按厂商拆分为 `configs/harness/harness.<vendor>.json`，用 `profiles[].product`（例如 `qwen.video`、`minimax.image`、`deepseek.text`）选择；`seedance_mock` 保留兼容。
+模型注册表按厂商拆分为 `configs/models/registry.<vendor>.json`（例如 `registry.qwen.json`、`registry.minimax.json`），加载器合并全部 `registry*.json`。条目使用 `modality`、`task` 与 `availability`（`always_on` / `on_demand`）标记用途；首批覆盖 Qwen/Wan/HappyWan、MiniMax、Kling、字节跳动/火山引擎（Doubao 文本、Seedance 2.5/2.0 视频与 Seedream 图片统一标记 `vendor: "volcengine"`）、Tencent（Hy/WAND）、DeepSeek 与 Zhipu GLM。`provider` 只是技术适配器键（例如 `doubao`、`seedance`、`seedream`），模型归属由 `vendor` 表示。Harness 同样按厂商拆分为 `configs/harness/harness.<vendor>.json`，用 `profiles[].product` 选择；显式模型路由优先使用该条目的 `harness_product`（例如火山引擎视频路由使用 `seedance.video`）。`seedance_mock` 只保留为本地/测试兼容兜底，不再注册任何 mock 模型。
 
 模型条目还可携带 `capability_definitions`（camelCase，完整字段见 `docs/gateway-guide.md`）。它是 RightHand 模型能力、参数表单、协议绑定和参数映射的唯一权威来源；Heart 路由也从同一份注册表读取约束。余额、报价和计费执行仍归 RightHand，随能力绑定保存的计费元数据只是配置透传，Heart 不执行计费。
 
@@ -212,10 +212,12 @@ python scripts/migrate_right_hand_model_catalog.py --dsn "$RIGHT_HAND_DATABASE_D
 ```json
 {
   "provider": "seedance",
-  "model_name": "seedance-1-0-pro",
-  "route_key": "right-hand.video.seedance-pro",
+  "vendor": "volcengine",
+  "model_name": "doubao-seedance-2-5-260628",
+  "route_key": "volcengine:doubao-seedance-2-5-260628",
+  "harness_product": "seedance.video",
   "upstream": {
-    "base_url": "https://your-upstream.example/api/v3",
+    "base_url": "https://ark.cn-beijing.volces.com/api/v3",
     "api_key_env": "SEEDANCE_API_KEY",
     "auth_header": "Authorization",
     "auth_prefix": "Bearer "
@@ -223,7 +225,7 @@ python scripts/migrate_right_hand_model_catalog.py --dsn "$RIGHT_HAND_DATABASE_D
 }
 ```
 
-Heart 提供 `/api/v1/upstream/{route_key}` 与 `/api/v1/upstream/{route_key}/{upstream_path}` 两个转发入口（GET/POST/PUT/PATCH/DELETE）。它保留方法、上游路径、查询串、请求体和普通请求头，使用对应 `route_key` 的上游凭据覆盖认证头，并丢弃服务身份头与 middleware 添加的 tenant/user 查询参数；上游状态码、响应头与流式响应体会原样返回。`route_key` 取优先级最高的 active 且配置了 `upstream` 的模型条目；未知 route_key 返回 404，无 upstream 配置或缺少上游密钥环境变量返回 503。RightHand 不再经过 `/api/v1/generation/tasks` 调用上游。
+Heart 提供 `/api/v1/upstream/{route_key}` 与 `/api/v1/upstream/{route_key}/{upstream_path}` 两个转发入口（GET/POST/PUT/PATCH/DELETE）。它保留方法、上游路径、查询串、请求体和普通请求头，使用对应 `route_key` 的上游凭据覆盖认证头，并丢弃服务身份头与 middleware 添加的 tenant/user 查询参数；上游状态码、响应头与流式响应体会原样返回。`route_key` 取优先级最高的 active 且配置了 `upstream` 的模型条目；未知 route_key 返回 404，无 upstream 配置或缺少上游密钥环境变量返回 503。RightHand 的主路径是 `/api/v1/generation/tasks`；`/api/v1/upstream/{route_key}` 仅保留为显式兼容转接。
 
 ## 构建与测试
 

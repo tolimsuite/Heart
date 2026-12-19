@@ -68,7 +68,7 @@ def test_models_registry_emits_camel_case_capability_definitions_without_upstrea
                     assert set(mapping) == {"source", "target", "type"}
 
     by_name = {item["model_name"]: item for item in body["models"]}
-    definitions = by_name["seedance-1-0-pro"]["capability_definitions"]
+    definitions = by_name["doubao-seedance-2-5-260628"]["capability_definitions"]
     assert len(definitions) == 1
     definition = definitions[0]
     assert definition["code"] == "video_generation"
@@ -76,13 +76,13 @@ def test_models_registry_emits_camel_case_capability_definitions_without_upstrea
     assert definition["defaultCapability"] is True
     assert definition["enabled"] is True
     assert definition["evidenceStatus"] == "VERIFIED"
-    assert "https://ai.volcengine.com/docs/ark-aihub/2647417" in definition["sourceUrls"]
+    assert "https://docs.volcengine.com/docs/ark/create-video-generation-task-api" in definition["sourceUrls"]
     assert definition["parameters"]
     assert definition["rules"]
 
     binding = definition["bindings"][0]
     assert binding["protocol"] == "seedance-video"
-    assert binding["upstreamModel"] == "doubao-seedance-1-0-pro-250528"
+    assert binding["upstreamModel"] == "doubao-seedance-2-5-260628"
     assert binding["apiSuffix"] == "/contents/generations/tasks"
     assert binding["apiVersion"] == "v3"
     assert binding["taskQuerySuffix"] == "/contents/generations/tasks/{task_id}"
@@ -95,29 +95,29 @@ def test_models_registry_emits_camel_case_capability_definitions_without_upstrea
         for mapping in binding["mappings"]
     )
 
-    assert by_name["seedance-1-0-lite"]["capability_definitions"] == []
+    assert by_name["doubao-seedance-2-5-flash-261115"]["capability_definitions"]
+    assert by_name["doubao-seedance-2-0-260128"]["capability_definitions"]
     assert by_name["doubao-seed-1-6"]["capability_definitions"] == []
-    assert by_name["seedance-1-0-pro"]["relay_ready"] is True
+    assert by_name["doubao-seedance-2-5-260628"]["relay_ready"] is True
 
     filtered = client.get(
         "/api/v1/models/registry",
-        params={"route_key": "RIGHT-HAND.VIDEO.SEEDANCE-PRO"},
+        params={"route_key": "VOLCENGINE:DOUBAO-SEEDANCE-2-5-260628"},
     ).json()
     assert filtered["count"] == 1
     assert filtered["models"][0]["capability_definitions"] == definitions
     assert client.get(
         "/api/v1/models/registry", params={"provider": "seedance"}
-    ).json()["count"] == 2
+    ).json()["count"] == 5
 
 
 def test_registry_to_public_keeps_rich_capability_definitions(client) -> None:
     registry = client.app.state.container.model_registry
     public = registry.to_public()
     items = {item["model_name"]: item for item in public["models"]}
-    definitions = items["seedance-1-0-pro"]["capability_definitions"]
+    definitions = items["doubao-seedance-2-5-260628"]["capability_definitions"]
     assert definitions
     assert definitions[0]["generateMode"] == "text_to_video"
-    assert definitions[0]["bindings"][0]["upstreamModel"] == "doubao-seedance-1-0-pro-250528"
-    assert items["seedance-1-0-lite"]["capability_definitions"] == []
-    assert "route_key" in items["seedance-1-0-pro"]
-    assert "routeKey" not in items["seedance-1-0-pro"]
+    assert definitions[0]["bindings"][0]["upstreamModel"] == "doubao-seedance-2-5-260628"
+    assert "route_key" in items["doubao-seedance-2-5-260628"]
+    assert "routeKey" not in items["doubao-seedance-2-5-260628"]

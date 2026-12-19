@@ -78,14 +78,14 @@ def test_v32_settings_defaults_and_env_parsing(
         get_settings.cache_clear()
 
 
-def test_default_registry_covers_mock_doubao_seedance_and_capabilities(
+def test_default_registry_covers_volcengine_doubao_and_seedance_capabilities(
     tmp_path: Path,
 ) -> None:
     registry = load_model_registry(_settings(tmp_path), DegradationTracker())
     assert registry.degraded is False
     assert registry.source == "config"
     providers = {entry.provider for entry in registry.models}
-    assert {"mock", "doubao", "seedance"}.issubset(providers)
+    assert {"doubao", "seedance"}.issubset(providers)
     for entry in registry.models:
         assert entry.model_name
         assert entry.priority >= 0
@@ -104,7 +104,6 @@ def test_default_registry_covers_mock_doubao_seedance_and_capabilities(
 
     assert builtin_model_registry().models
     assert {entry.provider for entry in builtin_model_registry().models} >= {
-        "mock",
         "doubao",
         "seedance",
     }

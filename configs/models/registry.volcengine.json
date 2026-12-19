@@ -1,0 +1,1665 @@
+{
+  "version": "v1",
+  "vendor": "volcengine",
+  "models": [
+    {
+      "provider": "doubao",
+      "vendor": "volcengine",
+      "model_name": "doubao-seed-1-6",
+      "route_key": "volcengine:doubao-seed-1-6",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "harness_product": "doubao.text",
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "supports_streaming": true
+      },
+      "price": {
+        "currency": "placeholder"
+      },
+      "rate_limit": {
+        "requests_per_minute": 60,
+        "tokens_per_minute": 100000
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 70,
+      "upstream": {
+        "base_url_env": "DOUBAO_BASE_URL",
+        "api_key_env": "DOUBAO_API_KEY"
+      }
+    },
+    {
+      "provider": "seedance",
+      "vendor": "volcengine",
+      "model_name": "doubao-seedance-2-5-260628",
+      "route_key": "volcengine:doubao-seedance-2-5-260628",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "harness_product": "seedance.video",
+      "capabilities": {
+        "max_duration_ms": 30000,
+        "min_duration_ms": 4000,
+        "resolutions": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "21:9",
+          "adaptive"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": true,
+        "input_modalities": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "max_reference_images": 30,
+        "max_reference_videos": 10,
+        "max_reference_audios": 10
+      },
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "视频生成",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/model-list",
+            "https://docs.volcengine.com/docs/ark/create-video-generation-task-api"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "提示词",
+              "description": "描述要生成的视频画面、动作与声音；中文建议不超过500字，英文不超过1000词。",
+              "type": "string",
+              "widget": "textarea",
+              "required": true
+            },
+            {
+              "name": "duration",
+              "label": "时长",
+              "type": "integer",
+              "unit": "second",
+              "required": false,
+              "defaultValue": 5,
+              "minimum": 4,
+              "maximum": 30,
+              "step": 1
+            },
+            {
+              "name": "resolution",
+              "label": "分辨率",
+              "type": "string",
+              "required": false,
+              "defaultValue": "720p",
+              "choices": [
+                "480p",
+                "720p",
+                "1080p",
+                "4k"
+              ]
+            },
+            {
+              "name": "ratio",
+              "label": "画面比例",
+              "type": "string",
+              "required": false,
+              "defaultValue": "adaptive",
+              "choices": [
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16",
+                "21:9",
+                "adaptive"
+              ]
+            },
+            {
+              "name": "first_frame",
+              "label": "首帧图片",
+              "type": "string",
+              "widget": "image",
+              "required": false,
+              "materialRole": "first_frame",
+              "formats": [
+                "jpeg",
+                "png",
+                "webp",
+                "bmp",
+                "tiff",
+                "gif"
+              ]
+            },
+            {
+              "name": "last_frame",
+              "label": "尾帧图片",
+              "type": "string",
+              "widget": "image",
+              "required": false,
+              "materialRole": "last_frame",
+              "formats": [
+                "jpeg",
+                "png",
+                "webp",
+                "bmp",
+                "tiff",
+                "gif"
+              ]
+            },
+            {
+              "name": "generate_audio",
+              "label": "生成音频",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "水印",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [
+            {
+              "label": "有尾帧时必须提供首帧",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "last_frame",
+                  "operator": "present"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "first_frame",
+                  "operator": "required"
+                }
+              ]
+            }
+          ],
+          "presentation": {
+            "supportsTextInput": true,
+            "supportsImageInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seedance-video",
+              "upstreamModel": "doubao-seedance-2-5-260628",
+              "apiSuffix": "/contents/generations/tasks",
+              "apiVersion": "v3",
+              "taskQuerySuffix": "/contents/generations/tasks/{task_id}",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "sizeOptions": [
+                  "480p",
+                  "720p",
+                  "1080p",
+                  "4k"
+                ],
+                "defaultSize": "720p",
+                "aspectRatioOptions": [
+                  "16:9",
+                  "4:3",
+                  "1:1",
+                  "3:4",
+                  "9:16",
+                  "21:9",
+                  "adaptive"
+                ],
+                "defaultAspectRatio": "adaptive",
+                "durationOptions": [
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30
+                ],
+                "defaultDurationSeconds": 5,
+                "supportsAudio": true,
+                "defaultGenerateAudio": true,
+                "maxReferenceImages": 30,
+                "maxReferenceVideos": 10,
+                "maxReferenceAudios": 10,
+                "supportsImageInput": true,
+                "supportsVideoInput": true,
+                "inputModalities": [
+                  "text",
+                  "image",
+                  "video",
+                  "audio"
+                ],
+                "outputModalities": [
+                  "video"
+                ]
+              },
+              "presentation": {
+                "order": 1,
+                "hidden": false
+              },
+              "fixedParameters": {
+                "watermark": false
+              },
+              "parameterMapping": {
+                "prompt": "content",
+                "first_frame": "content",
+                "last_frame": "content",
+                "duration": "duration",
+                "resolution": "resolution",
+                "ratio": "ratio"
+              },
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "content[0].text",
+                  "type": "string"
+                },
+                {
+                  "source": "first_frame",
+                  "target": "content[1].image_url.url",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "integer"
+                },
+                {
+                  "source": "resolution",
+                  "target": "resolution",
+                  "type": "string"
+                },
+                {
+                  "source": "ratio",
+                  "target": "ratio",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "placeholder"
+      },
+      "rate_limit": {
+        "requests_per_minute": 600,
+        "concurrent_jobs": 10
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 100,
+      "upstream": {
+        "base_url_env": "SEEDANCE_BASE_URL",
+        "api_key_env": "SEEDANCE_API_KEY"
+      }
+    },
+    {
+      "provider": "seedance",
+      "vendor": "volcengine",
+      "model_name": "doubao-seedance-2-5-flash-261115",
+      "route_key": "volcengine:doubao-seedance-2-5-flash-261115",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "harness_product": "seedance.video",
+      "capabilities": {
+        "max_duration_ms": 30000,
+        "min_duration_ms": 4000,
+        "resolutions": [
+          "480p",
+          "720p"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "21:9",
+          "adaptive"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": true,
+        "input_modalities": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "max_reference_images": 10,
+        "max_reference_videos": 5,
+        "max_reference_audios": 5
+      },
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "视频生成",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/model-list",
+            "https://docs.volcengine.com/docs/ark/create-video-generation-task-api"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "提示词",
+              "description": "描述要生成的视频画面、动作与声音；中文建议不超过500字，英文不超过1000词。",
+              "type": "string",
+              "widget": "textarea",
+              "required": true
+            },
+            {
+              "name": "duration",
+              "label": "时长",
+              "type": "integer",
+              "unit": "second",
+              "required": false,
+              "defaultValue": 5,
+              "minimum": 4,
+              "maximum": 30,
+              "step": 1
+            },
+            {
+              "name": "resolution",
+              "label": "分辨率",
+              "type": "string",
+              "required": false,
+              "defaultValue": "720p",
+              "choices": [
+                "480p",
+                "720p"
+              ]
+            },
+            {
+              "name": "ratio",
+              "label": "画面比例",
+              "type": "string",
+              "required": false,
+              "defaultValue": "adaptive",
+              "choices": [
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16",
+                "21:9",
+                "adaptive"
+              ]
+            },
+            {
+              "name": "first_frame",
+              "label": "首帧图片",
+              "type": "string",
+              "widget": "image",
+              "required": false,
+              "materialRole": "first_frame",
+              "formats": [
+                "jpeg",
+                "png",
+                "webp",
+                "bmp",
+                "tiff",
+                "gif"
+              ]
+            },
+            {
+              "name": "last_frame",
+              "label": "尾帧图片",
+              "type": "string",
+              "widget": "image",
+              "required": false,
+              "materialRole": "last_frame",
+              "formats": [
+                "jpeg",
+                "png",
+                "webp",
+                "bmp",
+                "tiff",
+                "gif"
+              ]
+            },
+            {
+              "name": "generate_audio",
+              "label": "生成音频",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "水印",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [
+            {
+              "label": "有尾帧时必须提供首帧",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "last_frame",
+                  "operator": "present"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "first_frame",
+                  "operator": "required"
+                }
+              ]
+            }
+          ],
+          "presentation": {
+            "supportsTextInput": true,
+            "supportsImageInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seedance-video",
+              "upstreamModel": "doubao-seedance-2-5-flash-261115",
+              "apiSuffix": "/contents/generations/tasks",
+              "apiVersion": "v3",
+              "taskQuerySuffix": "/contents/generations/tasks/{task_id}",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "sizeOptions": [
+                  "480p",
+                  "720p"
+                ],
+                "defaultSize": "720p",
+                "aspectRatioOptions": [
+                  "16:9",
+                  "4:3",
+                  "1:1",
+                  "3:4",
+                  "9:16",
+                  "21:9",
+                  "adaptive"
+                ],
+                "defaultAspectRatio": "adaptive",
+                "durationOptions": [
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30
+                ],
+                "defaultDurationSeconds": 5,
+                "supportsAudio": true,
+                "defaultGenerateAudio": true,
+                "maxReferenceImages": 10,
+                "maxReferenceVideos": 5,
+                "maxReferenceAudios": 5,
+                "supportsImageInput": true,
+                "supportsVideoInput": true,
+                "inputModalities": [
+                  "text",
+                  "image",
+                  "video",
+                  "audio"
+                ],
+                "outputModalities": [
+                  "video"
+                ]
+              },
+              "presentation": {
+                "order": 1,
+                "hidden": false
+              },
+              "fixedParameters": {
+                "watermark": false
+              },
+              "parameterMapping": {
+                "prompt": "content",
+                "first_frame": "content",
+                "last_frame": "content",
+                "duration": "duration",
+                "resolution": "resolution",
+                "ratio": "ratio"
+              },
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "content[0].text",
+                  "type": "string"
+                },
+                {
+                  "source": "first_frame",
+                  "target": "content[1].image_url.url",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "integer"
+                },
+                {
+                  "source": "resolution",
+                  "target": "resolution",
+                  "type": "string"
+                },
+                {
+                  "source": "ratio",
+                  "target": "ratio",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "placeholder"
+      },
+      "rate_limit": {
+        "requests_per_minute": 600,
+        "concurrent_jobs": 10
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 90,
+      "upstream": {
+        "base_url_env": "SEEDANCE_BASE_URL",
+        "api_key_env": "SEEDANCE_API_KEY"
+      }
+    },
+    {
+      "provider": "seedance",
+      "vendor": "volcengine",
+      "model_name": "doubao-seedance-2-0-260128",
+      "route_key": "volcengine:doubao-seedance-2-0-260128",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "harness_product": "seedance.video",
+      "capabilities": {
+        "max_duration_ms": 15000,
+        "min_duration_ms": 4000,
+        "resolutions": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "21:9",
+          "adaptive"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": true,
+        "input_modalities": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "max_reference_images": 9,
+        "max_reference_videos": 3,
+        "max_reference_audios": 3
+      },
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "视频生成",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/model-list",
+            "https://docs.volcengine.com/docs/ark/create-video-generation-task-api"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "提示词",
+              "description": "描述要生成的视频画面、动作与声音；中文建议不超过500字，英文不超过1000词。",
+              "type": "string",
+              "widget": "textarea",
+              "required": true
+            },
+            {
+              "name": "duration",
+              "label": "时长",
+              "type": "integer",
+              "unit": "second",
+              "required": false,
+              "defaultValue": 5,
+              "minimum": 4,
+              "maximum": 15,
+              "step": 1
+            },
+            {
+              "name": "resolution",
+              "label": "分辨率",
+              "type": "string",
+              "required": false,
+              "defaultValue": "720p",
+              "choices": [
+                "480p",
+                "720p",
+                "1080p",
+                "4k"
+              ]
+            },
+            {
+              "name": "ratio",
+              "label": "画面比例",
+              "type": "string",
+              "required": false,
+              "defaultValue": "adaptive",
+              "choices": [
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16",
+                "21:9",
+                "adaptive"
+              ]
+            },
+            {
+              "name": "first_frame",
+              "label": "首帧图片",
+              "type": "string",
+              "widget": "image",
+              "required": false,
+              "materialRole": "first_frame",
+              "formats": [
+                "jpeg",
+                "png",
+                "webp",
+                "bmp",
+                "tiff",
+                "gif"
+              ]
+            },
+            {
+              "name": "last_frame",
+              "label": "尾帧图片",
+              "type": "string",
+              "widget": "image",
+              "required": false,
+              "materialRole": "last_frame",
+              "formats": [
+                "jpeg",
+                "png",
+                "webp",
+                "bmp",
+                "tiff",
+                "gif"
+              ]
+            },
+            {
+              "name": "generate_audio",
+              "label": "生成音频",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "水印",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [
+            {
+              "label": "有尾帧时必须提供首帧",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "last_frame",
+                  "operator": "present"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "first_frame",
+                  "operator": "required"
+                }
+              ]
+            }
+          ],
+          "presentation": {
+            "supportsTextInput": true,
+            "supportsImageInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seedance-video",
+              "upstreamModel": "doubao-seedance-2-0-260128",
+              "apiSuffix": "/contents/generations/tasks",
+              "apiVersion": "v3",
+              "taskQuerySuffix": "/contents/generations/tasks/{task_id}",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "sizeOptions": [
+                  "480p",
+                  "720p",
+                  "1080p",
+                  "4k"
+                ],
+                "defaultSize": "720p",
+                "aspectRatioOptions": [
+                  "16:9",
+                  "4:3",
+                  "1:1",
+                  "3:4",
+                  "9:16",
+                  "21:9",
+                  "adaptive"
+                ],
+                "defaultAspectRatio": "adaptive",
+                "durationOptions": [
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15
+                ],
+                "defaultDurationSeconds": 5,
+                "supportsAudio": true,
+                "defaultGenerateAudio": true,
+                "maxReferenceImages": 9,
+                "maxReferenceVideos": 3,
+                "maxReferenceAudios": 3,
+                "supportsImageInput": true,
+                "supportsVideoInput": true,
+                "inputModalities": [
+                  "text",
+                  "image",
+                  "video",
+                  "audio"
+                ],
+                "outputModalities": [
+                  "video"
+                ]
+              },
+              "presentation": {
+                "order": 1,
+                "hidden": false
+              },
+              "fixedParameters": {
+                "watermark": false
+              },
+              "parameterMapping": {
+                "prompt": "content",
+                "first_frame": "content",
+                "last_frame": "content",
+                "duration": "duration",
+                "resolution": "resolution",
+                "ratio": "ratio"
+              },
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "content[0].text",
+                  "type": "string"
+                },
+                {
+                  "source": "first_frame",
+                  "target": "content[1].image_url.url",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "integer"
+                },
+                {
+                  "source": "resolution",
+                  "target": "resolution",
+                  "type": "string"
+                },
+                {
+                  "source": "ratio",
+                  "target": "ratio",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "placeholder"
+      },
+      "rate_limit": {
+        "requests_per_minute": 600,
+        "concurrent_jobs": 10
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 80,
+      "upstream": {
+        "base_url_env": "SEEDANCE_BASE_URL",
+        "api_key_env": "SEEDANCE_API_KEY"
+      }
+    },
+    {
+      "provider": "seedance",
+      "vendor": "volcengine",
+      "model_name": "doubao-seedance-2-0-fast-260128",
+      "route_key": "volcengine:doubao-seedance-2-0-fast-260128",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "harness_product": "seedance.video",
+      "capabilities": {
+        "max_duration_ms": 15000,
+        "min_duration_ms": 4000,
+        "resolutions": [
+          "480p",
+          "720p"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "21:9",
+          "adaptive"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": true,
+        "input_modalities": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "max_reference_images": 9,
+        "max_reference_videos": 3,
+        "max_reference_audios": 3
+      },
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "视频生成",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/model-list",
+            "https://docs.volcengine.com/docs/ark/create-video-generation-task-api"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "提示词",
+              "description": "描述要生成的视频画面、动作与声音；中文建议不超过500字，英文不超过1000词。",
+              "type": "string",
+              "widget": "textarea",
+              "required": true
+            },
+            {
+              "name": "duration",
+              "label": "时长",
+              "type": "integer",
+              "unit": "second",
+              "required": false,
+              "defaultValue": 5,
+              "minimum": 4,
+              "maximum": 15,
+              "step": 1
+            },
+            {
+              "name": "resolution",
+              "label": "分辨率",
+              "type": "string",
+              "required": false,
+              "defaultValue": "720p",
+              "choices": [
+                "480p",
+                "720p"
+              ]
+            },
+            {
+              "name": "ratio",
+              "label": "画面比例",
+              "type": "string",
+              "required": false,
+              "defaultValue": "adaptive",
+              "choices": [
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16",
+                "21:9",
+                "adaptive"
+              ]
+            },
+            {
+              "name": "first_frame",
+              "label": "首帧图片",
+              "type": "string",
+              "widget": "image",
+              "required": false,
+              "materialRole": "first_frame",
+              "formats": [
+                "jpeg",
+                "png",
+                "webp",
+                "bmp",
+                "tiff",
+                "gif"
+              ]
+            },
+            {
+              "name": "last_frame",
+              "label": "尾帧图片",
+              "type": "string",
+              "widget": "image",
+              "required": false,
+              "materialRole": "last_frame",
+              "formats": [
+                "jpeg",
+                "png",
+                "webp",
+                "bmp",
+                "tiff",
+                "gif"
+              ]
+            },
+            {
+              "name": "generate_audio",
+              "label": "生成音频",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "水印",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [
+            {
+              "label": "有尾帧时必须提供首帧",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "last_frame",
+                  "operator": "present"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "first_frame",
+                  "operator": "required"
+                }
+              ]
+            }
+          ],
+          "presentation": {
+            "supportsTextInput": true,
+            "supportsImageInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seedance-video",
+              "upstreamModel": "doubao-seedance-2-0-fast-260128",
+              "apiSuffix": "/contents/generations/tasks",
+              "apiVersion": "v3",
+              "taskQuerySuffix": "/contents/generations/tasks/{task_id}",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "sizeOptions": [
+                  "480p",
+                  "720p"
+                ],
+                "defaultSize": "720p",
+                "aspectRatioOptions": [
+                  "16:9",
+                  "4:3",
+                  "1:1",
+                  "3:4",
+                  "9:16",
+                  "21:9",
+                  "adaptive"
+                ],
+                "defaultAspectRatio": "adaptive",
+                "durationOptions": [
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15
+                ],
+                "defaultDurationSeconds": 5,
+                "supportsAudio": true,
+                "defaultGenerateAudio": true,
+                "maxReferenceImages": 9,
+                "maxReferenceVideos": 3,
+                "maxReferenceAudios": 3,
+                "supportsImageInput": true,
+                "supportsVideoInput": true,
+                "inputModalities": [
+                  "text",
+                  "image",
+                  "video",
+                  "audio"
+                ],
+                "outputModalities": [
+                  "video"
+                ]
+              },
+              "presentation": {
+                "order": 1,
+                "hidden": false
+              },
+              "fixedParameters": {
+                "watermark": false
+              },
+              "parameterMapping": {
+                "prompt": "content",
+                "first_frame": "content",
+                "last_frame": "content",
+                "duration": "duration",
+                "resolution": "resolution",
+                "ratio": "ratio"
+              },
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "content[0].text",
+                  "type": "string"
+                },
+                {
+                  "source": "first_frame",
+                  "target": "content[1].image_url.url",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "integer"
+                },
+                {
+                  "source": "resolution",
+                  "target": "resolution",
+                  "type": "string"
+                },
+                {
+                  "source": "ratio",
+                  "target": "ratio",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "placeholder"
+      },
+      "rate_limit": {
+        "requests_per_minute": 600,
+        "concurrent_jobs": 10
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 75,
+      "upstream": {
+        "base_url_env": "SEEDANCE_BASE_URL",
+        "api_key_env": "SEEDANCE_API_KEY"
+      }
+    },
+    {
+      "provider": "seedance",
+      "vendor": "volcengine",
+      "model_name": "doubao-seedance-2-0-mini-260615",
+      "route_key": "volcengine:doubao-seedance-2-0-mini-260615",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "harness_product": "seedance.video",
+      "capabilities": {
+        "max_duration_ms": 15000,
+        "min_duration_ms": 4000,
+        "resolutions": [
+          "480p",
+          "720p"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "21:9",
+          "adaptive"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": true,
+        "input_modalities": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "max_reference_images": 9,
+        "max_reference_videos": 3,
+        "max_reference_audios": 3
+      },
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "视频生成",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/model-list",
+            "https://docs.volcengine.com/docs/ark/create-video-generation-task-api"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "提示词",
+              "description": "描述要生成的视频画面、动作与声音；中文建议不超过500字，英文不超过1000词。",
+              "type": "string",
+              "widget": "textarea",
+              "required": true
+            },
+            {
+              "name": "duration",
+              "label": "时长",
+              "type": "integer",
+              "unit": "second",
+              "required": false,
+              "defaultValue": 5,
+              "minimum": 4,
+              "maximum": 15,
+              "step": 1
+            },
+            {
+              "name": "resolution",
+              "label": "分辨率",
+              "type": "string",
+              "required": false,
+              "defaultValue": "720p",
+              "choices": [
+                "480p",
+                "720p"
+              ]
+            },
+            {
+              "name": "ratio",
+              "label": "画面比例",
+              "type": "string",
+              "required": false,
+              "defaultValue": "adaptive",
+              "choices": [
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16",
+                "21:9",
+                "adaptive"
+              ]
+            },
+            {
+              "name": "first_frame",
+              "label": "首帧图片",
+              "type": "string",
+              "widget": "image",
+              "required": false,
+              "materialRole": "first_frame",
+              "formats": [
+                "jpeg",
+                "png",
+                "webp",
+                "bmp",
+                "tiff",
+                "gif"
+              ]
+            },
+            {
+              "name": "last_frame",
+              "label": "尾帧图片",
+              "type": "string",
+              "widget": "image",
+              "required": false,
+              "materialRole": "last_frame",
+              "formats": [
+                "jpeg",
+                "png",
+                "webp",
+                "bmp",
+                "tiff",
+                "gif"
+              ]
+            },
+            {
+              "name": "generate_audio",
+              "label": "生成音频",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "水印",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [
+            {
+              "label": "有尾帧时必须提供首帧",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "last_frame",
+                  "operator": "present"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "first_frame",
+                  "operator": "required"
+                }
+              ]
+            }
+          ],
+          "presentation": {
+            "supportsTextInput": true,
+            "supportsImageInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seedance-video",
+              "upstreamModel": "doubao-seedance-2-0-mini-260615",
+              "apiSuffix": "/contents/generations/tasks",
+              "apiVersion": "v3",
+              "taskQuerySuffix": "/contents/generations/tasks/{task_id}",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "sizeOptions": [
+                  "480p",
+                  "720p"
+                ],
+                "defaultSize": "720p",
+                "aspectRatioOptions": [
+                  "16:9",
+                  "4:3",
+                  "1:1",
+                  "3:4",
+                  "9:16",
+                  "21:9",
+                  "adaptive"
+                ],
+                "defaultAspectRatio": "adaptive",
+                "durationOptions": [
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15
+                ],
+                "defaultDurationSeconds": 5,
+                "supportsAudio": true,
+                "defaultGenerateAudio": true,
+                "maxReferenceImages": 9,
+                "maxReferenceVideos": 3,
+                "maxReferenceAudios": 3,
+                "supportsImageInput": true,
+                "supportsVideoInput": true,
+                "inputModalities": [
+                  "text",
+                  "image",
+                  "video",
+                  "audio"
+                ],
+                "outputModalities": [
+                  "video"
+                ]
+              },
+              "presentation": {
+                "order": 1,
+                "hidden": false
+              },
+              "fixedParameters": {
+                "watermark": false
+              },
+              "parameterMapping": {
+                "prompt": "content",
+                "first_frame": "content",
+                "last_frame": "content",
+                "duration": "duration",
+                "resolution": "resolution",
+                "ratio": "ratio"
+              },
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "content[0].text",
+                  "type": "string"
+                },
+                {
+                  "source": "first_frame",
+                  "target": "content[1].image_url.url",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "integer"
+                },
+                {
+                  "source": "resolution",
+                  "target": "resolution",
+                  "type": "string"
+                },
+                {
+                  "source": "ratio",
+                  "target": "ratio",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "placeholder"
+      },
+      "rate_limit": {
+        "requests_per_minute": 600,
+        "concurrent_jobs": 10
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 70,
+      "upstream": {
+        "base_url_env": "SEEDANCE_BASE_URL",
+        "api_key_env": "SEEDANCE_API_KEY"
+      }
+    },
+    {
+      "provider": "seedream",
+      "model_name": "doubao-seedream-5-5-261028",
+      "route_key": "volcengine:doubao-seedream-5-5-261028",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "supports_multi_image_edit": true
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "not_configured"
+      },
+      "rate_limit": {
+        "source": "not_configured"
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 0,
+      "upstream": {
+        "api_key_env": "SEEDREAM_API_KEY",
+        "base_url": "https://ark.cn-beijing.volces.com/api/v3"
+      },
+      "vendor": "volcengine",
+      "harness_product": "seedream.image"
+    },
+    {
+      "provider": "seedream",
+      "model_name": "doubao-seedream-5-0-flash-260915",
+      "route_key": "volcengine:doubao-seedream-5-0-flash-260915",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "supports_multi_image_edit": true
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "not_configured"
+      },
+      "rate_limit": {
+        "source": "not_configured"
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 0,
+      "upstream": {
+        "api_key_env": "SEEDREAM_API_KEY",
+        "base_url": "https://ark.cn-beijing.volces.com/api/v3"
+      },
+      "vendor": "volcengine",
+      "harness_product": "seedream.image"
+    },
+    {
+      "provider": "seedream",
+      "model_name": "doubao-seedream-5-0-pro-260628",
+      "route_key": "volcengine:doubao-seedream-5-0-pro-260628",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "supports_multi_image_edit": true
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "not_configured"
+      },
+      "rate_limit": {
+        "source": "not_configured"
+      },
+      "region": "cn-beijing",
+      "version": "v1",
+      "status": "active",
+      "priority": 0,
+      "upstream": {
+        "api_key_env": "SEEDREAM_API_KEY",
+        "base_url": "https://ark.cn-beijing.volces.com/api/v3"
+      },
+      "vendor": "volcengine",
+      "harness_product": "seedream.image"
+    }
+  ]
+}

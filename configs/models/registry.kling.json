@@ -40,7 +40,8 @@
       "upstream": {
         "api_key_env": "KLING_API_KEY",
         "base_url": "https://api-beijing.klingai.com"
-      }
+      },
+      "harness_product": "kling.video"
     },
     {
       "provider": "kling",
@@ -80,7 +81,8 @@
       "upstream": {
         "api_key_env": "KLING_API_KEY",
         "base_url": "https://api-beijing.klingai.com"
-      }
+      },
+      "harness_product": "kling.video"
     }
   ]
 }

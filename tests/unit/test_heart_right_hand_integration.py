@@ -92,10 +92,9 @@ def test_config_and_builtin_registries_share_stable_route_keys(tmp_path: Path) -
     assert registry.degraded is False
     assert registry.source == "config"
     expected = {
-        ("mock", "seedance-mock-v1"): "right-hand.video.mock",
-        ("doubao", "doubao-seed-1-6"): "right-hand.text.doubao",
-        ("seedance", "seedance-1-0-pro"): "right-hand.video.seedance-pro",
-        ("seedance", "seedance-1-0-lite"): "right-hand.video.seedance-lite",
+        ("doubao", "doubao-seed-1-6"): "volcengine:doubao-seed-1-6",
+        ("seedance", "doubao-seedance-2-5-260628"): "volcengine:doubao-seedance-2-5-260628",
+        ("seedance", "doubao-seedance-2-0-260128"): "volcengine:doubao-seedance-2-0-260128",
     }
     configured = {
         (entry.provider, entry.model_name): entry.route_key
@@ -107,8 +106,8 @@ def test_config_and_builtin_registries_share_stable_route_keys(tmp_path: Path) -
         for entry in builtin_model_registry().models
     }
     assert builtin == expected
-    assert registry.has_route_key("RIGHT-HAND.VIDEO.MOCK") is True
-    assert registry.has_route_key("right-hand.unknown") is False
+    assert registry.has_route_key("VOLCENGINE:DOUBAO-SEEDANCE-2-5-260628") is True
+    assert registry.has_route_key("volcengine:unknown") is False
 
 
 def test_router_route_key_filters_candidates_case_insensitively() -> None:

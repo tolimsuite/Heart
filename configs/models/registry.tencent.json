@@ -82,7 +82,8 @@
       "upstream": {
         "api_key_env": "TENCENT_API_KEY",
         "base_url": "https://tokenhub.tencentmaas.com/v1"
-      }
+      },
+      "harness_product": "tencent.image"
     }
   ]
 }

@@ -1,0 +1,35 @@
+{
+  "vendor": "volcengine",
+  "profiles": [
+    {
+      "product": "doubao.text",
+      "version": "v1",
+      "model_version": "doubao-seed-1-6",
+      "model_name": "doubao-seed-1-6",
+      "provider": "doubao",
+      "capabilities": {},
+      "prompt_template": "Doubao text harness {harness_version}\nUser request:\n{raw_prompt}\nNegative constraints (must avoid): {negative_constraints}",
+      "param_mapping": {},
+      "negative_constraints": [
+        "违禁内容",
+        "虚假事实"
+      ],
+      "sync_rules": {
+        "av_sync": "not_applicable"
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "backoff_ms": 500,
+        "retry_on": [
+          "quality_gate_fail",
+          "provider_timeout",
+          "transient_provider_error"
+        ]
+      },
+      "is_active": true,
+      "status": "active",
+      "scope_type": "global",
+      "rollout_ratio": 1
+    }
+  ]
+}

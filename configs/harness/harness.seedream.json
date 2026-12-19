@@ -4,8 +4,8 @@
     {
       "product": "seedream.image",
       "version": "v1",
-      "model_version": "seedream-image-v5.5",
-      "model_name": "seedream-image-v5.5",
+      "model_version": "doubao-seedream-5-5-261028",
+      "model_name": "doubao-seedream-5-5-261028",
       "provider": "seedream",
       "capabilities": {
         "default_resolution": "2K",

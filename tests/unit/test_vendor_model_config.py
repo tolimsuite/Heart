@@ -32,9 +32,9 @@ REQUESTED_MODELS = {
     "minimax-image-h3-highspeed": "minimax",
     "kling-video-v4-flash": "kling",
     "kling-video-v4.5-preview": "kling",
-    "seedream-image-v5.5": "seedream",
-    "seedream-image-v5.0-flash": "seedream",
-    "seedream-image-v5.0-pro": "seedream",
+    "doubao-seedream-5-5-261028": "seedream",
+    "doubao-seedream-5-0-flash-260915": "seedream",
+    "doubao-seedream-5-0-pro-260628": "seedream",
     "hy-image-v3.5-preview": "tencent",
     "wand-asr-v1": "tencent",
     "deepseek-flash": "deepseek",
@@ -50,13 +50,10 @@ VENDOR_FILES = {
     "registry.qwen.json",
     "registry.minimax.json",
     "registry.kling.json",
-    "registry.seedream.json",
     "registry.tencent.json",
     "registry.deepseek.json",
     "registry.zhipu.json",
-    "registry.doubao.json",
-    "registry.seedance.json",
-    "registry.mock.json",
+    "registry.volcengine.json",
 }
 
 
@@ -125,6 +122,8 @@ def test_vendor_harness_files_load_by_product_and_raw_prompt_is_rendered(
         "tencent.image": "tencent",
         "deepseek.text": "deepseek",
         "zhipu.text": "zhipu",
+        "doubao.text": "doubao",
+        "seedance.video": "seedance",
         "seedance_mock": "mock",
     }
     with TestClient(app) as client:

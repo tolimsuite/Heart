@@ -42,7 +42,8 @@
       "upstream": {
         "api_key_env": "ZHIPU_API_KEY",
         "base_url": "https://open.bigmodel.cn/api/paas/v4"
-      }
+      },
+      "harness_product": "zhipu.text"
     }
   ]
 }

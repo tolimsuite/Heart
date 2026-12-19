@@ -43,7 +43,8 @@
       "upstream": {
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
-      }
+      },
+      "harness_product": "minimax.video"
     },
     {
       "provider": "minimax",
@@ -86,7 +87,8 @@
       "upstream": {
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
-      }
+      },
+      "harness_product": "minimax.video"
     },
     {
       "provider": "minimax",
@@ -129,7 +131,8 @@
       "upstream": {
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
-      }
+      },
+      "harness_product": "minimax.video"
     },
     {
       "provider": "minimax",
@@ -172,7 +175,8 @@
       "upstream": {
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
-      }
+      },
+      "harness_product": "minimax.video"
     },
     {
       "provider": "minimax",
@@ -213,7 +217,8 @@
       "upstream": {
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
-      }
+      },
+      "harness_product": "minimax.image"
     },
     {
       "provider": "minimax",
@@ -254,7 +259,8 @@
       "upstream": {
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
-      }
+      },
+      "harness_product": "minimax.image"
     }
   ]
 }
