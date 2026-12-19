@@ -1,0 +1,67 @@
+# Migrations
+
+本目录保存 heart 的 **PostgreSQL 增量迁移**。SQLite 是默认 local 路径，不执行这里的 SQL 文件：其 schema 由 `app/infrastructure/persistence/database.py` 的 `SCHEMA_SQL` 与 `Database.init_schema()` 的 `_ensure_columns` 增量同步。
+
+## 推荐执行方式（V5-2 迁移执行器）
+
+在 `heart/` 目录、安装可选依赖 `pip install -e "[v2_3]"` 并设置 `MEMORY_GATEWAY_DB_URL` 后执行：
+
+```powershell
+.\.venv\Scripts\python.exe scripts\migrate_postgres.py
+# 等价：--url postgresql://...（不输出连接串）
+```
+
+执行器位于 `app/infrastructure/persistence/migrations.py`：按三位编号顺序读取 001–012，在单个事务内只执行 `schema_migration` 尚未记录的版本，每个成功版本都记录到 `schema_migration`；重复运行第二次返回 `applied=[]`、`skipped` 为全部 12 个版本。新库会先执行 001 建立 `schema_migration`（001 也会计入 applied）；旧库只有 001/003/004/005 记录时会补跑并记录 002/006–011。任何已执行 SQL 失败都会回滚当前事务，不写入伪成功版本。
+
+`PostgresDatabase.init_schema()` 在应用启动时只自动执行 001 基线，不会自动执行 002–011；生产/真实 PG 部署**必须先运行上面的迁移执行器**。`PgVectorStore.init_schema()` 的 002 兼容路径保留，但推荐由迁移器统一执行并记录版本。
+
+## 默认 local（SQLite）
+
+- 默认 `MEMORY_GATEWAY_PROFILE=local`、`MEMORY_GATEWAY_DB_URL=`（空）：使用 SQLite，`init_schema()` 自动创建全量表/索引；已有 SQLite 文件通过可重复的 `CREATE TABLE IF NOT EXISTS` 与 `_ensure_columns` 兼容补列。
+- SQLite 为本地开发/测试路径；生产持久化与 pgvector 见下文。
+
+## PostgreSQL 迁移清单（001–012）
+
+所有迁移均只做加法、使用 `IF NOT EXISTS` / 可重复执行；新增列可空或带非空默认值，不改名/不删除既有必需列。执行前备份；回滚只针对本次新增对象（或恢复备份），不得回滚 V1 既有数据。
+
+| 编号 | 文件 | 内容 / 可空与默认策略 | 应用方式 |
+|---|---|---|---|
+| 001 | `001_v2_3_postgres.sql` | V1 核心表 PostgreSQL DDL（`CREATE TABLE IF NOT EXISTS` + 只增列）；无破坏性变更。 | `PostgresDatabase.init_schema()` 在设置 `MEMORY_GATEWAY_DB_URL` 时自动执行。 |
+| 002 | `002_v2_3_pgvector.sql` | 可选 pgvector 扩展与 `vector_index.embedding` 列。 | 迁移执行器（记录 `002_v2_3_pgvector`）；`PgVectorStore.init_schema()` 仍有兼容路径。 |
+| 003 | `003_v2_4_quality_review.sql` | `dedup_relation.human_review_required`，默认 0。 | 迁移执行器按序执行（下同）。 |
+| 004 | `004_v3_memory_intelligence.sql` | `memory_item.confidence`（可空）与时序索引。 | 部署迁移器。 |
+| 005 | `005_v3_2_routing_harness.sql` | 版本化 Harness、生成路由/配额快照相关列（新增列可空或带默认）与 `model_usage` 配额表。 | 部署迁移器。 |
+| 006 | `006_v3_4_eval_feedback_shadow.sql` | 离线评估、校准、人工复核、影子评估表；默认值/可空。 | 部署迁移器。 |
+| 007 | `007_v4_1_tenant_security_billing.sql` | `api_key` 表；`model_usage` 追加 `canvas_id`/`harness_version`/`task_id`（可空）与 `currency`（默认 `USD`）。 | 部署迁移器。 |
+| 008 | `008_v4_2_events_webhooks_canvas.sql` | `event_store`、`event_consumer_receipt`、`event_dlq`、`webhook_subscription`、`event_delivery`、`canvas_node_status`（默认/可空）。 | 部署迁移器。 |
+| 009 | `009_v4_3_compliance_security.sql` | `aigc_provenance`、`compliance_deletion_request`、`data_retention_run`（默认/可空）。 | 部署迁移器。 |
+| 010 | `010_v4_4_policy_storage_graph.sql` | `policy_version`/`policy_activation`、`storage_archive`/`storage_tiering_run`、`kg_entity`/`kg_relation`，以及 5 张受控表的 `storage_tier` 默认 `hot` 列。 | 部署迁移器。 |
+| 011 | `011_v5_1_task_idempotency.sql` | 新增 `idempotency_record`（`status` 默认 `in_progress`；`response_json`/`task_id`/`completed_at` 可空；主键 `tenant_id+operation+idempotency_key`）与 `expires_at` 索引；不改既有表。 | 部署迁移器；回滚见下。 |
+| 012 | `012_v5_3_durable_task_queue.sql` | 新增 `task_queue_job` 持久任务队列（`state`、`attempts`、`max_attempts`、`available_at`、`lease_owner`、`lease_expires_at`、`last_error` 等，均可空或有默认）及 claim 索引；不改既有表。 | 迁移执行器；`task_engine=durable` 使用。 |
+
+### 011 回滚
+
+```sql
+DROP INDEX IF EXISTS idx_idempotency_record_expires_at;
+DROP TABLE IF EXISTS idempotency_record;
+```
+
+仅丢弃幂等缓存（不影响 task_run、generation_task、memory_item、event_store、audit_log）。再次执行 011 可重建该表；运行 `MEMORY_GATEWAY_IDEMPOTENCY_ENABLED=false` 可在不删表的情况下回退生成幂等行为。
+
+### 012 回滚
+
+```sql
+DROP INDEX IF EXISTS idx_task_queue_job_claim;
+DROP TABLE IF EXISTS task_queue_job;
+-- 如需移出版本记录：DELETE FROM schema_migration WHERE version = '012_v5_3_durable_task_queue';
+```
+
+仅丢弃任务队列元数据，不影响 task_run、segment、memory_item、event_store、audit_log 等既有业务数据。回滚前应把 `MEMORY_GATEWAY_TASK_ENGINE` 切回 `synchronous` 或 `queue`；再次执行 012 可重建队列表。
+
+## PostgreSQL 兼容性与可选集成测试补跑
+
+- `MEMORY_GATEWAY_DB_URL` 为空时必须继续使用 SQLite（默认 local/mock 一键运行）；设置后 `PostgresDatabase` 在持久层翻译既有 SQLite 形态 SQL（占位符、`INSERT OR IGNORE/REPLACE`、`datetime('now')`、`rowid`、`user` 保留字等），业务仓储无需改 SQL。
+- 连接/依赖（psycopg）不可用时回退 SQLite，并在 `/health.backends.database` 与 `backend.degraded` 审计中显式 `degraded=true` 与脱敏原因；不得把 SQLite 回退报告为 PostgreSQL 成功。
+- **真实 PostgreSQL/pgvector 验证**：设置 `MEMORY_GATEWAY_TEST_POSTGRES_URL` 后运行 `pytest -o addopts='' -q tests/integration/test_v2_3_optional_backends.py tests/integration/test_v5_2_postgres_readiness.py`。未设置时相关用例按 `skipif` 跳过（本地保持绿灯）；**上线/发布前必须在 PostgreSQL 环境补跑并在交付记录标注结果**，未补跑属于发布阻断项；仅 SQL 翻译单测不能替代真实 PG 验证。已在本机临时 `pgvector/pgvector:pg17` 容器补跑，结果见 [`docs/v5-2-production-readiness.md`](../docs/v5-2-production-readiness.md)。
+- 迁移 001–012 全部执行后，应核对 `schema_migration`、`vector_index.embedding`（启用 pgvector 时）、`idempotency_record`、`task_queue_job` 等对象存在；`/health` 应显示 database 后端 `effective=postgresql` 且无预期外 degraded。
+- pgvector 为可选生产向量后端（需 PostgreSQL 且 `MEMORY_GATEWAY_VECTOR_BACKEND=pgvector`）；`Qdrant` 是另一个可选适配器，不是默认依赖；两者失败都回退本地 `sqlite` 并显式 degraded。迁移前先备份，并按生产 checklist 演练 PITR/恢复。

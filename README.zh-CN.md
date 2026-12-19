@@ -36,7 +36,7 @@
 
 Heart 是一个记忆增强的 AI 编排网关。它位于创作工具与上游 AI 模型之间，通过统一的 HTTP API 提供 Prompt 增强、主动记忆召回与注入、递归视频拆解、模型路由、多模态质量门禁与治理能力。
 
-默认情况下，Heart 使用 SQLite、本地向量存储与本地对象存储，以及 Mock Provider 在本地运行。可选适配器支持 PostgreSQL + pgvector、Qdrant、Redis、S3 兼容存储、豆包和 Seedance。当前实现是 `memory-gateway/` 下的单个 FastAPI 服务，遵循 `api → application → domain ← infrastructure` 的依赖方向，并只通过 `memory-gateway/app/container.py` 这一组合根装配依赖。
+默认情况下，Heart 使用 SQLite、本地向量存储与本地对象存储，以及 Mock Provider 在本地运行。可选适配器支持 PostgreSQL + pgvector、Qdrant、Redis、S3 兼容存储、豆包和 Seedance。当前实现是仓库根目录下的单个 FastAPI 服务，遵循 `api → capabilities → domain ← infrastructure` 的依赖方向，并只通过 `app/core/container.py` 这一组合根装配依赖。
 
 ## 核心能力
 
@@ -59,7 +59,7 @@ Heart 是一个记忆增强的 AI 编排网关。它位于创作工具与上游 
 └──────────────────┬─────────────────┘
                    ▼ HTTP /api/v1/*, /health, /metrics
 ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ memory-gateway：记忆增强 AI 编排网关（中间框架层）                                                              │
+│ Heart：记忆增强 AI 编排网关（中间框架层）                                                              │
 │                                                                                                                 │
 │ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ │
 │ │ 接入与安全网关          │ │ Prompt 增强 + Harness   │ │ 模型路由 + 上游适配     │ │ 任务 + 事件引擎         │ │
@@ -96,22 +96,25 @@ Heart 是一个记忆增强的 AI 编排网关。它位于创作工具与上游 
 └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘
 ```
 
-`memory-gateway` 是单个 FastAPI 服务；只有可选 durable 队列的 Worker（`python -m app.worker`）会作为独立进程运行。`aid-studio` 是规划中的本地画布客户端，本仓库尚未接线；任何 HTTP 客户端都可以直接调用 API。PostgreSQL/pgvector、Redis、MinIO/S3 和真实模型适配器都是可选项，而 `local` 配置使用 SQLite、本地向量和对象存储以及 Mock 适配器。可选后端不可用时会显式回退，并以 `degraded` 状态暴露。
+Heart 是单个 FastAPI 服务；只有可选 durable 队列的 Worker（`python -m app.core.worker`）会作为独立进程运行。`aid-studio` 是规划中的本地画布客户端，本仓库尚未接线；任何 HTTP 客户端都可以直接调用 API。PostgreSQL/pgvector、Redis、MinIO/S3 和真实模型适配器都是可选项，而 `local` 配置使用 SQLite、本地向量和对象存储以及 Mock 适配器。可选后端不可用时会显式回退，并以 `degraded` 状态暴露。
 
-依赖方向固定为 `api → application → domain ← infrastructure`。`memory-gateway/app/container.py` 负责选择并注入适配器。Provider 边界会拒绝原始 Prompt：`ProviderRequest` 不含 `raw_prompt` 字段，并设置 `extra="forbid"`。
+依赖方向固定为 `api → capabilities → domain ← infrastructure`。`app/core/container.py` 负责选择并注入适配器。Provider 边界会拒绝原始 Prompt：`ProviderRequest` 不含 `raw_prompt` 字段，并设置 `extra="forbid"`。
 
 ## 仓库结构
 
 | 路径 | 用途 |
 | --- | --- |
-| `memory-gateway/` | FastAPI 服务、配置、迁移、脚本与测试 |
-| `memory-gateway/app/` | API、应用服务、领域模型、基础设施适配器与组合根 |
-| `memory-gateway/configs/` | Harness 配置、模型注册表、版本化策略与失败模式库 |
-| `memory-gateway/migrations/` | PostgreSQL 迁移 001–012 |
-| `memory-gateway/scripts/` | Demo 流程、PostgreSQL 迁移、生产 preflight 与容量探针 |
-| `memory-gateway/tests/` | 单元、契约与集成测试；e2e 目录预留 |
-| `openspec/` | 行为规范与变更记录 |
-| `docs/` | 工程标准 |
+| `app/api/` | FastAPI 路由、依赖与安全中间件 |
+| `app/capabilities/` | generation / media / memory / governance 四个能力域 |
+| `app/core/` | main、container、worker、config、observability 与组合根 |
+| `app/domain/` | 共享领域模型、端口、策略与错误 |
+| `app/infrastructure/` | 持久化、Provider 适配器、任务队列、缓存、存储与向量 |
+| `configs/` | Harness 配置、模型注册表、版本化策略与失败模式库 |
+| `migrations/` | PostgreSQL 迁移 001–012 |
+| `scripts/` | Demo 流程、PostgreSQL 迁移、生产 preflight 与容量探针 |
+| `tests/` | 单元、契约与集成测试；e2e 目录预留 |
+| `deploy/` | Dockerfile 与 Docker Compose |
+| `docs/` | 使用指南、架构、契约与工程设计文档 |
 | `README.md` | 英文仓库首页 |
 | `README.zh-CN.md` | 简体中文仓库首页 |
 | `LICENSE` | Apache License 2.0 |
@@ -123,11 +126,10 @@ Heart 是一个记忆增强的 AI 编排网关。它位于创作工具与上游 
 环境要求：Python 3.11+。默认配置无需 PostgreSQL、Redis、API Key 或上游供应商。
 
 ```bash
-cd memory-gateway
 python -m venv .venv
 source .venv/bin/activate    # Windows（PowerShell）：.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --reload --port 8000
+python -m uvicorn app.core.main:app --reload --port 8000
 ```
 
 打开 <http://127.0.0.1:8000/docs> 查看 Swagger UI，或使用以下入口：
@@ -140,20 +142,19 @@ python -m uvicorn app.main:app --reload --port 8000
 | Prometheus 文本指标 | <http://127.0.0.1:8000/metrics?format=prometheus> |
 | 告警快照 | <http://127.0.0.1:8000/alerts> |
 
-本地数据写入 `memory-gateway/data/`，该目录已被 Git 忽略。
+本地数据写入 `data/`，该目录已被 Git 忽略。
 
 ### 使用 Docker Compose 运行
 
 ```bash
-cd memory-gateway
-docker compose up --build
+docker compose -f deploy/docker-compose.yml up --build
 ```
 
 Compose 会在 <http://127.0.0.1:18080> 发布网关，并将本地 SQLite、向量与对象数据保存在命名卷中。访问上面的入口时请使用 `18080` 端口。
 
 ## 配置
 
-配置项从 `MEMORY_GATEWAY_*` 环境变量读取。完整列表和默认值见 [.env.example](memory-gateway/.env.example) 与 `memory-gateway/app/config/settings.py`。
+配置项从 `MEMORY_GATEWAY_*` 环境变量读取。完整列表和默认值见 [.env.example](.env.example) 与 `app/core/config/settings.py`。
 
 <details>
 <summary>核心环境变量</summary>
@@ -173,11 +174,10 @@ Compose 会在 <http://127.0.0.1:18080> 发布网关，并将本地 SQLite、向
 `local` 配置不需要任何外部服务。使用 `MEMORY_GATEWAY_PROFILE=production`（或 `prod`）对外提供服务前，请配置所需的后端、密钥和安全开关，然后运行：
 
 ```bash
-cd memory-gateway
 python scripts/production_preflight.py
 ```
 
-preflight 采用 fail-closed 语义：只要存在阻塞项，网关会在初始化数据库之前拒绝启动。PostgreSQL 场景请用 `pip install -e ".[v2_3]"` 安装可选依赖，设置 `MEMORY_GATEWAY_DB_URL`，再通过 `python scripts/migrate_postgres.py` 应用编号迁移。durable 队列请设置 `MEMORY_GATEWAY_TASK_ENGINE=durable`，并在需要独立 Worker 时与 API 一起运行 `python -m app.worker`。
+preflight 采用 fail-closed 语义：只要存在阻塞项，网关会在初始化数据库之前拒绝启动。PostgreSQL 场景请用 `pip install -e ".[v2_3]"` 安装可选依赖，设置 `MEMORY_GATEWAY_DB_URL`，再通过 `python scripts/migrate_postgres.py` 应用编号迁移。durable 队列请设置 `MEMORY_GATEWAY_TASK_ENGINE=durable`，并在需要独立 Worker 时与 API 一起运行 `python -m app.core.worker`。
 
 凭据只应放在环境变量或密钥管理器中，不要提交到仓库。
 
@@ -185,7 +185,7 @@ preflight 采用 fail-closed 语义：只要存在阻塞项，网关会在初始
 
 RightHand 保留文本、图片、音频、视频的模型 SKU、ProviderClient 请求构造与计费；Heart 只按 `route_key` 将已经构造好的上游 HTTP 请求转发至上游，不经过生成编排、Harness 或质量门。服务间调用请设置 `MEMORY_GATEWAY_SERVICE_TOKEN`，并通过 `Authorization: Bearer <token>` 或 `X-API-Key: <token>` 发送；有效 token 被视为 admin 身份，RBAC 与可选的 `X-Scopes` 校验仍然生效。
 
-模型注册表按厂商拆分为 `memory-gateway/configs/models/registry.<vendor>.json`（例如 `registry.qwen.json`、`registry.minimax.json`），加载器合并全部 `registry*.json`。条目使用 `modality`、`task` 与 `availability`（`always_on` / `on_demand`）标记用途；首批覆盖 Qwen/Wan/HappyWan、MiniMax、Kling、Seedream、Tencent（Hy/WAND）、DeepSeek 与 Zhipu GLM。Harness 同样按厂商拆分为 `configs/harness/harness.<vendor>.json`，用 `profiles[].product`（例如 `qwen.video`、`minimax.image`、`deepseek.text`）选择；`seedance_mock` 保留兼容。
+模型注册表按厂商拆分为 `configs/models/registry.<vendor>.json`（例如 `registry.qwen.json`、`registry.minimax.json`），加载器合并全部 `registry*.json`。条目使用 `modality`、`task` 与 `availability`（`always_on` / `on_demand`）标记用途；首批覆盖 Qwen/Wan/HappyWan、MiniMax、Kling、Seedream、Tencent（Hy/WAND）、DeepSeek 与 Zhipu GLM。Harness 同样按厂商拆分为 `configs/harness/harness.<vendor>.json`，用 `profiles[].product`（例如 `qwen.video`、`minimax.image`、`deepseek.text`）选择；`seedance_mock` 保留兼容。
 
 模型条目的 `upstream` 可配置 `base_url` 或 `base_url_env`（指向环境变量）、`api_key_env`，以及可选的 `auth_header`（默认 `Authorization`）、`auth_prefix`（默认 `Bearer `）、`auth_query_param`、`extra_headers` 与 `timeout_seconds`。只保存环境变量名，不把密钥写进 JSON：
 
@@ -208,36 +208,33 @@ Heart 提供 `/api/v1/upstream/{route_key}` 与 `/api/v1/upstream/{route_key}/{u
 ## 构建与测试
 
 ```bash
-cd memory-gateway
 python -m pytest -q
 python scripts/demo_flows.py
 ```
 
-`pytest` 覆盖单元、契约和集成测试。`tests/unit/test_architecture.py` 会强制校验 Python 分层边界，`scripts/demo_flows.py` 会跑通本地 / Mock 的生成、记忆、视频与治理流程。最新 V7-1 验收记录见 [v7-real-ai-adapters.md](memory-gateway/docs/v7-real-ai-adapters.md)。
+`pytest` 覆盖单元、契约和集成测试。`tests/unit/test_architecture.py` 会强制校验 Python 分层边界，`scripts/demo_flows.py` 会跑通本地 / Mock 的生成、记忆、视频与治理流程。最新 V7-1 验收记录见 [v7-real-ai-adapters.md](docs/v7-real-ai-adapters.md)。
 
 ## 文档
 
 | 想了解什么 | 入口 |
 | --- | --- |
-| 启动、Demo、API 示例与完整使用说明 | [memory-gateway/README.md](memory-gateway/README.md) |
-| 总体架构、模块职责与设计选型 | [architecture-overview.md](memory-gateway/docs/architecture-overview.md) |
-| API、字段与组件契约 | [v1-contracts.md](memory-gateway/docs/v1-contracts.md) |
-| 行为规范 | [openspec/specs/README.md](openspec/specs/README.md) |
+| 启动、Demo、API 示例与完整使用说明 | [docs/gateway-guide.md](docs/gateway-guide.md) |
+| 总体架构、模块职责与设计选型 | [architecture-overview.md](docs/architecture-overview.md) |
+| API、字段与组件契约 | [v1-contracts.md](docs/v1-contracts.md) |
 | 工程标准与质量门禁 | [docs/engineering-standards.md](docs/engineering-standards.md) |
-| 配置项默认值 | [.env.example](memory-gateway/.env.example) |
-| 变更记录 | [openspec/changes/README.md](openspec/changes/README.md) |
-| V7-1 真实 AI 节点适配器 | [v7-real-ai-adapters.md](memory-gateway/docs/v7-real-ai-adapters.md) |
+| 配置项默认值 | [.env.example](.env.example) |
+| V7-1 真实 AI 节点适配器 | [v7-real-ai-adapters.md](docs/v7-real-ai-adapters.md) |
 
 ## 当前状态与范围
 
 - 实现已从 V1 基线演进到 **V7-1**：durable 任务队列、告警、数据治理，以及豆包视觉描述、摘要与向量等真实适配器均已落地，默认仍使用 Mock。
 - 真实模型适配器目前由 `httpx.MockTransport` 契约测试覆盖，尚未使用真实 Key 对线上 API 做联网验收；配置只通过环境变量或密钥管理器注入。
 - `aid-studio` 仍是规划项，本仓库尚未接线，也不属于当前实现。
-- 新增行为遵循 OpenSpec 流程：`explore → propose → review → apply → verify → archive`。合并前请在 `memory-gateway/` 下运行 `python -m pytest -q` 与 `python scripts/demo_flows.py`。
+- 合并前请在仓库根目录运行 `python -m pytest -q` 与 `python scripts/demo_flows.py`。
 
 ## 参与贡献
 
-修改行为前，请先阅读[工程标准](docs/engineering-standards.md)与 [OpenSpec 配置](openspec/config.yaml)。行为变更需要同步规格、契约、总体架构、两种语言的 README 与 `.env.example`，并运行上面的测试与 Demo 门禁。
+修改行为前，请先阅读[工程标准](docs/engineering-standards.md)。行为变更需要同步契约、总体架构、两种语言的 README 与 `.env.example`，并运行上面的测试与 Demo 门禁。
 
 ## 安全
 

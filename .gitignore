@@ -9,8 +9,6 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 
-# Local Windows junction mirroring root openspec/ (track only the root copy)
-memory-gateway/openspec/
 
 # Local environment files
 .env
@@ -18,3 +16,8 @@ memory-gateway/openspec/
 # OS files
 .DS_Store
 Thumbs.db
+# Runtime data (from former heart root)
+data/
+*.db
+*.db-shm
+*.db-wal

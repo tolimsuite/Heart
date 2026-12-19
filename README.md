@@ -36,7 +36,7 @@
 
 Heart is a memory-enhanced AI orchestration gateway. It sits between creation tools and upstream AI models and handles prompt enrichment, active memory recall and injection, recursive video decomposition, provider routing, multimodal quality gates, and governance behind one HTTP API.
 
-By default, Heart runs locally with SQLite, local vector and object storage, and the Mock provider. Optional adapters support PostgreSQL + pgvector, Qdrant, Redis, S3-compatible storage, Doubao, and Seedance. The implementation is a single FastAPI deployment under `memory-gateway/`; it follows `api → application → domain ← infrastructure`, with `memory-gateway/app/container.py` as the only composition root.
+By default, Heart runs locally with SQLite, local vector and object storage, and the Mock provider. Optional adapters support PostgreSQL + pgvector, Qdrant, Redis, S3-compatible storage, Doubao, and Seedance. The implementation is a single FastAPI service at the repository root; it follows `api → capabilities → domain ← infrastructure`, with `app/core/container.py` as the only composition root.
 
 ## Capabilities
 
@@ -59,7 +59,7 @@ User / Browser (local workstation)
 └──────────────────────┬──────────────────────┘
                        ▼ HTTP /api/v1/*, /health, /metrics
 ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ memory-gateway: memory-enhanced AI orchestration gateway                                                        │
+│ Heart: memory-enhanced AI orchestration gateway                                                        │
 │                                                                                                                 │
 │ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ │
 │ │ Access + security       │ │ Prompt + Harness        │ │ Routing + providers     │ │ Tasks + events          │ │
@@ -96,22 +96,25 @@ User / Browser (local workstation)
 └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘
 ```
 
-`memory-gateway` is a single FastAPI service; only the optional durable-queue worker (`python -m app.worker`) runs in a separate process. `aid-studio` is the planned local-canvas client and is not wired in this repository yet; any HTTP client can call the API directly. PostgreSQL/pgvector, Redis, MinIO/S3, and real model adapters are opt-in, while the `local` profile uses SQLite, local vector and object storage, and Mock adapters. Optional backends that are unavailable fall back explicitly and surface as `degraded`.
+Heart is a single FastAPI service; only the optional durable-queue worker (`python -m app.core.worker`) runs in a separate process. `aid-studio` is the planned local-canvas client and is not wired in this repository yet; any HTTP client can call the API directly. PostgreSQL/pgvector, Redis, MinIO/S3, and real model adapters are opt-in, while the `local` profile uses SQLite, local vector and object storage, and Mock adapters. Optional backends that are unavailable fall back explicitly and surface as `degraded`.
 
-The dependency direction is fixed at `api → application → domain ← infrastructure`. `memory-gateway/app/container.py` selects and injects adapters. The provider boundary rejects raw prompts: `ProviderRequest` has no `raw_prompt` field and sets `extra="forbid"`.
+The dependency direction is fixed at `api → capabilities → domain ← infrastructure`. `app/core/container.py` selects and injects adapters. The provider boundary rejects raw prompts: `ProviderRequest` has no `raw_prompt` field and sets `extra="forbid"`.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `memory-gateway/` | FastAPI service, configuration, migrations, scripts, and tests |
-| `memory-gateway/app/` | API, application services, domain model, infrastructure adapters, and the composition root |
-| `memory-gateway/configs/` | Harness profiles, model registry, versioned policies, and the failure-mode library |
-| `memory-gateway/migrations/` | PostgreSQL migrations 001–012 |
-| `memory-gateway/scripts/` | Demo flows, PostgreSQL migration, production preflight, and capacity probe |
-| `memory-gateway/tests/` | Unit, contract, and integration tests; the e2e directory is reserved |
-| `openspec/` | Behavioral specifications and change records |
-| `docs/` | Engineering standards |
+| `app/api/` | FastAPI routes, dependencies, and security middleware |
+| `app/capabilities/` | generation / media / memory / governance capabilities |
+| `app/core/` | main, container, worker, config, observability, and the composition root |
+| `app/domain/` | Shared domain models, ports, policies, and errors |
+| `app/infrastructure/` | Persistence, provider adapters, task queues, cache, storage, and vector |
+| `configs/` | Harness profiles, model registry, versioned policies, and the failure-mode library |
+| `migrations/` | PostgreSQL migrations 001–012 |
+| `scripts/` | Demo flows, PostgreSQL migration, production preflight, and capacity probe |
+| `tests/` | Unit, contract, and integration tests; the e2e directory is reserved |
+| `deploy/` | Dockerfile and Docker Compose |
+| `docs/` | Guides, architecture, contracts, and engineering documentation |
 | `README.md` | Repository homepage |
 | `README.zh-CN.md` | Simplified Chinese homepage |
 | `LICENSE` | Apache License 2.0 |
@@ -123,11 +126,10 @@ The dependency direction is fixed at `api → application → domain ← infrast
 Requirements: Python 3.11+. The default profile needs no PostgreSQL, Redis, API key, or upstream provider.
 
 ```bash
-cd memory-gateway
 python -m venv .venv
 source .venv/bin/activate    # Windows (PowerShell): .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --reload --port 8000
+python -m uvicorn app.core.main:app --reload --port 8000
 ```
 
 Open <http://127.0.0.1:8000/docs> for Swagger UI, or use these endpoints:
@@ -140,20 +142,19 @@ Open <http://127.0.0.1:8000/docs> for Swagger UI, or use these endpoints:
 | Prometheus text metrics | <http://127.0.0.1:8000/metrics?format=prometheus> |
 | Alert snapshot | <http://127.0.0.1:8000/alerts> |
 
-Local data is written under `memory-gateway/data/`, which is ignored by Git.
+Local data is written under `data/`, which is ignored by Git.
 
 ### Run with Docker Compose
 
 ```bash
-cd memory-gateway
-docker compose up --build
+docker compose -f deploy/docker-compose.yml up --build
 ```
 
 The Compose stack publishes the gateway at <http://127.0.0.1:18080> and keeps its local SQLite, vector, and object data in a named volume. Use the same paths shown above on port `18080`.
 
 ## Configuration
 
-Settings are read from `MEMORY_GATEWAY_*` environment variables. See [.env.example](memory-gateway/.env.example) and `memory-gateway/app/config/settings.py` for the full list and defaults.
+Settings are read from `MEMORY_GATEWAY_*` environment variables. See [.env.example](.env.example) and `app/core/config/settings.py` for the full list and defaults.
 
 <details>
 <summary>Core environment variables</summary>
@@ -173,11 +174,10 @@ Settings are read from `MEMORY_GATEWAY_*` environment variables. See [.env.examp
 The `local` profile requires no external service. Before serving with `MEMORY_GATEWAY_PROFILE=production` (or `prod`), configure the required backends, secrets, and security switches, then run:
 
 ```bash
-cd memory-gateway
 python scripts/production_preflight.py
 ```
 
-The preflight is fail-closed: when blocking checks fail, the gateway refuses to start before the database is initialized. For PostgreSQL, install the optional dependencies with `pip install -e ".[v2_3]"`, set `MEMORY_GATEWAY_DB_URL`, and apply the numbered migrations with `python scripts/migrate_postgres.py`. For the durable queue, set `MEMORY_GATEWAY_TASK_ENGINE=durable` and run `python -m app.worker` alongside the API when a separate worker process is needed.
+The preflight is fail-closed: when blocking checks fail, the gateway refuses to start before the database is initialized. For PostgreSQL, install the optional dependencies with `pip install -e ".[v2_3]"`, set `MEMORY_GATEWAY_DB_URL`, and apply the numbered migrations with `python scripts/migrate_postgres.py`. For the durable queue, set `MEMORY_GATEWAY_TASK_ENGINE=durable` and run `python -m app.core.worker` alongside the API when a separate worker process is needed.
 
 Keep credentials in environment variables or a secret manager, never in the repository.
 
@@ -185,7 +185,7 @@ Keep credentials in environment variables or a secret manager, never in the repo
 
 RightHand keeps the model SKUs, ProviderClient request construction, and billing for text, image, audio, and video; Heart only relays an already-built upstream HTTP request by `route_key`. The relay does not enter generation orchestration, harness, or quality gates. For service-to-service access, set `MEMORY_GATEWAY_SERVICE_TOKEN` and send it as `X-API-Key: <token>` or `Authorization: Bearer <token>`. A valid service token acts as an admin identity while RBAC and optional `X-Scopes` checks still apply.
 
-The model registry is split by vendor into `memory-gateway/configs/models/registry.<vendor>.json` files (for example `registry.qwen.json` and `registry.minimax.json`); the loader merges every `registry*.json`. Entries use `modality`, `task`, and `availability` (`always_on` / `on_demand`) to describe their purpose. The initial set covers Qwen/Wan/HappyWan, MiniMax, Kling, Seedream, Tencent (Hy/WAND), DeepSeek, and Zhipu GLM. Harness configs are also split into `configs/harness/harness.<vendor>.json` files and selected by `profiles[].product` (for example `qwen.video`, `minimax.image`, `deepseek.text`); `seedance_mock` stays as a compatibility profile.
+The model registry is split by vendor into `configs/models/registry.<vendor>.json` files (for example `registry.qwen.json` and `registry.minimax.json`); the loader merges every `registry*.json`. Entries use `modality`, `task`, and `availability` (`always_on` / `on_demand`) to describe their purpose. The initial set covers Qwen/Wan/HappyWan, MiniMax, Kling, Seedream, Tencent (Hy/WAND), DeepSeek, and Zhipu GLM. Harness configs are also split into `configs/harness/harness.<vendor>.json` files and selected by `profiles[].product` (for example `qwen.video`, `minimax.image`, `deepseek.text`); `seedance_mock` stays as a compatibility profile.
 
 A model entry's `upstream` can set `base_url` or `base_url_env` (an environment variable holding the base URL), `api_key_env`, and optional `auth_header` (default `Authorization`), `auth_prefix` (default `Bearer `), `auth_query_param`, `extra_headers`, and `timeout_seconds`. Store only environment variable names, never secrets:
 
@@ -208,36 +208,33 @@ Heart exposes `/api/v1/upstream/{route_key}` and `/api/v1/upstream/{route_key}/{
 ## Build and test
 
 ```bash
-cd memory-gateway
 python -m pytest -q
 python scripts/demo_flows.py
 ```
 
-`pytest` covers unit, contract, and integration tests. `tests/unit/test_architecture.py` enforces the Python layer boundaries, and `scripts/demo_flows.py` exercises the local/mock generation, memory, video, and governance flows. The latest V7-1 acceptance record is [v7-real-ai-adapters.md](memory-gateway/docs/v7-real-ai-adapters.md).
+`pytest` covers unit, contract, and integration tests. `tests/unit/test_architecture.py` enforces the Python layer boundaries, and `scripts/demo_flows.py` exercises the local/mock generation, memory, video, and governance flows. The latest V7-1 acceptance record is [v7-real-ai-adapters.md](docs/v7-real-ai-adapters.md).
 
 ## Documentation
 
 | What you need | Where to look |
 | --- | --- |
-| Startup, demos, API examples, and full usage | [memory-gateway/README.md](memory-gateway/README.md) |
-| Overall architecture, modules, and design choices | [architecture-overview.md](memory-gateway/docs/architecture-overview.md) |
-| API, field, and component contracts | [v1-contracts.md](memory-gateway/docs/v1-contracts.md) |
-| Behavioral specifications | [openspec/specs/README.md](openspec/specs/README.md) |
+| Startup, demos, API examples, and full usage | [docs/gateway-guide.md](docs/gateway-guide.md) |
+| Overall architecture, modules, and design choices | [architecture-overview.md](docs/architecture-overview.md) |
+| API, field, and component contracts | [v1-contracts.md](docs/v1-contracts.md) |
 | Engineering standards and quality gates | [docs/engineering-standards.md](docs/engineering-standards.md) |
-| Configuration defaults | [.env.example](memory-gateway/.env.example) |
-| Change records | [openspec/changes/README.md](openspec/changes/README.md) |
-| V7-1 real AI node adapters | [v7-real-ai-adapters.md](memory-gateway/docs/v7-real-ai-adapters.md) |
+| Configuration defaults | [.env.example](.env.example) |
+| V7-1 real AI node adapters | [v7-real-ai-adapters.md](docs/v7-real-ai-adapters.md) |
 
 ## Status and scope
 
 - The implementation has evolved from the V1 baseline to **V7-1**: a durable task queue, alerting, data governance, and real Doubao vision-caption, summary, and embedding adapters are in place, with Mock still the default.
 - The real model adapters are covered by `httpx.MockTransport` contract tests. They have not yet been verified against the live API with a real key; configuration is injected only through environment variables or a secret manager.
 - `aid-studio` is planned and is not wired in this repository yet. It is not part of the current implementation.
-- New behavior follows the OpenSpec workflow: `explore → propose → review → apply → verify → archive`. Run `python -m pytest -q` and `python scripts/demo_flows.py` from `memory-gateway/` before merging.
+- Run `python -m pytest -q` and `python scripts/demo_flows.py` from the repository root before merging.
 
 ## Contributing
 
-Read the [engineering standards](docs/engineering-standards.md) and [OpenSpec configuration](openspec/config.yaml) before changing behavior. Keep specs, contracts, the architecture overview, both README files, and `.env.example` in sync with behavior changes, and run the test and demo gates above.
+Read the [engineering standards](docs/engineering-standards.md) before changing behavior. Keep contracts, the architecture overview, both README files, and `.env.example` in sync with behavior changes, and run the test and demo gates above.
 
 ## Security
 
