@@ -10,10 +10,10 @@
 
 ### Requirement: 模型注册表必须可查询且缺失配置显式回退
 
-`GET /api/v1/models/registry` MUST 返回 `version`、`source`、`degraded`、`degradation_reason`、`routing_enabled`、`strategy`、`count`、`models` 与 `items` 等既有字段，支持 `provider`/`status` 过滤。注册表默认从 `configs/models/registry.json` 加载；文件缺失/损坏 MUST 回退内置注册表并显式 `degraded=true` 与脱敏原因；注册表条目 MUST 含 provider/model_name/capabilities/price/rate_limit/region/version/status/priority 等既有字段。
+`GET /api/v1/models/registry` MUST 返回 `version`、`source`、`degraded`、`degradation_reason`、`routing_enabled`、`strategy`、`count`、`models` 与 `items` 等既有字段，支持 `provider`/`status` 过滤。注册表默认合并 `configs/models/registry*.json` 的按厂商文件；文件缺失/损坏 MUST 回退内置注册表并显式 `degraded=true` 与脱敏原因；注册表条目 MUST 含 provider/model_name/capabilities/price/rate_limit/region/version/status/priority 等既有字段。
 
 #### Scenario: 默认注册表可查询
-- GIVEN 默认 local 配置与仓库自带 `configs/models/registry.json`
+- GIVEN 默认 local 配置与仓库自带 `configs/models/registry.<vendor>.json`
 - WHEN 调用 `GET /api/v1/models/registry`（可选 provider/status 过滤）
 - THEN 返回 200，`count` 与 `models`/`items` 一致，模型条目含 provider/model_name/状态/能力/价格等字段，`routing_enabled=false`、`strategy=quality`
 - AND 过滤结果仅包含匹配项，无过滤返回全部注册模型

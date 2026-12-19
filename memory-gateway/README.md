@@ -345,8 +345,8 @@ memory-gateway/
 │  ├─ config/settings.py            # Settings 与 MEMORY_GATEWAY_* 环境变量默认值
 │  └─ observability/                # 审计、指标、结构化日志
 ├─ configs/
-│  ├─ harness/                      # 产品 Harness（seedance_mock.json）
-│  ├─ models/registry.json          # 模型注册表
+│  ├─ harness/                      # 厂商 Harness（harness.<vendor>.json）
+│  ├─ models/                       # 厂商模型注册表（registry.<vendor>.json）
 │  ├─ policies/                     # quality/dedup/memory/safety/quota 版本化策略
 │  └─ quality/failure_modes.json    # failure_modes → retry_action
 ├─ migrations/                      # PostgreSQL 增量迁移 001–012 与 README
@@ -584,7 +584,7 @@ MEMORY_GATEWAY_CIRCUIT_BREAKER_COOLDOWN_SECONDS=60
 MEMORY_GATEWAY_QUOTA_ENFORCEMENT_ENABLED=false      # 默认仅 shadow 统计用量
 MEMORY_GATEWAY_QUOTA_WINDOW_SECONDS=86400
 MEMORY_GATEWAY_HARNESS_GRAYSCALE_ENABLED=false      # canary 灰度默认关闭
-MEMORY_GATEWAY_MODEL_REGISTRY_PATH=                 # 默认 configs/models/registry.json
+MEMORY_GATEWAY_MODEL_REGISTRY_PATH=                 # 默认合并 configs/models/registry*.json；也可指定单文件或目录
 MEMORY_GATEWAY_MODEL_FALLBACK_CHAIN=                # 可选 provider:model,provider
 MEMORY_GATEWAY_QUOTA_MAX_TOKENS=1000000
 MEMORY_GATEWAY_QUOTA_MAX_DURATION_MS=3600000
@@ -592,7 +592,8 @@ MEMORY_GATEWAY_QUOTA_MAX_CALLS=10000
 MEMORY_GATEWAY_QUOTA_FALLBACK_TO_MOCK=false
 ```
 
-- **模型注册表**：`configs/models/registry.json` 内置 mock/doubao/seedance 条目，包含 provider、model_name、capabilities（时长/分辨率/比例/音频/参考图/首尾帧）、price、rate_limit、region、version、status、priority；配置缺失/损坏回退 builtin 并显式 degraded。
+- **多厂商模型注册表**：`configs/models/registry.<vendor>.json` 按厂商拆分并由加载器合并（`registry.qwen.json`、`registry.minimax.json`、`registry.kling.json`、`registry.seedream.json`、`registry.tencent.json`、`registry.deepseek.json`、`registry.zhipu.json` 及既有 mock/doubao/seedance）。条目包含 provider、model_name、route_key、modality（text/image/video/audio/multimodal/embedding/rerank）、task、availability（`always_on`/`on_demand`）、capabilities、price、rate_limit、region、version、status、priority 与 upstream。首批已适配 Qwen/Wan/HappyWan、MiniMax、Kling、Seedream、Tencent Hy/WAND、DeepSeek、Zhipu GLM；配置缺失/损坏回退 builtin 并显式 degraded。
+- **厂商 Harness**：`configs/harness/harness.<vendor>.json` 可包含 `profiles` 列表，加载器按 `product` 查找；当前提供 `qwen.video`、`minimax.video`、`minimax.image`、`kling.video`、`seedream.image`、`tencent.image`、`deepseek.text`、`zhipu.text`，以及兼容的 `seedance_mock`。`raw_prompt` 可作为模板变量使用。
 - **ModelRouter**：`Reranker` 之后、ProviderRequest 调用之前按 quality/cost/availability/balanced 策略选 provider/model，能力不满足的候选跳过并记录原因；支持 `request.model`/`options.provider` 偏好与 fallback 链。
 - **熔断/降级**：连续失败达到阈值进入 open，冷却后 half-open 试探；open 候选跳过并走后续 fallback；全部不可用按配置回退 Mock 或返回 `provider_unavailable`；状态暴露在 `/health.circuit_breaker`、`/health.backends.circuit_breaker` 与审计。
 - **配额**：`model_usage` 表按 tenant/project/user 统计 token/时长/调用占位；开启强制配额后超限返回 429 `quota_exceeded` 或按 `MEMORY_GATEWAY_QUOTA_FALLBACK_TO_MOCK` 降级 Mock（显式 degraded）；`GET /api/v1/quota/usage` 可查询。
@@ -776,6 +777,29 @@ Invoke-RestMethod -Method Post `
   -Uri http://127.0.0.1:8000/api/v1/dedup/review `
   -ContentType "application/json" -Body $review
 ```
+
+### 6. 上游接口转接（RightHand）
+
+RightHand 的业务与 ProviderClient 请求构造不变；Heart 只负责按 route_key 把已经构造好的上游 HTTP 请求转发出去，不经过生成编排、Harness 或质量门。设置 `MEMORY_GATEWAY_SERVICE_TOKEN` 后，使用 `Authorization: Bearer <token>` 或 `X-API-Key` 调用：
+
+- `GET|POST|PUT|PATCH|DELETE /api/v1/upstream/{route_key}`
+- `GET|POST|PUT|PATCH|DELETE /api/v1/upstream/{route_key}/{upstream_path}`
+
+模型注册表条目的 `upstream` 可配置 `base_url` 或 `base_url_env`，并可配置 `api_key_env`（只保存环境变量名）、`auth_header`、`auth_prefix`、`auth_query_param`、`extra_headers` 与 `timeout_seconds`。Heart 保留方法、路径、查询串、请求体和普通请求头，覆盖认证头，丢弃服务身份头和 middleware 添加的 tenant/user 查询参数，并原样返回状态码、响应头与流式响应体。route_key 取优先级最高的 active 且配置了 upstream 的条目；未知 route_key 返回 404，未配置 upstream 或缺少凭据返回 503。
+
+`GET /api/v1/models/registry` 的模型条目同时返回 `modality`、`task`、`availability` 与 `capabilities`（如 `max_duration_ms`、`resolutions`、`aspect_ratios`、`dimensions`、`context_length`）。RightHand 的 `heart-routes` 会把 `max_duration_ms` 转成 `maxDurationSeconds` 等摘要，作为路由选择参考；执行时的参数约束仍以 RightHand 模型能力定义为准。
+
+新适配的 23 个模型已在对应 `registry.<vendor>.json` 写入推荐 `upstream.base_url`；`upstream.api_key_env` 仍指向部署时填写的密钥环境变量（见 `.env.example`）。如果某个协议使用另一种 API 模式（例如 OpenAI 兼容路径），只改对应条目的 `base_url` 即可；`upstream.base_url_env` 仍可用环境变量覆盖。
+
+| vendor | 推荐 upstream.base_url |
+| --- | --- |
+| qwen | `https://dashscope.aliyuncs.com/api/v1` |
+| minimax | `https://api.minimaxi.com/v1` |
+| kling | `https://api-beijing.klingai.com` |
+| seedream | `https://ark.cn-beijing.volces.com/api/v3` |
+| tencent | `https://tokenhub.tencentmaas.com/v1` |
+| deepseek | `https://api.deepseek.com` |
+| zhipu | `https://open.bigmodel.cn/api/paas/v4` |
 
 ## 七、Demo 与测试
 

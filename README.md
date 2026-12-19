@@ -181,6 +181,30 @@ The preflight is fail-closed: when blocking checks fail, the gateway refuses to 
 
 Keep credentials in environment variables or a secret manager, never in the repository.
 
+### RightHand integration (upstream HTTP relay)
+
+RightHand keeps the model SKUs, ProviderClient request construction, and billing for text, image, audio, and video; Heart only relays an already-built upstream HTTP request by `route_key`. The relay does not enter generation orchestration, harness, or quality gates. For service-to-service access, set `MEMORY_GATEWAY_SERVICE_TOKEN` and send it as `X-API-Key: <token>` or `Authorization: Bearer <token>`. A valid service token acts as an admin identity while RBAC and optional `X-Scopes` checks still apply.
+
+The model registry is split by vendor into `memory-gateway/configs/models/registry.<vendor>.json` files (for example `registry.qwen.json` and `registry.minimax.json`); the loader merges every `registry*.json`. Entries use `modality`, `task`, and `availability` (`always_on` / `on_demand`) to describe their purpose. The initial set covers Qwen/Wan/HappyWan, MiniMax, Kling, Seedream, Tencent (Hy/WAND), DeepSeek, and Zhipu GLM. Harness configs are also split into `configs/harness/harness.<vendor>.json` files and selected by `profiles[].product` (for example `qwen.video`, `minimax.image`, `deepseek.text`); `seedance_mock` stays as a compatibility profile.
+
+A model entry's `upstream` can set `base_url` or `base_url_env` (an environment variable holding the base URL), `api_key_env`, and optional `auth_header` (default `Authorization`), `auth_prefix` (default `Bearer `), `auth_query_param`, `extra_headers`, and `timeout_seconds`. Store only environment variable names, never secrets:
+
+```json
+{
+  "provider": "seedance",
+  "model_name": "seedance-1-0-pro",
+  "route_key": "right-hand.video.seedance-pro",
+  "upstream": {
+    "base_url": "https://your-upstream.example/api/v3",
+    "api_key_env": "SEEDANCE_API_KEY",
+    "auth_header": "Authorization",
+    "auth_prefix": "Bearer "
+  }
+}
+```
+
+Heart exposes `/api/v1/upstream/{route_key}` and `/api/v1/upstream/{route_key}/{upstream_path}` for GET/POST/PUT/PATCH/DELETE. It preserves the method, upstream path, query string, request body, and ordinary headers; replaces the authentication header with the route's upstream credential; strips internal service identity headers and middleware-added tenant/user query parameters; and returns the upstream status, headers, and streamed body. `route_key` resolves to the highest-priority active entry with an `upstream`; unknown route keys return 404, while an unconfigured upstream or missing credential environment variable returns 503. RightHand no longer calls `/api/v1/generation/tasks` for upstream traffic.
+
 ## Build and test
 
 ```bash

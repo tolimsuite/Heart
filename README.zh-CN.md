@@ -181,6 +181,30 @@ preflight 采用 fail-closed 语义：只要存在阻塞项，网关会在初始
 
 凭据只应放在环境变量或密钥管理器中，不要提交到仓库。
 
+### RightHand 集成（上游接口转接）
+
+RightHand 保留文本、图片、音频、视频的模型 SKU、ProviderClient 请求构造与计费；Heart 只按 `route_key` 将已经构造好的上游 HTTP 请求转发至上游，不经过生成编排、Harness 或质量门。服务间调用请设置 `MEMORY_GATEWAY_SERVICE_TOKEN`，并通过 `Authorization: Bearer <token>` 或 `X-API-Key: <token>` 发送；有效 token 被视为 admin 身份，RBAC 与可选的 `X-Scopes` 校验仍然生效。
+
+模型注册表按厂商拆分为 `memory-gateway/configs/models/registry.<vendor>.json`（例如 `registry.qwen.json`、`registry.minimax.json`），加载器合并全部 `registry*.json`。条目使用 `modality`、`task` 与 `availability`（`always_on` / `on_demand`）标记用途；首批覆盖 Qwen/Wan/HappyWan、MiniMax、Kling、Seedream、Tencent（Hy/WAND）、DeepSeek 与 Zhipu GLM。Harness 同样按厂商拆分为 `configs/harness/harness.<vendor>.json`，用 `profiles[].product`（例如 `qwen.video`、`minimax.image`、`deepseek.text`）选择；`seedance_mock` 保留兼容。
+
+模型条目的 `upstream` 可配置 `base_url` 或 `base_url_env`（指向环境变量）、`api_key_env`，以及可选的 `auth_header`（默认 `Authorization`）、`auth_prefix`（默认 `Bearer `）、`auth_query_param`、`extra_headers` 与 `timeout_seconds`。只保存环境变量名，不把密钥写进 JSON：
+
+```json
+{
+  "provider": "seedance",
+  "model_name": "seedance-1-0-pro",
+  "route_key": "right-hand.video.seedance-pro",
+  "upstream": {
+    "base_url": "https://your-upstream.example/api/v3",
+    "api_key_env": "SEEDANCE_API_KEY",
+    "auth_header": "Authorization",
+    "auth_prefix": "Bearer "
+  }
+}
+```
+
+Heart 提供 `/api/v1/upstream/{route_key}` 与 `/api/v1/upstream/{route_key}/{upstream_path}` 两个转发入口（GET/POST/PUT/PATCH/DELETE）。它保留方法、上游路径、查询串、请求体和普通请求头，使用对应 `route_key` 的上游凭据覆盖认证头，并丢弃服务身份头与 middleware 添加的 tenant/user 查询参数；上游状态码、响应头与流式响应体会原样返回。`route_key` 取优先级最高的 active 且配置了 `upstream` 的模型条目；未知 route_key 返回 404，无 upstream 配置或缺少上游密钥环境变量返回 503。RightHand 不再经过 `/api/v1/generation/tasks` 调用上游。
+
 ## 构建与测试
 
 ```bash

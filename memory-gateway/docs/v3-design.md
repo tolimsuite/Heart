@@ -193,7 +193,7 @@ app/infrastructure/vector/qdrant.py::QdrantVectorStore 实现 VectorStore 四方
 |---|---|---|
 | `MEMORY_GATEWAY_MODEL_ROUTING_ENABLED` | `false` | 开启后生成前按策略选路；关闭时仍走既有 provider 选择并只做用量统计 |
 | `MEMORY_GATEWAY_MODEL_ROUTING_STRATEGY` | `quality` | `quality` / `cost` / `availability` / `balanced` |
-| `MEMORY_GATEWAY_MODEL_REGISTRY_PATH` | 空 | 可选注册表 JSON 路径；默认依次找 `configs/harness/../models/registry.json`、`<base_dir>/configs/models/registry.json` |
+| `MEMORY_GATEWAY_MODEL_REGISTRY_PATH` | 空 | 可选注册表路径（单文件或目录）；默认合并 `<base_dir>/configs/models/registry*.json` 的按厂商文件 |
 | `MEMORY_GATEWAY_MODEL_FALLBACK_CHAIN` | 空 | 可选逗号分隔 fallback 顺序 `provider:model,provider`；空时按策略排序的其余候选依次尝试 |
 | `MEMORY_GATEWAY_CIRCUIT_BREAKER_ENABLED` | `false` | 按 provider/model 熔断开关 |
 | `MEMORY_GATEWAY_CIRCUIT_BREAKER_FAILURE_THRESHOLD` | `3` | 连续失败达到阈值进入 open |
@@ -210,7 +210,7 @@ app/infrastructure/vector/qdrant.py::QdrantVectorStore 实现 VectorStore 四方
 
 - 领域模型：`app/domain/models/model_registry.py` 的 `ModelCapabilities`、`ModelEntry`、`ModelRegistry`（字段：provider、model_name、capabilities、price、rate_limit、region、version、status、priority）。
 - capabilities 至少覆盖：`max_duration_ms`、`resolutions`、`aspect_ratios`、`supports_audio`、`supports_reference_image`、`supports_first_last_frame`（另有 `min_duration_ms`）。
-- 默认注册表：`configs/models/registry.json`（mock / doubao / seedance pro / seedance lite 四条）；代码内置 `builtin_model_registry()` 与之对应。
+- 默认注册表：`configs/models/registry.<vendor>.json` 按厂商拆分并由加载器合并（qwen/minimax/kling/seedream/tencent/deepseek/zhipu 及 mock/doubao/seedance）；代码内置 `builtin_model_registry()` 保留兼容回退。
 - 加载器：`app/infrastructure/providers/model_registry.py::load_model_registry`。配置缺失/JSON 损坏/空注册表时回退 builtin 并在 `/health.backends.model_registry` 记录 degraded + 脱敏 reason；启动不因注册表问题失败。
 - 与现有 `ProviderRegistry` 兼容：`ProviderAdapter.invoke`、`ProviderRequest` 完全未改；注册表只提供元数据。
 
@@ -373,5 +373,4 @@ app/infrastructure/vector/qdrant.py::QdrantVectorStore 实现 VectorStore 四方
 
 - 新增表均带默认值/可空：offline_eval_run/offline_eval_sample/threshold_calibration/threshold_config/human_review_action/failure_mode_stat/shadow_eval_record；quality_evaluation 新增可空 reviewed_decision/review_note/reviewed_by/reviewed_at；迁移 `006_v3_4_eval_feedback_shadow.sql` 与 SQLite `_ensure_columns` 同步。
 - 未改 `ProviderRequest`、`QualityGate.evaluate` 必需输出字段、`write_evaluate` 既有字段、`dedup_relation` 既有必需字段、既有 /api/v1 路径与必需响应字段。新增测试 `tests/unit/test_v3_4_eval_feedback_shadow.py`、`tests/integration/test_v3_4_eval_feedback_shadow.py`。
-
 
