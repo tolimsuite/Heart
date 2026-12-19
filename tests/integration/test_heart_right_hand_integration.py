@@ -153,6 +153,24 @@ def test_generation_route_key_matching_case_unknown_and_disabled(tmp_path: Path)
         assert unknown.json()["error"]["code"] == "route_key_not_found"
 
 
+def test_text_generation_via_full_orchestration_without_video_capabilities(tmp_path: Path) -> None:
+    app = create_app(_settings(tmp_path, model_routing_enabled=True))
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/generation/tasks",
+            json={
+                "raw_prompt": "请用一句话问候",
+                "product": "deepseek.text",
+                "route_key": "right-hand.video.mock",
+            },
+        )
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert body["status"] in {"succeeded", "succeeded_with_suspect"}
+        assert body["routing"]["preferred_route_key"] == "right-hand.video.mock"
+        assert body["harness"]["version"]
+
+
 def test_route_key_does_not_fall_back_to_mock_outside_group(tmp_path: Path) -> None:
     app = create_app(
         _settings(
