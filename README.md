@@ -44,7 +44,7 @@ By default, Heart runs locally with SQLite, local vector and object storage, and
 - **Active memory.** Hybrid recall and reranking, injection, write evaluation and admission, quarantine and promotion, feedback, versioned updates, forgetting, and lineage. Prompt, Harness, and system content cannot be written back as user memory.
 - **Recursive video decomposition.** A pluggable pipeline goes from preprocessing and scene detection through keyframes, OCR, vision captioning, ASR, summarization, embedding, and recursive or incremental reruns, with version trees, diffs, and cancellation.
 - **Layered deduplication and quality gates.** SHA-256, proven-audit video fingerprints, text similarity, and vector semantics produce reviewable `dedup_relation` records. FastGate runs by default, optional DeepJudge adds deeper evaluation, and failure modes map to retry or review actions.
-- **Routing, tasks, and governance.** Model registry, capability routing, circuit breakers, quotas, sync/queue/durable task engines, idempotency, callbacks, events, signed webhooks and DLQ, rate limits, policy versions, compliance guards, audit, metrics, and alerts. Heart has no billing, tenant RBAC, API-key management, registration, or local login. The full AI orchestration API is available to authenticated business callers (RightHand normal users are authenticated there and call Heart with a service token); it is not administrator-only. Only the configuration backoffice requires BrainID OIDC `usertype=admin`.
+- **Routing, tasks, and governance.** Model registry, capability routing, circuit breakers, quotas, sync/queue/durable task engines, idempotency, callbacks, events, signed webhooks and DLQ, rate limits, policy versions, compliance guards, audit, metrics, and alerts. Heart has no billing, tenant RBAC, API-key management, registration, or local login. The full AI orchestration API is for RightHand business callers: ordinary users sign in to RightHand only, and RightHand calls Heart with a service token. Heart’s BrainID OIDC login is only for the configuration backoffice and requires `usertype=admin`.
 - **Local-first and replaceable.** The default local profile uses SQLite, local vector and object stores, and Mock adapters. When a configured optional backend is unavailable, the gateway records a supported fallback and reports `degraded` in health and metrics rather than pretending to succeed.
 
 ## Architecture
@@ -91,7 +91,7 @@ Business caller (BrainID user / RightHand service token) · configuration admin 
 └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘
 ```
 
-Heart is a single FastAPI service; only the optional durable-queue worker (`python -m app.core.worker`) runs in a separate process. Heart has no registration page or local login; identity comes from BrainID OIDC. Normal user sessions can call the full AI orchestration API; only the configuration backoffice requires `usertype=admin`. RightHand normal users authenticate at RightHand and then call Heart with a service token. PostgreSQL/pgvector, Redis, MinIO/S3, and real model adapters are opt-in, while the `local` profile uses SQLite, local vector and object storage, and Mock adapters. Optional backends that are unavailable fall back explicitly and surface as `degraded`.
+Heart is a single FastAPI service; only the optional durable-queue worker (`python -m app.core.worker`) runs in a separate process. Heart has no registration page or local login; identity comes from BrainID OIDC. Ordinary users sign in to RightHand only; RightHand calls the full AI orchestration API with a service token. BrainID OIDC login at Heart is only for the configuration backoffice and requires `usertype=admin`. PostgreSQL/pgvector, Redis, MinIO/S3, and real model adapters are opt-in, while the `local` profile uses SQLite, local vector and object storage, and Mock adapters. Optional backends that are unavailable fall back explicitly and surface as `degraded`.
 
 The dependency direction is fixed at `api → capabilities → domain ← infrastructure`. `app/core/container.py` selects and injects adapters. The provider boundary rejects raw prompts: `ProviderRequest` has no `raw_prompt` field and sets `extra="forbid"`.
 
@@ -156,8 +156,9 @@ Settings are read from `MEMORY_GATEWAY_*`, `BRAINID_OIDC_*`, and `HEART_*` envir
 Heart has no registration, sign-in page, or local accounts. With `MEMORY_GATEWAY_AUTH_ENABLED=true`:
 
 - `GET /auth/brainid/login` redirects to the BrainID OIDC authorization endpoint; the callback is `GET /auth/brainid/callback`;
-- the callback reads userinfo `usertype` (or `user_type`) and puts it in the signed HttpOnly `heart_admin_session` cookie; any valid BrainID user can sign in;
-- the **full AI orchestration API** (generation, video decomposition, memory, tasks, quality review, knowledge graph, upstream relay, etc.) is available to authenticated callers and does not require an administrator;
+- the callback reads userinfo `usertype` (or `user_type`) and allows only `admin` to sign in to the configuration backoffice;
+- on success it sets the signed HttpOnly `heart_admin_session` cookie;
+- the **full AI orchestration API** (generation, video decomposition, memory, tasks, quality review, knowledge graph, upstream relay, etc.) is called with RightHand’s service token; ordinary users do not sign in to Heart separately;
 - **configuration backoffice APIs** (Harness, policies, evaluation/calibration, compliance, storage tiering, events/webhooks, provider/quota management, etc.) require `usertype=admin`, otherwise the response is `403 admin_required`;
 - RightHand normal users authenticate at RightHand; RightHand then calls Heart with `MEMORY_GATEWAY_SERVICE_TOKEN`. The service token is a business caller credential, not an administrator identity, and cannot access the configuration backoffice.
 

@@ -1,6 +1,6 @@
 # Heart 工程规范
 
-> 适用范围：Heart 仓库。Heart 是内部 AI 编排后台：任意有效 BrainID OIDC 用户会话或 RightHand 的 service token 都可调用完整 AI 编排 API；只有**配置后台** API 要求 `usertype=admin`。不提供注册、本地登录、租户 RBAC、API Key 管理或 billing。`tenant_id` 仅是可选的业务数据上下文，不是授权边界。
+> 适用范围：Heart 仓库。Heart 是内部 AI 编排后台：RightHand 用 service token 调用完整 AI 编排 API，普通用户不需要登录 Heart。Heart 的 BrainID OIDC 登录仅用于**配置后台**，要求 `usertype=admin`。不提供注册、本地登录、租户 RBAC、API Key 管理或 billing。`tenant_id` 仅是可选的业务数据上下文，不是授权边界。
 
 ## 1. 目录结构与分层
 
@@ -72,7 +72,7 @@ python scripts/demo_flows.py
 
 ## 5. 安全与降级规则
 
-- **BrainID OIDC 登录**：入口为 `GET /auth/brainid/login`，回调为 `GET /auth/brainid/callback`。回调读取 userinfo 的 `usertype`（兼容 `user_type`）并签发会话；任意有效用户都能使用 AI 编排 API。只有配置后台路径要求 `usertype=admin`，非 admin 返回 `403 admin_required`。不要新增用户名密码登录、注册接口或本地账号。
+- **BrainID OIDC 登录**：入口为 `GET /auth/brainid/login`，回调为 `GET /auth/brainid/callback`。回调读取 userinfo 的 `usertype`（兼容 `user_type`），只有 `admin` 可获发配置后台会话；非 admin 返回 `403 brainid_admin_required`。普通业务用户只登录 RightHand，不需要登录 Heart；RightHand 用 service token 调用 AI 编排 API。不要新增用户名密码登录、注册接口或本地账号。
 - **内部服务调用**：RightHand 等内部调用通过 `MEMORY_GATEWAY_SERVICE_TOKEN`，以 `Authorization: Bearer <token>` 或 `X-API-Key: <token>` 发送。service token 是业务调用凭据，可调用 AI 编排 API，不是管理员身份、不能访问配置后台。没有 role / scopes 权限矩阵。
 - **tenant_id**：仅作为可选的数据上下文保留，不是认证或授权边界；不要据此恢复租户 RBAC、API Key 管理、`/tenants/*` 或 billing 接口。
 - **密钥**：只从环境变量 / Secret Manager 读取（如 `BRAINID_OIDC_CLIENT_SECRET`、`HEART_ADMIN_SESSION_SECRET`、`MEMORY_GATEWAY_WEBHOOK_SIGNING_SECRET`、`KMS_VAULT_TOKEN` 等），不得落库、写日志、进入 audit detail、事件 payload 或响应回显。

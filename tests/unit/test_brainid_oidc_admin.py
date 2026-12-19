@@ -73,15 +73,15 @@ def _state_from_login_url(url: str) -> str:
     return query["state"][0]
 
 
-def test_brainid_oidc_accepts_a_normal_user_session(monkeypatch, tmp_path: Path) -> None:
+def test_brainid_oidc_rejects_non_admin_usertype(monkeypatch, tmp_path: Path) -> None:
     _fake_oidc(monkeypatch, usertype="user")
     service = BrainIdOidcService(_settings(tmp_path))
     state = _state_from_login_url(service.build_login_url(CALLBACK))
-    result = service.complete_login("authorization-code", state, CALLBACK)
-    claims = service.verify_session(result["access_token"])
-    assert claims is not None
-    assert claims["usertype"] == "user"
-    assert claims["sub"] == "brainid-admin-1"
+    with pytest.raises(GatewayError) as excinfo:
+        service.complete_login("authorization-code", state, CALLBACK)
+    assert excinfo.value.code == "brainid_admin_required"
+    assert excinfo.value.status_code == 403
+    assert service.verify_session("not-a-token") is None
 
 
 def test_brainid_oidc_admin_flow_issues_working_session(monkeypatch, tmp_path: Path) -> None:
@@ -121,7 +121,7 @@ def test_brainid_oidc_user_type_alias_is_accepted(monkeypatch, tmp_path: Path) -
     assert claims["sub"] == "brainid-admin-1"
 
 
-def test_brainid_oidc_non_admin_uses_ai_api_but_not_admin_config(monkeypatch, tmp_path: Path) -> None:
+def test_brainid_oidc_non_admin_callback_is_forbidden(monkeypatch, tmp_path: Path) -> None:
     _fake_oidc(monkeypatch, usertype="user")
     app = create_app(_settings(tmp_path))
     with TestClient(app) as client:
@@ -132,16 +132,9 @@ def test_brainid_oidc_non_admin_uses_ai_api_but_not_admin_config(monkeypatch, tm
             params={"code": "authorization-code", "state": state},
             follow_redirects=False,
         )
-        assert callback.status_code == 302
-        assert callback.cookies.get("heart_admin_session")
-        assert client.get("/api/v1/models/registry").status_code == 200
-        generation = client.post(
-            "/api/v1/generation/tasks", json={"raw_prompt": "a quiet lake at sunrise"}
-        )
-        assert generation.status_code == 200, generation.text
-        denied = client.get("/api/v1/policies")
-        assert denied.status_code == 403
-        assert denied.json()["error"]["code"] == "admin_required"
+        assert callback.status_code == 403
+        assert callback.json()["error"]["code"] == "brainid_admin_required"
+        assert client.get("/api/v1/models/registry").status_code == 401
 
 
 def test_brainid_oidc_state_is_single_use(monkeypatch, tmp_path: Path) -> None:

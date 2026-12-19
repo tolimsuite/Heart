@@ -185,7 +185,14 @@ class BrainIdOidcService:
         for key, value in id_claims.items():
             claims.setdefault(key, value)
 
-        user_type = str(claims.get("usertype") or claims.get("user_type") or "").strip().casefold() or "user"
+        user_type = str(claims.get("usertype") or claims.get("user_type") or "").strip().casefold()
+        if user_type != "admin":
+            raise GatewayError(
+                "BrainID usertype must be admin",
+                code="brainid_admin_required",
+                status_code=403,
+                details={"usertype": user_type or "missing"},
+            )
         subject = str(claims.get("sub") or claims.get("id") or claims.get("username") or "").strip()
         if not subject:
             raise GatewayError(
@@ -237,7 +244,7 @@ class BrainIdOidcService:
             return None
         if int(payload.get("exp") or 0) < int(time.time()):
             return None
-        if not str(payload.get("usertype") or "").strip():
+        if str(payload.get("usertype") or "").casefold() != "admin":
             return None
         return payload
 

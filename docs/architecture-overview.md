@@ -8,7 +8,7 @@
 > - 历史演进设计：[v2-design.md](v2-design.md)、[v3-design.md](v3-design.md)、[v4-design.md](v4-design.md)
 > - 审计与上线清单：[final-delivery-audit.md](final-delivery-audit.md)
 >
-> **2026-12-19 定位更新**：Heart 是内部 AI 编排后台。BrainID OIDC 登录产生的用户会话与 RightHand service token 都可调用完整 AI 编排 API；只有配置后台接口要求 `usertype=admin`。V4-1 的 billing、租户 RBAC、API Key 管理，以及旧 aid-studio 规划均已移除；下文若出现旧描述，以本节与 [engineering-standards.md](engineering-standards.md) 为准。
+> **2026-12-19 定位更新**：Heart 是内部 AI 编排后台。普通用户只登录 RightHand，由 RightHand 用 service token 调用完整 AI 编排 API；Heart 的 BrainID OIDC 登录仅用于配置后台，且要求 `usertype=admin`。V4-1 的 billing、租户 RBAC、API Key 管理，以及旧 aid-studio 规划均已移除；下文若出现旧描述，以本节与 [engineering-standards.md](engineering-standards.md) 为准。
 
 ## 1. 架构定位
 
@@ -16,7 +16,7 @@ Heart 是内部 AI 编排与配置后台服务，入口分两条：AI 运行时 
 
 > 普通用户（BrainID OIDC）/ 配置管理员（usertype=admin）/ RightHand service token — Heart 记忆增强 AI 编排后台 — 上游 AI 供应商层
 
-- **管理入口层**：BrainID OIDC 登录对任意有效用户签发会话；普通用户会话可调用完整 AI 编排 API，只有配置后台 API 要求 `usertype=admin`。RightHand 普通用户已经在 RightHand 完成登录，再由 RightHand 通过 service token 调 Heart AI 编排 API。Heart 没有独立前端、注册、本地登录、租户 RBAC 或 billing。
+- **管理入口层**：普通用户只在 RightHand 登录，由 RightHand 通过 service token 调 Heart AI 编排 API；不需要再登录 Heart。Heart 的 BrainID OIDC 登录仅用于配置后台，只有 `usertype=admin` 可进入。Heart 没有独立前端、注册、本地登录、租户 RBAC 或 billing。
 - **Heart 后台服务**：记忆增强编排核心：统一承接请求、主动召回与写入记忆、强制 Prompt 增强与产品 Harness、视频反复拆解、治理去重、模型路由/熔断/配额、多模态质量与安全门禁、事件/Webhook/画布同步、合规与策略治理、响应后处理。
 - **上游层**：豆包/Seedance 等模型与视频生成供应商；由 `ProviderAdapter` 适配，默认 Mock，真实适配器按配置懒加载。
 
@@ -115,7 +115,7 @@ flowchart TB
 
 | 层 | 职责 |
 |---|---|
-| 管理入口层 | BrainID 用户通过 OIDC 登录后可用完整 AI 编排 API；只有配置后台接口需 `usertype=admin`；RightHand 普通用户通过 service token 调 Heart。 |
+| 管理入口层 | 普通用户只登录 RightHand；RightHand 用 service token 调用 Heart AI 编排 API。Heart OIDC 登录仅用于配置后台，要求 `usertype=admin`。 |
 | Heart 后台服务 | BrainID 用户会话 / service token 认证、限流、生成编排、任务引擎、记忆召回/写入/治理、Prompt 增强与 Harness、视频拆解、去重、模型路由与上游适配、多模态质量与安全门禁、事件/合规/策略/存储治理、可观测与审计。 |
 | 上游 AI 供应商层 | 豆包等 LLM、Seedance 等视频生成及其他模型/API；通过 ProviderAdapter 适配，默认 Mock，真实适配器按配置懒加载。 |
 
