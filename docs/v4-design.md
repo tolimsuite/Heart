@@ -1,6 +1,6 @@
 # V4-1 多租户隔离、RBAC / API Key、限流与账单用量设计
 
-> **2026-12-19 说明**：Heart 现为单管理员后台，管理员通过 BrainID OIDC 登录（仅 usertype=admin），内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
+> **2026-12-19 说明**：Heart 现为内部 AI 编排后台：普通 BrainID 用户会话与 service token 可调用 AI 编排 API，只有配置后台接口要求 usertype=admin。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
 
 > **文档状态：历史演进设计记录（V4）**。本文保留 V4 各子版本的设计与验收记录；当前实现行为以 openspec/specs/heart/ 与现行契约 [v1-contracts.md](v1-contracts.md) 为准，本文与现行规格/契约冲突时以现行规格/契约优先。工程门禁见 [engineering-standards.md](../../docs/engineering-standards.md)。
 

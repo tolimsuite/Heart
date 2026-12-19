@@ -1,4 +1,4 @@
-"""ASGI auth middleware for the single-admin Heart backoffice."""
+"""ASGI auth: BrainID user sessions, service caller token, and admin config gate."""
 
 from __future__ import annotations
 
@@ -32,6 +32,31 @@ _INJECT_EXACT = {
 }
 
 
+# Configuration/backoffice operations require a BrainID administrator session.
+# AI runtime endpoints (generation, memory, videos, tasks, quality, upstream,
+# review workflow and model registry reads) are ordinary authenticated use.
+_ADMIN_CONFIG_PREFIXES = (
+    "/api/v1/compliance",
+    "/api/v1/calibration",
+    "/api/v1/eval",
+    "/api/v1/events",
+    "/api/v1/harness",
+    "/api/v1/policies",
+    "/api/v1/providers",
+    "/api/v1/quota",
+    "/api/v1/storage",
+    "/api/v1/webhooks",
+)
+
+
+def _is_admin_config_path(path: str) -> bool:
+    if path == "/api/v1/models/registry":
+        return False
+    return any(path.startswith(prefix) for prefix in _ADMIN_CONFIG_PREFIXES) or (
+        path == "/api/v1/models" or path.startswith("/api/v1/models/")
+    )
+
+
 def _path_needs_identity_injection(path: str) -> bool:
     return path in _INJECT_EXACT or any(
         path.startswith(prefix) for prefix in _INJECT_PREFIXES
@@ -39,7 +64,7 @@ def _path_needs_identity_injection(path: str) -> bool:
 
 
 class SecurityContextMiddleware:
-    """Require a BrainID admin session (or machine service token) for /api/v1."""
+    """Authenticate /api/v1; admin usertype is required only for config paths."""
 
     def __init__(self, app):
         self.app = app
@@ -131,7 +156,7 @@ class SecurityContextMiddleware:
 
         if identity is None:
             if bool(getattr(settings, "auth_enabled", False)):
-                await self._deny(send, status_code=401, code="admin_auth_required")
+                await self._deny(send, status_code=401, code="auth_required")
                 return
             # Local development may select a data context explicitly. This is
             # not an authorization boundary: every caller is an admin.
@@ -142,6 +167,10 @@ class SecurityContextMiddleware:
                 auth_method="local",
                 is_default_local=True,
             )
+
+        if _is_admin_config_path(path) and str(identity.role).casefold() != "admin":
+            await self._deny(send, status_code=403, code="admin_required")
+            return
 
         if tenant_claims:
             identity.tenant_id = tenant_claims[0]
@@ -223,7 +252,7 @@ class SecurityContextMiddleware:
         return RequestIdentity(
             tenant_id=settings.default_tenant_id,
             user_id=settings.default_user_id,
-            role="admin",
+            role="service",
             auth_method="service_token",
             is_default_local=False,
         )
@@ -232,8 +261,8 @@ class SecurityContextMiddleware:
     def _oidc_identity(settings, claims: dict) -> RequestIdentity:
         return RequestIdentity(
             tenant_id=settings.default_tenant_id,
-            user_id=str(claims.get("sub") or claims.get("username") or "admin"),
-            role="admin",
+            user_id=str(claims.get("sub") or claims.get("username") or "user"),
+            role=str(claims.get("usertype") or "user").strip().casefold() or "user",
             auth_method="brainid_oidc",
             is_default_local=False,
         )
@@ -253,7 +282,8 @@ class SecurityContextMiddleware:
     @staticmethod
     async def _deny(send, *, status_code: int, code: str, headers: dict[str, str] | None = None) -> None:
         messages = {
-            "admin_auth_required": "BrainID admin session or service token is required",
+            "auth_required": "a BrainID session or service token is required",
+            "admin_required": "BrainID administrator (usertype=admin) is required for this configuration API",
             "rate_limited": "rate limit exceeded",
         }
         response = JSONResponse(

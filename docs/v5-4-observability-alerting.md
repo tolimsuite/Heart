@@ -1,6 +1,6 @@
 # V5-4 可观测性与阈值告警验收记录
 
-> **2026-12-19 说明**：Heart 现为单管理员后台，管理员通过 BrainID OIDC 登录（仅 usertype=admin），内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
+> **2026-12-19 说明**：Heart 现为内部 AI 编排后台：普通 BrainID 用户会话与 service token 可调用 AI 编排 API，只有配置后台接口要求 usertype=admin。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
 
 > 日期：2026-12-18。范围：后续路线第 5 项（可观测性与告警）。aid-studio 最小接入仍按用户要求暂缓（不是剔除），且当前仅为规划占位、没有具体实现。
 > 变更件：v5-4-observability-alerting。

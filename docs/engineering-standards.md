@@ -1,6 +1,6 @@
 # Heart 工程规范
 
-> 适用范围：Heart 仓库。Heart 是**单管理员后台**：业务 API 只接受 BrainID OIDC 管理员会话（`usertype=admin`）或受信任的内部 service token，不提供注册、本地登录、租户 RBAC、API Key 管理或 billing。`tenant_id` 仅是可选的业务数据上下文，不是授权边界。
+> 适用范围：Heart 仓库。Heart 是内部 AI 编排后台：任意有效 BrainID OIDC 用户会话或 RightHand 的 service token 都可调用完整 AI 编排 API；只有**配置后台** API 要求 `usertype=admin`。不提供注册、本地登录、租户 RBAC、API Key 管理或 billing。`tenant_id` 仅是可选的业务数据上下文，不是授权边界。
 
 ## 1. 目录结构与分层
 
@@ -26,7 +26,7 @@ Heart/
 
 - `api` 只做协议转换；`capabilities` 承载用例编排；`domain` 放纯模型、错误、策略与端口；`infrastructure` 实现端口与外部 IO。
 - `app/core/container.py` 是唯一组合根：适配器选择都在这里完成，`capabilities` 不按配置 import 具体 adapter。
-- `app/core/brainid_oidc.py` 负责 BrainID OIDC 发现、state、授权码换取、`usertype=admin` 校验与 HMAC 管理员会话；`app/api/v1/auth.py` 只做登录/回调/退出的 HTTP 适配。
+- `app/core/brainid_oidc.py` 负责 BrainID OIDC 发现、state、授权码换取与 HMAC 会话；会话保存 userinfo 的 `usertype`。`app/api/v1/auth.py` 只做登录/回调/退出的 HTTP 适配；`app/api/security_middleware.py` 只对配置后台路径要求 `usertype=admin`。
 - 当前只有 generation / media / memory / governance 四个能力域，不得再按旧 V4-1 恢复 billing、RBAC、API Key 等平级模块。
 
 ## 2. 依赖方向与边界规则
@@ -50,7 +50,7 @@ app/core/container.py（组合根）负责把 infrastructure adapter 注入 capa
 - 既有 `/api/v1/*` 路径、请求字段与必需响应字段不得删除、重命名或改类型；新增字段只能可选、向后兼容。
 - 冻结边界包括：`ProviderRequest` 字段与 `extra="forbid"`、`QualityGate.evaluate` 的必需输出字段、`write_evaluate` 与 `dedup_relation` 的既有必需字段。
 - 任何新增 `/api/v1/*` 端点必须同时具备：`docs/v1-contracts.md` 的契约登记、contract 测试与至少一条 integration 测试。
-- `MEMORY_GATEWAY_AUTH_ENABLED=true` 时，`/api/v1/*`（provider callback 签名路径除外）必须能通过 `SecurityContextMiddleware` 的管理员鉴权。不得为旧租户 RBAC、API Key scope 或 billing 恢复端口。
+- `MEMORY_GATEWAY_AUTH_ENABLED=true` 时，`/api/v1/*`（provider callback 签名路径除外）必须通过 `SecurityContextMiddleware`：普通 BrainID 用户会话和 service token 可访问 AI 编排 API；配置后台前缀（harness/policies/eval/calibration/compliance/storage/events/webhooks/providers/quota/models）要求 `usertype=admin`，否则 `403 admin_required`。不得为旧租户 RBAC、API Key scope 或 billing 恢复端口。
 - 默认 local/mock 行为不可回退；真实依赖相关的新行为归为可选、默认关闭或显式配置；`.env.example`、`Settings` 默认值、`README.md`、`v1-contracts.md` 四处同步。
 - 契约文档： [docs/v1-contracts.md](v1-contracts.md)。
 
@@ -66,14 +66,14 @@ python scripts/demo_flows.py
 1. `pytest -q` 必须通过，包含 `tests/contract/` 的路由与组件契约。
 2. `scripts/demo_flows.py` 必须以退出码 0 完成。
 3. `tests/unit/test_architecture.py` 必须通过（依赖方向门禁）。
-4. 新增行为至少包含 unit / contract / integration 验证；OIDC 相关改动需覆盖 login、callback、usertype=admin 拒绝与管理员会话。
+4. 新增行为至少包含 unit / contract / integration 验证；OIDC 相关改动需覆盖 login、callback、普通用户可调用 AI 编排、仅 admin 可访问配置后台。
 5. 真实外部依赖（Vault、ClamAV、Graphiti、Neo4j、Qdrant、Mem0、Redis、Kafka、真实模型）不可作为默认 local 门禁前置；适配器缺依赖时必须显式 degraded 并回退本地，不得伪造成功。
 6. PostgreSQL 可选测试由 `MEMORY_GATEWAY_TEST_POSTGRES_URL` 控制 skipif；上线前必须在 PostgreSQL 环境补跑并记录。
 
 ## 5. 安全与降级规则
 
-- **管理员认证**：BrainID OIDC 入口为 `GET /auth/brainid/login`，回调为 `GET /auth/brainid/callback`。回调必须读取 userinfo 的 `usertype`（兼容 `user_type`），仅 `admin` 可获发管理员会话；其他 userinfo 返回 403。不要新增用户名密码登录、注册接口或本地账号。
-- **内部服务调用**：RightHand 等内部调用通过 `MEMORY_GATEWAY_SERVICE_TOKEN`，以 `Authorization: Bearer <token>` 或 `X-API-Key: <token>` 发送。所有通过校验的调用者都是管理员；没有 role / scopes 权限矩阵。
+- **BrainID OIDC 登录**：入口为 `GET /auth/brainid/login`，回调为 `GET /auth/brainid/callback`。回调读取 userinfo 的 `usertype`（兼容 `user_type`）并签发会话；任意有效用户都能使用 AI 编排 API。只有配置后台路径要求 `usertype=admin`，非 admin 返回 `403 admin_required`。不要新增用户名密码登录、注册接口或本地账号。
+- **内部服务调用**：RightHand 等内部调用通过 `MEMORY_GATEWAY_SERVICE_TOKEN`，以 `Authorization: Bearer <token>` 或 `X-API-Key: <token>` 发送。service token 是业务调用凭据，可调用 AI 编排 API，不是管理员身份、不能访问配置后台。没有 role / scopes 权限矩阵。
 - **tenant_id**：仅作为可选的数据上下文保留，不是认证或授权边界；不要据此恢复租户 RBAC、API Key 管理、`/tenants/*` 或 billing 接口。
 - **密钥**：只从环境变量 / Secret Manager 读取（如 `BRAINID_OIDC_CLIENT_SECRET`、`HEART_ADMIN_SESSION_SECRET`、`MEMORY_GATEWAY_WEBHOOK_SIGNING_SECRET`、`KMS_VAULT_TOKEN` 等），不得落库、写日志、进入 audit detail、事件 payload 或响应回显。
 - **KMS**：`MEMORY_GATEWAY_KMS_BACKEND=local|env|vault`；`MEMORY_GATEWAY_KMS_STRICT_MODE=true` 时缺失依赖/凭据 fail-closed，禁止静默降级。

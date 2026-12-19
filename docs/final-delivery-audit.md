@@ -1,6 +1,6 @@
 # V1→V4 最终交付审计与收尾报告
 
-> **2026-12-19 说明**：Heart 现为单管理员后台，管理员通过 BrainID OIDC 登录（仅 usertype=admin），内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
+> **2026-12-19 说明**：Heart 现为内部 AI 编排后台：普通 BrainID 用户会话与 service token 可调用 AI 编排 API，只有配置后台接口要求 usertype=admin。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
 
 > 文档状态：**历史交付审计记录（V1→V4，附 V5-1 增量核对）**。审计结论、上线检查表与已知限制保留原样；行为真相源以 openspec/specs/heart/ 与 openspec/specs/aid-studio/ 为准，工程门禁与工作流见 [engineering-standards.md](../../docs/engineering-standards.md)，契约见 [v1-contracts.md](v1-contracts.md)。
 >

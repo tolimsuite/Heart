@@ -188,7 +188,7 @@ def test_service_token_authenticates_generation_and_registry(tmp_path: Path) -> 
         assert identity_response.status_code == 200
         identity = identity_response.json()
         assert identity["auth_method"] == "service_token"
-        assert identity["role"] == "admin"
+        assert identity["role"] == "service"
         assert identity["tenant_id"] == "tenant_rh"
         assert identity["user_id"] == "user_rh"
         assert identity["project_id"] == "project_rh"
@@ -225,14 +225,14 @@ def test_service_token_authenticates_generation_and_registry(tmp_path: Path) -> 
 
         missing = client.get("/api/v1/models/registry")
         assert missing.status_code == 401
-        assert missing.json()["error"]["code"] == "admin_auth_required"
+        assert missing.json()["error"]["code"] == "auth_required"
         for bad_headers in (
             {"X-API-Key": "wrong-service-token"},
             {"Authorization": "Bearer wrong-service-token"},
         ):
             denied = client.get("/api/v1/models/registry", headers=bad_headers)
             assert denied.status_code == 401
-            assert denied.json()["error"]["code"] == "admin_auth_required"
+            assert denied.json()["error"]["code"] == "auth_required"
 
 class _UsageProvider(ProviderAdapter):
     provider_name = "usagep"

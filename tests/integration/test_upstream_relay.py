@@ -281,7 +281,7 @@ def test_relay_requires_service_authentication(relay_client: TestClient) -> None
         headers={"X-Tenant-Id": "right-hand", "X-User-Id": "42"},
     )
     assert response.status_code == 401
-    assert response.json()["error"]["code"] == "admin_auth_required"
+    assert response.json()["error"]["code"] == "auth_required"
 
 
 def test_registry_api_hides_upstream_config_and_exposes_relay_ready(

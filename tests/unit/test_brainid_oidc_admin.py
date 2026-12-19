@@ -73,23 +73,22 @@ def _state_from_login_url(url: str) -> str:
     return query["state"][0]
 
 
-def test_brainid_oidc_rejects_non_admin_usertype(monkeypatch, tmp_path: Path) -> None:
+def test_brainid_oidc_accepts_a_normal_user_session(monkeypatch, tmp_path: Path) -> None:
     _fake_oidc(monkeypatch, usertype="user")
     service = BrainIdOidcService(_settings(tmp_path))
     state = _state_from_login_url(service.build_login_url(CALLBACK))
-    with pytest.raises(GatewayError) as excinfo:
-        service.complete_login("authorization-code", state, CALLBACK)
-    assert excinfo.value.code == "brainid_admin_required"
-    assert excinfo.value.status_code == 403
-    # The state is single-use and a rejected login cannot mint a session.
-    assert service.verify_session("not-a-token") is None
+    result = service.complete_login("authorization-code", state, CALLBACK)
+    claims = service.verify_session(result["access_token"])
+    assert claims is not None
+    assert claims["usertype"] == "user"
+    assert claims["sub"] == "brainid-admin-1"
 
 
 def test_brainid_oidc_admin_flow_issues_working_session(monkeypatch, tmp_path: Path) -> None:
     _fake_oidc(monkeypatch, usertype=" Admin ")
     app = create_app(_settings(tmp_path))
     with TestClient(app) as client:
-        assert client.get("/api/v1/models/registry").json()["error"]["code"] == "admin_auth_required"
+        assert client.get("/api/v1/models/registry").json()["error"]["code"] == "auth_required"
         login = client.get("/auth/brainid/login", follow_redirects=False)
         assert login.status_code == 302
         location = login.headers["location"]
@@ -104,9 +103,10 @@ def test_brainid_oidc_admin_flow_issues_working_session(monkeypatch, tmp_path: P
         assert callback.headers["location"] == "/health"
         assert callback.cookies.get("heart_admin_session")
         assert client.get("/api/v1/models/registry").status_code == 200
+        assert client.get("/api/v1/policies").status_code == 200
         logout = client.post("/auth/logout")
         assert logout.status_code == 200
-        assert client.get("/api/v1/models/registry").json()["error"]["code"] == "admin_auth_required"
+        assert client.get("/api/v1/models/registry").json()["error"]["code"] == "auth_required"
 
 
 def test_brainid_oidc_user_type_alias_is_accepted(monkeypatch, tmp_path: Path) -> None:
@@ -121,7 +121,7 @@ def test_brainid_oidc_user_type_alias_is_accepted(monkeypatch, tmp_path: Path) -
     assert claims["sub"] == "brainid-admin-1"
 
 
-def test_brainid_oidc_non_admin_callback_is_forbidden(monkeypatch, tmp_path: Path) -> None:
+def test_brainid_oidc_non_admin_uses_ai_api_but_not_admin_config(monkeypatch, tmp_path: Path) -> None:
     _fake_oidc(monkeypatch, usertype="user")
     app = create_app(_settings(tmp_path))
     with TestClient(app) as client:
@@ -132,9 +132,16 @@ def test_brainid_oidc_non_admin_callback_is_forbidden(monkeypatch, tmp_path: Pat
             params={"code": "authorization-code", "state": state},
             follow_redirects=False,
         )
-        assert callback.status_code == 403
-        assert callback.json()["error"]["code"] == "brainid_admin_required"
-        assert client.get("/api/v1/models/registry").status_code == 401
+        assert callback.status_code == 302
+        assert callback.cookies.get("heart_admin_session")
+        assert client.get("/api/v1/models/registry").status_code == 200
+        generation = client.post(
+            "/api/v1/generation/tasks", json={"raw_prompt": "a quiet lake at sunrise"}
+        )
+        assert generation.status_code == 200, generation.text
+        denied = client.get("/api/v1/policies")
+        assert denied.status_code == 403
+        assert denied.json()["error"]["code"] == "admin_required"
 
 
 def test_brainid_oidc_state_is_single_use(monkeypatch, tmp_path: Path) -> None:
@@ -147,7 +154,7 @@ def test_brainid_oidc_state_is_single_use(monkeypatch, tmp_path: Path) -> None:
     assert excinfo.value.code == "brainid_oidc_state_invalid"
 
 
-def test_service_token_still_opens_admin_api_when_auth_enabled(tmp_path: Path) -> None:
+def test_service_token_opens_ai_api_but_not_admin_config(tmp_path: Path) -> None:
     app = create_app(_settings(tmp_path, service_token="unit-service-token"))
     with TestClient(app) as client:
         assert client.get("/api/v1/models/registry").status_code == 401
@@ -156,3 +163,9 @@ def test_service_token_still_opens_admin_api_when_auth_enabled(tmp_path: Path) -
             headers={"Authorization": "Bearer unit-service-token"},
         )
         assert allowed.status_code == 200
+        denied = client.get(
+            "/api/v1/policies",
+            headers={"Authorization": "Bearer unit-service-token"},
+        )
+        assert denied.status_code == 403
+        assert denied.json()["error"]["code"] == "admin_required"

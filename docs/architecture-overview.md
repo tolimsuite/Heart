@@ -8,16 +8,16 @@
 > - 历史演进设计：[v2-design.md](v2-design.md)、[v3-design.md](v3-design.md)、[v4-design.md](v4-design.md)
 > - 审计与上线清单：[final-delivery-audit.md](final-delivery-audit.md)
 >
-> **2026-12-19 定位更新**：Heart 是单管理员后台。管理员通过 BrainID OIDC 登录，仅 `usertype=admin` 可进入；内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理，以及旧 aid-studio 规划均已移除；下文若出现旧描述，以本节与 [engineering-standards.md](engineering-standards.md) 为准。
+> **2026-12-19 定位更新**：Heart 是内部 AI 编排后台。BrainID OIDC 登录产生的用户会话与 RightHand service token 都可调用完整 AI 编排 API；只有配置后台接口要求 `usertype=admin`。V4-1 的 billing、租户 RBAC、API Key 管理，以及旧 aid-studio 规划均已移除；下文若出现旧描述，以本节与 [engineering-standards.md](engineering-standards.md) 为准。
 
 ## 1. 架构定位
 
-Heart 是**单管理员后台**，只包含管理入口与上游模型边界：
+Heart 是内部 AI 编排与配置后台服务，入口分两条：AI 运行时 API（普通已认证调用者）和配置后台 API（仅 BrainID 管理员）：
 
-> 管理入口（BrainID OIDC 管理员 / service token 内部服务）— Heart 记忆增强 AI 编排后台 — 上游 AI 供应商层
+> 普通用户（BrainID OIDC）/ 配置管理员（usertype=admin）/ RightHand service token — Heart 记忆增强 AI 编排后台 — 上游 AI 供应商层
 
-- **管理入口层**：管理员通过 BrainID OIDC 登录，回调校验 `usertype=admin`；RightHand 等内部服务通过 service token 调用。Heart 没有独立前端、注册、本地登录、租户 RBAC 或 billing。
-- **Heart 管理后台**：记忆增强编排核心：统一承接请求、主动召回与写入记忆、强制 Prompt 增强与产品 Harness、视频反复拆解、治理去重、模型路由/熔断/配额、多模态质量与安全门禁、事件/Webhook/画布同步、合规与策略治理、响应后处理。
+- **管理入口层**：BrainID OIDC 登录对任意有效用户签发会话；普通用户会话可调用完整 AI 编排 API，只有配置后台 API 要求 `usertype=admin`。RightHand 普通用户已经在 RightHand 完成登录，再由 RightHand 通过 service token 调 Heart AI 编排 API。Heart 没有独立前端、注册、本地登录、租户 RBAC 或 billing。
+- **Heart 后台服务**：记忆增强编排核心：统一承接请求、主动召回与写入记忆、强制 Prompt 增强与产品 Harness、视频反复拆解、治理去重、模型路由/熔断/配额、多模态质量与安全门禁、事件/Webhook/画布同步、合规与策略治理、响应后处理。
 - **上游层**：豆包/Seedance 等模型与视频生成供应商；由 `ProviderAdapter` 适配，默认 Mock，真实适配器按配置懒加载。
 
 ## 2. 总体架构图
@@ -25,11 +25,11 @@ Heart 是**单管理员后台**，只包含管理入口与上游模型边界：
 ```mermaid
 flowchart TB
   subgraph CLIENT["管理入口"]
-    WB["管理员（BrainID OIDC，usertype=admin） / 内部服务（service token）"]
+    WB["业务调用者（BrainID 用户 / RightHand service token） · 配置管理员（usertype=admin）"]
   end
 
   subgraph GATEWAY["中间框架层：记忆增强 AI 编排网关"]
-    GW["接入与安全<br/>BrainID OIDC 管理员会话 / service token / 限流 / trace"]
+    GW["接入与安全<br/>BrainID OIDC 用户会话 / service token / 限流 / trace"]
     ORCH["生成编排器 + 任务引擎<br/>同步 / queue / 回调"]
     PE["Prompt 解析 → 增强 → 记忆注入 → Harness → 校验"]
     MEM["记忆服务<br/>召回/写入评估/隔离候选/更新/遗忘/反馈"]
@@ -78,9 +78,9 @@ flowchart TB
 
 ```text
 +--------------------------------------------------------------------------+
-| 管理入口层 — BrainID OIDC 管理员（usertype=admin） / service token 内部服务
+| 管理入口层 — BrainID OIDC 用户 / 配置管理员（usertype=admin） / service token 业务调用
 +--------------------------------------------------------------------------+
-|  /auth/brainid/login → /auth/brainid/callback → 管理员会话
+|  /auth/brainid/login → /auth/brainid/callback → 用户会话（配置后台需 admin）
 |  管理员调用 /api/v1/*；RightHand 使用 MEMORY_GATEWAY_SERVICE_TOKEN
 +--------------------------------------------------------------------------+
                                     |
@@ -88,7 +88,7 @@ flowchart TB
 +--------------------------------------------------------------------------+
 | 中间框架层 — 记忆增强 AI 编排网关（heart）
 +--------------------------------------------------------------------------+
-|  [接入与安全] BrainID OIDC 管理员会话 · service token · 限流 · trace
+|  [接入与安全] BrainID OIDC 用户会话 · service token · 限流 · trace
 |  [编排与任务] GenerationOrchestrator · 同步引擎 / queue 引擎 · 回调 · 幂等与取消
 |  [Prompt 增强与 Harness] 解析 --> 通用增强 --> 记忆注入 --> 产品 Harness
 |                         --> 校验 --> ProviderRequest 映射（无 raw_prompt）
@@ -115,13 +115,13 @@ flowchart TB
 
 | 层 | 职责 |
 |---|---|
-| 管理入口层 | 管理员通过 BrainID OIDC 登录（仅 `usertype=admin`）；RightHand 等内部服务通过 service token 调用。 |
-| Heart 管理后台 | BrainID 管理员会话、限流、生成编排、任务引擎、记忆召回/写入/治理、Prompt 增强与 Harness、视频拆解、去重、模型路由与上游适配、多模态质量与安全门禁、事件/合规/策略/存储治理、可观测与审计。 |
+| 管理入口层 | BrainID 用户通过 OIDC 登录后可用完整 AI 编排 API；只有配置后台接口需 `usertype=admin`；RightHand 普通用户通过 service token 调 Heart。 |
+| Heart 后台服务 | BrainID 用户会话 / service token 认证、限流、生成编排、任务引擎、记忆召回/写入/治理、Prompt 增强与 Harness、视频拆解、去重、模型路由与上游适配、多模态质量与安全门禁、事件/合规/策略/存储治理、可观测与审计。 |
 | 上游 AI 供应商层 | 豆包等 LLM、Seedance 等视频生成及其他模型/API；通过 ProviderAdapter 适配，默认 Mock，真实适配器按配置懒加载。 |
 
 ## 4. 中间层核心模块与职责
 
-1. **接入与安全**（`app/api/security_middleware.py`、`app/core/brainid_oidc.py`、`app/api/v1/auth.py`）：BrainID OIDC 登录/回调与 `usertype=admin` 校验、管理员会话、service token、限流、KMS/密钥接口与合规守卫。
+1. **接入与安全**（`app/api/security_middleware.py`、`app/core/brainid_oidc.py`、`app/api/v1/auth.py`）：BrainID OIDC 登录/回调与用户会话；普通会话和 service token 可访问 AI 编排 API，配置后台路径才要求 `usertype=admin`。另有 service token、限流、KMS/密钥接口与合规守卫。
 2. **生成编排与任务引擎**（`app/capabilities/generation/orchestration/`、`app/infrastructure/tasks/`）：`GenerationOrchestrator` 强制生成链路；`SynchronousTaskEngine` 默认、`QueueTaskEngine` 进程内队列回退（旧 `queue` 模式，Worker/重试/超时/取消）与 `DurableQueueTaskEngine` 数据库持久租约队列（`durable` 模式，多 Worker/租约 reclaim）；任务查询、幂等记录、Provider 回调。
 3. **Prompt 增强与产品 Harness**（`app/capabilities/generation/prompt/`）：解析、通用增强、记忆注入、Harness 模板/参数映射/负向约束/音画同步规则、校验、协议映射与多版本灰度/回滚。
 4. **记忆服务**（`app/capabilities/memory/memory/`）：召回（混合召回/重排/时序过滤）、注入、写入评估、防污染准入、候选隔离与晋升、更新/遗忘、反馈、血缘、指标。
@@ -138,7 +138,7 @@ flowchart TB
 
 ```text
 管理员 / 内部服务请求
-→ 接入网关（BrainID OIDC 管理员会话 / service token / 限流）
+→ 接入网关（BrainID OIDC 用户会话 / service token / 限流）
 → 编排器 → 记忆召回 → 注入
 → Prompt 解析 / 通用增强 / 记忆注入 / 产品 Harness / 约束校验
 → 模型路由与上游适配 → 上游生成
@@ -192,7 +192,7 @@ flowchart TB
 3. 用户数据和拆解产物入记忆库前必须过滤、清洗、脱敏、质量评分和去重。
 4. 视频拆解必须支持反复拆解、版本化、父子任务和血缘，并提供可取消的队列生命周期。
 5. 生成结果必须经过多模态质量与安全门禁，检测文本/图像/音频/视频/字幕/跨模态/拆解产物质量问题及违和感、错位、音画不同步等 failure_modes。
-6. 全链路支持 BrainID OIDC 管理员认证、异步任务、幂等、审计和可观测；任何 `/api/v1/*` 新增端点必须有契约登记、管理员鉴权与 contract/integration 测试。
+6. 全链路支持 BrainID OIDC 用户 / 管理员会话认证、异步任务、幂等、审计和可观测；任何 `/api/v1/*` 新增端点必须有契约登记、认证边界（AI runtime vs 配置后台 admin）与 contract/integration 测试。
 7. 记忆写入必须先做输入分类与准入；系统 Prompt、Harness 模板、增强 Prompt 禁止回灌用户记忆，灰区写入进入隔离候选区。
 8. 默认 local/mock 路径必须可运行；真实外部依赖缺失时显式 degraded 回退，不得伪造成功；密钥只从环境变量/Secret Manager 读取，不落库/日志/audit/payload。
 9. 契约按行为/字段冻结，不按文件路径冻结；不修改既有 `/api/v1/*` 路径/请求字段/必需响应字段及 `ProviderRequest`、`QualityGate.evaluate`、`write_evaluate`、`dedup_relation` 既有必需字段。
@@ -295,7 +295,7 @@ flowchart TB
 - 不破坏既有端口：`MemoryBackend` / `VectorStore` / `TextDeduper` / `VideoFingerprinter` / `QualityGate` / `Evaluator` / `SemanticJudge` / `OfflineRegressionEvaluator` / `TaskEngine`。
 - 新增能力通过新增字段、可选配置或新适配器实现；迁移只增不减（`CREATE TABLE IF NOT EXISTS`/可空或默认列），编号 `migrations/NNN_*.sql` + SQLite `SCHEMA_SQL` 同步；详见 [migrations/README.md](../migrations/README.md)。
 - 契约按行为/字段冻结，不按文件路径冻结；目录调整不得改变 `/api/v1/*` 路径、请求字段与必需响应字段（见 [v1-contracts.md](v1-contracts.md) 第 1 节）。
-- 所有 `/api/v1/*` 新增端点必须具备契约登记、管理员鉴权与 contract/integration 测试；测试门禁见 [engineering-standards.md](engineering-standards.md) 第 4 节。
+- 所有 `/api/v1/*` 新增端点必须具备契约登记、认证边界（AI runtime vs 配置后台 admin）与 contract/integration 测试；测试门禁见 [engineering-standards.md](engineering-standards.md) 第 4 节。
 
 ## 14. 代码分层目录（当前落地）
 
@@ -303,7 +303,7 @@ flowchart TB
 Heart/
 ├─ app/
 │  ├─ api/
-│  │  ├─ security_middleware.py     # BrainID OIDC 管理员会话 / service token / 限流
+│  │  ├─ security_middleware.py     # BrainID OIDC 用户会话 / service token / 配置后台 admin 门禁 / 限流
 │  │  └─ v1/                        # HTTP 协议转换路由（含 auth.py 的 OIDC 登录/回调）
 │  ├─ capabilities/
 │  │  ├─ generation/                # orchestration、prompt、routing、response

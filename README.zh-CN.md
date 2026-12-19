@@ -6,7 +6,7 @@
 
 <p align="center">
   Prompt 增强、主动记忆、递归视频拆解与质量门禁，汇聚于一个网关。<br>
-  Heart 是自托管、本地优先的 AI 编排后台，面向内部管理员。
+  Heart 是自托管、本地优先的 AI 编排后台。
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@
 
 ## Heart 是什么
 
-Heart 是一个面向内部管理员的记忆增强 AI 编排后台。它位于创作侧与上游 AI 模型之间，通过统一的 HTTP API 提供 Prompt 增强、主动记忆召回与注入、递归视频拆解、模型路由、多模态质量门禁与治理能力。
+Heart 是一个记忆增强的 AI 编排后台。它位于创作侧与上游 AI 模型之间，通过统一的 HTTP API 提供 Prompt 增强、主动记忆召回与注入、递归视频拆解、模型路由、多模态质量门禁与治理能力。
 
 默认情况下，Heart 使用 SQLite、本地向量存储与本地对象存储，以及 Mock Provider 在本地运行。可选适配器支持 PostgreSQL + pgvector、Qdrant、Redis、S3 兼容存储、豆包和 Seedance。当前实现是仓库根目录下的单个 FastAPI 服务，遵循 `api → capabilities → domain ← infrastructure` 的依赖方向，并只通过 `app/core/container.py` 这一组合根装配依赖。
 
@@ -44,13 +44,13 @@ Heart 是一个面向内部管理员的记忆增强 AI 编排后台。它位于�
 - **主动记忆。** 覆盖混合召回与重排、记忆注入、写入评估与准入、隔离与晋升、反馈、版本化更新、遗忘及血缘。Prompt、Harness 与系统内容不能作为用户记忆回写。
 - **递归视频拆解。** 可插拔管线覆盖预处理、场景切分、关键帧、OCR、视觉描述、ASR、摘要、Embedding，以及递归或增量重跑，并支持版本树、差异与取消。
 - **分层去重与质量门禁。** SHA-256、proven-audit 视频指纹、文本相似度与向量语义共同生成可复核的 `dedup_relation` 记录。FastGate 默认运行，可选的 DeepJudge 提供更深入的评估，失败模式会映射到重试或人工复核动作。
-- **路由、任务与治理。** 模型注册表、能力路由、熔断、配额、同步/队列/durable 任务引擎、幂等、回调、事件、签名 Webhook 与 DLQ、限流、策略版本、合规守卫、审计、指标与告警。Heart 只有管理员后台：不包含 billing / 计费、租户 RBAC 或 API Key 管理，也不提供注册和本地登录；管理员通过 BrainID OIDC 登录，`usertype=admin` 才可进入。
+- **路由、任务与治理。** 模型注册表、能力路由、熔断、配额、同步/队列/durable 任务引擎、幂等、回调、事件、签名 Webhook 与 DLQ、限流、策略版本、合规守卫、审计、指标与告警。Heart 不包含 billing / 计费、租户 RBAC 或 API Key 管理，也不提供注册和本地登录。完整 AI 编排 API 面向已认证的普通业务调用者（RightHand 普通用户登录后通过 service token 调用），不需要管理员身份；只有配置后台接口才要求 BrainID OIDC 的 `usertype=admin`。
 - **本地优先、可替换。** 默认 local 配置使用 SQLite、本地向量与对象存储以及 Mock 适配器。配置的可选后端不可用时，网关会记录受支持的回退，并在健康检查与指标中标记 `degraded`，不会假装成功。
 
 ## 架构
 
 ```text
-管理员（BrainID OIDC，usertype=admin） / 内部服务（service token）
+普通业务调用者（BrainID 用户 / RightHand service token） · 配置后台管理员（BrainID OIDC，usertype=admin）
    │
    ▼ HTTP /api/v1/*, /health, /metrics
 ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -91,7 +91,7 @@ Heart 是一个面向内部管理员的记忆增强 AI 编排后台。它位于�
 └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘
 ```
 
-Heart 是单个 FastAPI 服务；只有可选 durable 队列的 Worker（`python -m app.core.worker`）会作为独立进程运行。Heart 只有管理员后台，没有注册页和本地登录：管理员通过 BrainID OIDC 登录，只有 `usertype=admin` 会获发管理员会话；RightHand 等内部服务通过 service token 调用。PostgreSQL/pgvector、Redis、MinIO/S3 和真实模型适配器都是可选项，而 `local` 配置使用 SQLite、本地向量和对象存储以及 Mock 适配器。可选后端不可用时会显式回退，并以 `degraded` 状态暴露。
+Heart 是单个 FastAPI 服务；只有可选 durable 队列的 Worker（`python -m app.core.worker`）会作为独立进程运行。Heart 没有注册页和本地登录；身份由 BrainID OIDC 提供。普通用户会话可调用完整 AI 编排 API；只有配置后台接口要求 `usertype=admin`。RightHand 普通用户先在 RightHand 完成登录，再由 RightHand 通过 service token 调用 Heart。PostgreSQL/pgvector、Redis、MinIO/S3 和真实模型适配器都是可选项，而 `local` 配置使用 SQLite、本地向量和对象存储以及 Mock 适配器。可选后端不可用时会显式回退，并以 `degraded` 状态暴露。
 
 依赖方向固定为 `api → capabilities → domain ← infrastructure`。`app/core/container.py` 负责选择并注入适配器。Provider 边界会拒绝原始 Prompt：`ProviderRequest` 不含 `raw_prompt` 字段，并设置 `extra="forbid"`。
 
@@ -118,7 +118,7 @@ Heart 是单个 FastAPI 服务；只有可选 durable 队列的 Worker（`python
 
 ### 本地运行（默认 local 配置）
 
-环境要求：Python 3.11+。默认配置无需 PostgreSQL、Redis 或上游凭据。本地默认是单管理员模式；对外提供服务时开启 BrainID OIDC。
+环境要求：Python 3.11+。默认配置无需 PostgreSQL、Redis 或上游凭据。本地默认关闭鉴权（使用本地管理员身份）；对外提供服务时开启 BrainID OIDC。
 
 ```bash
 python -m venv .venv
@@ -151,16 +151,17 @@ Compose 会在 <http://127.0.0.1:18080> 发布网关，并将本地 SQLite、向
 
 配置项从 `MEMORY_GATEWAY_*`、`BRAINID_OIDC_*` 与 `HEART_*` 环境变量读取。完整列表和默认值见 [.env.example](.env.example) 与 `app/core/config/settings.py`。
 
-### 管理员登录（BrainID OIDC）
+### BrainID OIDC 登录与配置后台权限
 
 Heart 没有注册、登录页或本地账号。设置 `MEMORY_GATEWAY_AUTH_ENABLED=true` 后：
 
-- `GET /auth/brainid/login` 跳转到 BrainID OIDC 登录页；
-- 回调地址为 `GET /auth/brainid/callback`；
-- 回调会校验 userinfo 中的 `usertype`（兼容 `user_type`），只有 `admin` 才会获发管理员会话；
-- 成功后会话写入 `heart_admin_session`（HttpOnly Cookie），可访问 `/api/v1/*`。
+- `GET /auth/brainid/login` 跳转到 BrainID OIDC 登录页；回调地址为 `GET /auth/brainid/callback`；
+- 回调读取 userinfo 的 `usertype`（兼容 `user_type`）并写入签名会话（HttpOnly Cookie：`heart_admin_session`）；任意有效 BrainID 用户可以登录；
+- **完整 AI 编排 API**（生成、视频拆解、记忆、任务、质量复核、知识图谱、上游转接等）对已认证用户开放，不需要管理员身份；
+- **配置后台 API**（Harness、策略、评估/校准、合规、存储治理、事件/Webhook、provider/quota 管理等）要求会话的 `usertype=admin`，否则返回 `403 admin_required`；
+- RightHand 的普通用户由 RightHand 完成 BrainID 登录和业务鉴权，然后由 RightHand 用 `MEMORY_GATEWAY_SERVICE_TOKEN` 调 Heart。service token 是业务调用凭据，不是管理员身份，不能访问配置后台。
 
-配置 `BRAINID_OIDC_ISSUER`、`BRAINID_OIDC_CLIENT_ID`、`BRAINID_OIDC_CLIENT_SECRET`、`BRAINID_OIDC_REDIRECT_URI`，并设置 `HEART_ADMIN_SESSION_SECRET`。RightHand 等内部服务的调用继续使用 `MEMORY_GATEWAY_SERVICE_TOKEN`。
+配置 `BRAINID_OIDC_ISSUER`、`BRAINID_OIDC_CLIENT_ID`、`BRAINID_OIDC_CLIENT_SECRET`、`BRAINID_OIDC_REDIRECT_URI`，并设置 `HEART_ADMIN_SESSION_SECRET`。
 
 <details>
 <summary>核心环境变量</summary>
@@ -189,7 +190,7 @@ preflight 采用 fail-closed 语义：只要存在阻塞项，网关会在初始
 
 ### RightHand 集成（上游接口转接）
 
-RightHand 保留文本、图片、音频、视频的模型 SKU、ProviderClient 请求构造与计费；Heart 只按 `route_key` 将已经构造好的上游 HTTP 请求转发至上游，不经过生成编排、Harness 或质量门。服务间调用请设置 `MEMORY_GATEWAY_SERVICE_TOKEN`，并通过 `Authorization: Bearer <token>` 或 `X-API-Key: <token>` 发送；有效 service token 被视为管理员身份。Heart 不使用租户 RBAC 或 `X-Scopes` 权限校验；`tenant_id` 仅作为可选的数据上下文。
+RightHand 保留文本、图片、音频、视频的模型 SKU、ProviderClient 请求构造与计费；Heart 只按 `route_key` 将已经构造好的上游 HTTP 请求转发至上游，不经过生成编排、Harness 或质量门。服务间调用请设置 `MEMORY_GATEWAY_SERVICE_TOKEN`，并通过 `Authorization: Bearer <token>` 或 `X-API-Key: <token>` 发送；有效 service token 是 RightHand 的业务调用凭据，可用于完整 AI 编排 API，但不能访问配置后台。Heart 不使用租户 RBAC 或 `X-Scopes` 权限校验；`tenant_id` 仅作为可选的数据上下文。
 
 模型注册表按厂商拆分为 `configs/models/registry.<vendor>.json`（例如 `registry.qwen.json`、`registry.minimax.json`），加载器合并全部 `registry*.json`。条目使用 `modality`、`task` 与 `availability`（`always_on` / `on_demand`）标记用途；首批覆盖 Qwen/Wan/HappyWan、MiniMax、Kling、Seedream、Tencent（Hy/WAND）、DeepSeek 与 Zhipu GLM。Harness 同样按厂商拆分为 `configs/harness/harness.<vendor>.json`，用 `profiles[].product`（例如 `qwen.video`、`minimax.image`、`deepseek.text`）选择；`seedance_mock` 保留兼容。
 

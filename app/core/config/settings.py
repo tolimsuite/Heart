@@ -160,7 +160,7 @@ class Settings:
     offline_eval_api_key: str | None = None
     offline_eval_base_url: str | None = None
     offline_eval_model: str | None = None
-    # Single-admin backoffice auth: BrainID OIDC session or machine service token.
+    # BrainID OIDC user session / service token auth; admin is needed only for config.
     auth_enabled: bool = False
     service_token: str | None = None
     brainid_oidc_issuer: str | None = None

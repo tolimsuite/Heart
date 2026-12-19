@@ -6,7 +6,7 @@
 
 <p align="center">
   Prompt enrichment, active memory, recursive video decomposition, and quality gates in one gateway.<br>
-  Heart is a self-hosted, local-first AI orchestration backoffice for internal administrators.
+  Heart is a self-hosted, local-first AI orchestration backoffice.
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@
 
 ## What is Heart
 
-Heart is a memory-enhanced AI orchestration backoffice for internal administrators. It sits between creation clients and upstream AI models and handles prompt enrichment, active memory recall and injection, recursive video decomposition, provider routing, multimodal quality gates, and governance behind one HTTP API.
+Heart is a memory-enhanced AI orchestration backoffice. It sits between creation clients and upstream AI models and handles prompt enrichment, active memory recall and injection, recursive video decomposition, provider routing, multimodal quality gates, and governance behind one HTTP API.
 
 By default, Heart runs locally with SQLite, local vector and object storage, and the Mock provider. Optional adapters support PostgreSQL + pgvector, Qdrant, Redis, S3-compatible storage, Doubao, and Seedance. The implementation is a single FastAPI service at the repository root; it follows `api → capabilities → domain ← infrastructure`, with `app/core/container.py` as the only composition root.
 
@@ -44,13 +44,13 @@ By default, Heart runs locally with SQLite, local vector and object storage, and
 - **Active memory.** Hybrid recall and reranking, injection, write evaluation and admission, quarantine and promotion, feedback, versioned updates, forgetting, and lineage. Prompt, Harness, and system content cannot be written back as user memory.
 - **Recursive video decomposition.** A pluggable pipeline goes from preprocessing and scene detection through keyframes, OCR, vision captioning, ASR, summarization, embedding, and recursive or incremental reruns, with version trees, diffs, and cancellation.
 - **Layered deduplication and quality gates.** SHA-256, proven-audit video fingerprints, text similarity, and vector semantics produce reviewable `dedup_relation` records. FastGate runs by default, optional DeepJudge adds deeper evaluation, and failure modes map to retry or review actions.
-- **Routing, tasks, and governance.** Model registry, capability routing, circuit breakers, quotas, sync/queue/durable task engines, idempotency, callbacks, events, signed webhooks and DLQ, rate limits, policy versions, compliance guards, audit, metrics, and alerts. Heart is an admin-only backoffice: it has no billing, tenant RBAC, API-key management, registration, or local login. Administrators sign in through BrainID OIDC, and only `usertype=admin` is admitted.
+- **Routing, tasks, and governance.** Model registry, capability routing, circuit breakers, quotas, sync/queue/durable task engines, idempotency, callbacks, events, signed webhooks and DLQ, rate limits, policy versions, compliance guards, audit, metrics, and alerts. Heart has no billing, tenant RBAC, API-key management, registration, or local login. The full AI orchestration API is available to authenticated business callers (RightHand normal users are authenticated there and call Heart with a service token); it is not administrator-only. Only the configuration backoffice requires BrainID OIDC `usertype=admin`.
 - **Local-first and replaceable.** The default local profile uses SQLite, local vector and object stores, and Mock adapters. When a configured optional backend is unavailable, the gateway records a supported fallback and reports `degraded` in health and metrics rather than pretending to succeed.
 
 ## Architecture
 
 ```text
-Administrator (BrainID OIDC, usertype=admin) / internal service (service token)
+Business caller (BrainID user / RightHand service token) · configuration admin (BrainID OIDC, usertype=admin)
    │
    ▼ HTTP /api/v1/*, /health, /metrics
 ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -91,7 +91,7 @@ Administrator (BrainID OIDC, usertype=admin) / internal service (service token)
 └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘
 ```
 
-Heart is a single FastAPI service; only the optional durable-queue worker (`python -m app.core.worker`) runs in a separate process. Heart is admin-only and has no registration page or local login: administrators sign in through BrainID OIDC, and only `usertype=admin` receives an admin session; internal services such as RightHand use a service token. PostgreSQL/pgvector, Redis, MinIO/S3, and real model adapters are opt-in, while the `local` profile uses SQLite, local vector and object storage, and Mock adapters. Optional backends that are unavailable fall back explicitly and surface as `degraded`.
+Heart is a single FastAPI service; only the optional durable-queue worker (`python -m app.core.worker`) runs in a separate process. Heart has no registration page or local login; identity comes from BrainID OIDC. Normal user sessions can call the full AI orchestration API; only the configuration backoffice requires `usertype=admin`. RightHand normal users authenticate at RightHand and then call Heart with a service token. PostgreSQL/pgvector, Redis, MinIO/S3, and real model adapters are opt-in, while the `local` profile uses SQLite, local vector and object storage, and Mock adapters. Optional backends that are unavailable fall back explicitly and surface as `degraded`.
 
 The dependency direction is fixed at `api → capabilities → domain ← infrastructure`. `app/core/container.py` selects and injects adapters. The provider boundary rejects raw prompts: `ProviderRequest` has no `raw_prompt` field and sets `extra="forbid"`.
 
@@ -118,7 +118,7 @@ The dependency direction is fixed at `api → capabilities → domain ← infras
 
 ### Run locally with the default local profile
 
-Requirements: Python 3.11+. The default profile needs no PostgreSQL, Redis, or upstream credential. Local defaults to a single-admin mode; enable BrainID OIDC when exposing the service.
+Requirements: Python 3.11+. The default profile needs no PostgreSQL, Redis, or upstream credential. Local disables auth (one local admin identity); enable BrainID OIDC when exposing the service.
 
 ```bash
 python -m venv .venv
@@ -151,16 +151,17 @@ The Compose stack publishes the gateway at <http://127.0.0.1:18080> and keeps it
 
 Settings are read from `MEMORY_GATEWAY_*`, `BRAINID_OIDC_*`, and `HEART_*` environment variables. See [.env.example](.env.example) and `app/core/config/settings.py` for the full list and defaults.
 
-### Administrator sign-in (BrainID OIDC)
+### BrainID OIDC sign-in and configuration-backoffice access
 
 Heart has no registration, sign-in page, or local accounts. With `MEMORY_GATEWAY_AUTH_ENABLED=true`:
 
-- `GET /auth/brainid/login` redirects to the BrainID OIDC authorization endpoint;
-- the callback is `GET /auth/brainid/callback`;
-- the callback checks `usertype` (or `user_type`) from userinfo and only admits `admin`;
-- a successful login sets the HttpOnly `heart_admin_session` cookie, which grants access to `/api/v1/*`.
+- `GET /auth/brainid/login` redirects to the BrainID OIDC authorization endpoint; the callback is `GET /auth/brainid/callback`;
+- the callback reads userinfo `usertype` (or `user_type`) and puts it in the signed HttpOnly `heart_admin_session` cookie; any valid BrainID user can sign in;
+- the **full AI orchestration API** (generation, video decomposition, memory, tasks, quality review, knowledge graph, upstream relay, etc.) is available to authenticated callers and does not require an administrator;
+- **configuration backoffice APIs** (Harness, policies, evaluation/calibration, compliance, storage tiering, events/webhooks, provider/quota management, etc.) require `usertype=admin`, otherwise the response is `403 admin_required`;
+- RightHand normal users authenticate at RightHand; RightHand then calls Heart with `MEMORY_GATEWAY_SERVICE_TOKEN`. The service token is a business caller credential, not an administrator identity, and cannot access the configuration backoffice.
 
-Configure `BRAINID_OIDC_ISSUER`, `BRAINID_OIDC_CLIENT_ID`, `BRAINID_OIDC_CLIENT_SECRET`, `BRAINID_OIDC_REDIRECT_URI`, and `HEART_ADMIN_SESSION_SECRET`. Internal service calls from RightHand continue to use `MEMORY_GATEWAY_SERVICE_TOKEN`.
+Configure `BRAINID_OIDC_ISSUER`, `BRAINID_OIDC_CLIENT_ID`, `BRAINID_OIDC_CLIENT_SECRET`, `BRAINID_OIDC_REDIRECT_URI`, and `HEART_ADMIN_SESSION_SECRET`.
 
 <details>
 <summary>Core environment variables</summary>
@@ -189,7 +190,7 @@ Keep credentials in environment variables or a secret manager, never in the repo
 
 ### RightHand integration (upstream HTTP relay)
 
-RightHand keeps the model SKUs, ProviderClient request construction, and billing for text, image, audio, and video; Heart only relays an already-built upstream HTTP request by `route_key`. The relay does not enter generation orchestration, harness, or quality gates. For service-to-service access, set `MEMORY_GATEWAY_SERVICE_TOKEN` and send it as `X-API-Key: <token>` or `Authorization: Bearer <token>`. A valid service token acts as an admin identity. Heart does not use tenant RBAC or `X-Scopes` authorization checks; `tenant_id` is only an optional data context.
+RightHand keeps the model SKUs, ProviderClient request construction, and billing for text, image, audio, and video; Heart only relays an already-built upstream HTTP request by `route_key`. The relay does not enter generation orchestration, harness, or quality gates. For service-to-service access, set `MEMORY_GATEWAY_SERVICE_TOKEN` and send it as `X-API-Key: <token>` or `Authorization: Bearer <token>`. A valid service token is RightHand’s business caller credential. It can call the full AI orchestration API but cannot access the configuration backoffice. Heart does not use tenant RBAC or `X-Scopes` authorization checks; `tenant_id` is only an optional data context.
 
 The model registry is split by vendor into `configs/models/registry.<vendor>.json` files (for example `registry.qwen.json` and `registry.minimax.json`); the loader merges every `registry*.json`. Entries use `modality`, `task`, and `availability` (`always_on` / `on_demand`) to describe their purpose. The initial set covers Qwen/Wan/HappyWan, MiniMax, Kling, Seedream, Tencent (Hy/WAND), DeepSeek, and Zhipu GLM. Harness configs are also split into `configs/harness/harness.<vendor>.json` files and selected by `profiles[].product` (for example `qwen.video`, `minimax.image`, `deepseek.text`); `seedance_mock` stays as a compatibility profile.
 

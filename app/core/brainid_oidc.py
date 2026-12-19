@@ -1,4 +1,4 @@
-"""BrainID OIDC authentication for the single-admin Heart backoffice."""
+"""BrainID OIDC authentication and signed sessions for Heart."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def _jwt_payload(token: str) -> dict[str, Any]:
 
 
 class BrainIdOidcService:
-    """Discovery, login state, admin usertype gate, and signed admin sessions."""
+    """Discovery, login state, and signed BrainID principal sessions."""
 
     def __init__(self, settings: Any) -> None:
         self.settings = settings
@@ -185,14 +185,7 @@ class BrainIdOidcService:
         for key, value in id_claims.items():
             claims.setdefault(key, value)
 
-        user_type = str(claims.get("usertype") or claims.get("user_type") or "").strip().casefold()
-        if user_type != "admin":
-            raise GatewayError(
-                "BrainID usertype must be admin",
-                code="brainid_admin_required",
-                status_code=403,
-                details={"usertype": user_type or "missing"},
-            )
+        user_type = str(claims.get("usertype") or claims.get("user_type") or "").strip().casefold() or "user"
         subject = str(claims.get("sub") or claims.get("id") or claims.get("username") or "").strip()
         if not subject:
             raise GatewayError(
@@ -200,14 +193,14 @@ class BrainIdOidcService:
                 code="brainid_oidc_userinfo_invalid",
                 status_code=502,
             )
-        admin = {
+        principal = {
             "sub": subject,
             "username": str(claims.get("preferred_username") or claims.get("username") or subject),
             "name": str(claims.get("name") or claims.get("nickname") or subject),
             "email": str(claims.get("email") or ""),
-            "usertype": "admin",
+            "usertype": user_type,
         }
-        return {"admin": admin, "access_token": self._issue_session(admin)}
+        return {"user": principal, "access_token": self._issue_session(principal)}
 
     def _session_secret(self) -> bytes:
         secret = str(getattr(self.settings, "admin_session_secret", "") or "")
@@ -221,10 +214,10 @@ class BrainIdOidcService:
             )
         return secret.encode("utf-8")
 
-    def _issue_session(self, admin: dict[str, Any]) -> str:
+    def _issue_session(self, principal: dict[str, Any]) -> str:
         now = int(time.time())
         ttl = max(60, int(getattr(self.settings, "admin_session_ttl_seconds", 28800)))
-        payload = {**admin, "auth_method": "brainid_oidc", "iat": now, "exp": now + ttl}
+        payload = {**principal, "auth_method": "brainid_oidc", "iat": now, "exp": now + ttl}
         body = _b64url(json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
         signature = hmac.new(self._session_secret(), body.encode("ascii"), hashlib.sha256).digest()
         return f"{body}.{_b64url(signature)}"
@@ -244,7 +237,7 @@ class BrainIdOidcService:
             return None
         if int(payload.get("exp") or 0) < int(time.time()):
             return None
-        if str(payload.get("usertype") or "").casefold() != "admin":
+        if not str(payload.get("usertype") or "").strip():
             return None
         return payload
 

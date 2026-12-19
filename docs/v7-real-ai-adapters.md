@@ -1,6 +1,6 @@
 # V7-1 真实 AI 节点适配器验收记录（Mock 契约）
 
-> **2026-12-19 说明**：Heart 现为单管理员后台，管理员通过 BrainID OIDC 登录（仅 usertype=admin），内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
+> **2026-12-19 说明**：Heart 现为内部 AI 编排后台：普通 BrainID 用户会话与 service token 可调用 AI 编排 API，只有配置后台接口要求 usertype=admin。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
 
 > 日期：2026-12-18。第六项：先做真实适配器；当前没有真实 API Key，验证采用 httpx.MockTransport 契约测试，不宣称已调用真实服务。
 > 变更件：v7-real-ai-node-adapters。
