@@ -42,7 +42,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 100,
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
@@ -95,7 +95,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 100,
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
@@ -175,7 +175,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 0,
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
@@ -216,7 +216,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 0,
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
@@ -258,7 +258,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 0,
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
@@ -305,7 +305,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 0,
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
@@ -352,7 +352,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 0,
       "upstream": {
         "api_key_env": "QWEN_API_KEY",

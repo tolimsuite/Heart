@@ -759,6 +759,8 @@ RightHand 的主调用路径是 `POST /api/v1/generation/tasks` 的 Heart 完整
 | deepseek | `https://api.deepseek.com` |
 | zhipu | `https://open.bigmodel.cn/api/paas/v4` |
 
+2026-12-19 起启用 `TENCENT_API_KEY` 的 TokenHub 最低价选型作为默认：`hy4-flash`、`minimax-m3`、`seedream-image-v5.0-flash`、`minimax-video-h3-lite`、`kinfra-text-embedding-0.6b`、`kinfra-vl-embedding-2b`、`minimax-speech-2.8-turbo`、`hy-asr-3.0`、`mureka-music-v9`。其余非 TokenHub 活跃路由已设为 disabled（Seedance 与 `qwen:qwen3.7-text-rerank` 因 TokenHub 无等价能力保留）；具体官方价目与映射见 `docs/tokenhub-model-selection.md`。
+
 ## 七、Demo 与测试
 
 一键演示（使用临时数据目录，不污染默认 `data/`）：

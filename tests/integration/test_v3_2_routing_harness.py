@@ -195,7 +195,11 @@ def test_model_routing_enabled_default_local_falls_back_mock_degraded(
             attempt["provider"]: attempt["reason"] for attempt in selection_attempts
         }
         assert "mock" not in reasons
-        assert reasons["doubao"] in {"provider_unconfigured", "capability_mismatch"}
+        assert reasons["doubao"] in {
+            "provider_unconfigured",
+            "capability_mismatch",
+            "model_status:disabled",
+        }
         assert reasons["seedance"] in {
             "provider_unconfigured",
             "capability_mismatch",

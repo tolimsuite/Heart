@@ -38,7 +38,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 0,
       "upstream": {
         "api_key_env": "MINIMAX_API_KEY",
@@ -82,7 +82,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 0,
       "upstream": {
         "api_key_env": "MINIMAX_API_KEY",
@@ -126,51 +126,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
-      "priority": 0,
-      "upstream": {
-        "api_key_env": "MINIMAX_API_KEY",
-        "base_url": "https://api.minimaxi.com/v1"
-      },
-      "harness_product": "minimax.video"
-    },
-    {
-      "provider": "minimax",
-      "model_name": "minimax-video-h3-lite",
-      "route_key": "minimax:minimax-video-h3-lite",
-      "modality": "video",
-      "task": "video_generation",
-      "availability": "on_demand",
-      "capabilities": {
-        "max_duration_ms": 15000,
-        "min_duration_ms": 4000,
-        "resolutions": [
-          "480p",
-          "768p"
-        ],
-        "aspect_ratios": [
-          "adaptive",
-          "21:9",
-          "16:9",
-          "4:3",
-          "1:1",
-          "3:4",
-          "9:16"
-        ],
-        "supports_audio": true,
-        "supports_reference_image": true,
-        "supports_first_last_frame": true
-      },
-      "price": {
-        "currency": "CNY",
-        "source": "not_configured"
-      },
-      "rate_limit": {
-        "source": "not_configured"
-      },
-      "region": "cn-beijing",
-      "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 0,
       "upstream": {
         "api_key_env": "MINIMAX_API_KEY",
@@ -212,7 +168,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 0,
       "upstream": {
         "api_key_env": "MINIMAX_API_KEY",
@@ -254,7 +210,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 0,
       "upstream": {
         "api_key_env": "MINIMAX_API_KEY",

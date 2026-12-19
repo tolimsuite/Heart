@@ -34,7 +34,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "active",
+      "status": "disabled",
       "priority": 0,
       "upstream": {
         "api_key_env": "DEEPSEEK_API_KEY",
