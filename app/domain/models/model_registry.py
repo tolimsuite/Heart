@@ -4,7 +4,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationInfo,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
+from pydantic.alias_generators import to_camel
 
 
 class ModelCapabilities(BaseModel):
@@ -17,6 +26,70 @@ class ModelCapabilities(BaseModel):
     supports_audio: bool = False
     supports_reference_image: bool = False
     supports_first_last_frame: bool = False
+
+
+class _CamelCaseModel(BaseModel):
+    """Nested capability-definition model using RightHand camelCase JSON keys.
+
+    Validation accepts both the camelCase alias and the snake_case field name;
+    dumping for RightHand must use ``by_alias=True``. Unknown fields are kept.
+    An explicit JSON null for a known field falls back to its default, matching
+    the tolerant defaults of RightHand's DTOs.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        alias_generator=to_camel,
+        populate_by_name=True,
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _default_for_explicit_null(cls, values: Any) -> Any:
+        if not isinstance(values, dict):
+            return values
+        cleaned = dict(values)
+        for field_name, field in cls.model_fields.items():
+            for candidate in (field_name, field.alias):
+                if candidate and candidate in cleaned and cleaned[candidate] is None:
+                    cleaned.pop(candidate)
+        return cleaned
+
+
+class ModelFieldMapping(_CamelCaseModel):
+    source: str = ""
+    target: str = ""
+    type: str = ""
+
+
+class ModelProtocolBinding(_CamelCaseModel):
+    code: str = ""
+    protocol: str = ""
+    upstream_model: str = ""
+    api_suffix: str = ""
+    api_version: str = ""
+    task_query_suffix: str = ""
+    default_binding: bool = False
+    enabled: bool = True
+    capability: dict[str, Any] = Field(default_factory=dict)
+    presentation: dict[str, Any] = Field(default_factory=dict)
+    fixed_parameters: dict[str, Any] = Field(default_factory=dict)
+    parameter_mapping: dict[str, Any] = Field(default_factory=dict)
+    mappings: list[ModelFieldMapping] = Field(default_factory=list)
+
+
+class ModelCapabilityDefinition(_CamelCaseModel):
+    code: str = ""
+    label: str = ""
+    generate_mode: str = ""
+    enabled: bool = True
+    default_capability: bool = False
+    evidence_status: str = ""
+    source_urls: list[str] = Field(default_factory=list)
+    parameters: list[dict[str, Any]] = Field(default_factory=list)
+    rules: list[dict[str, Any]] = Field(default_factory=list)
+    presentation: dict[str, Any] = Field(default_factory=dict)
+    bindings: list[ModelProtocolBinding] = Field(default_factory=list)
 
 
 class UpstreamEndpointConfig(BaseModel):
@@ -59,6 +132,7 @@ class ModelEntry(BaseModel):
     model_name: str
     route_key: str = Field(default="", validate_default=True)
     capabilities: ModelCapabilities = Field(default_factory=ModelCapabilities)
+    capability_definitions: list[ModelCapabilityDefinition] = Field(default_factory=list)
     price: dict[str, Any] = Field(default_factory=dict)
     rate_limit: dict[str, Any] = Field(default_factory=dict)
     region: str = "global"
@@ -83,6 +157,48 @@ class ModelEntry(BaseModel):
     @property
     def key(self) -> str:
         return f"{self.provider}:{self.model_name}"
+
+    @model_validator(mode="after")
+    def validate_capability_definitions(self):
+        definitions = self.capability_definitions
+        if not definitions:
+            return self
+        codes = [definition.code.strip() for definition in definitions]
+        if any(not code for code in codes) or len(codes) != len(set(codes)):
+            raise ValueError("capability definition codes must be non-empty and unique")
+        default_capabilities = [
+            definition
+            for definition in definitions
+            if definition.enabled and definition.default_capability
+        ]
+        if len(default_capabilities) != 1:
+            raise ValueError("exactly one enabled default capability is required")
+        for definition in definitions:
+            binding_codes = [binding.code.strip() for binding in definition.bindings]
+            if len(binding_codes) != len(set(binding_codes)) or any(
+                not code for code in binding_codes
+            ):
+                raise ValueError("protocol binding codes must be unique and non-empty")
+            if not definition.enabled:
+                continue
+            default_bindings = [
+                binding
+                for binding in definition.bindings
+                if binding.enabled and binding.default_binding
+            ]
+            if len(default_bindings) != 1:
+                raise ValueError(
+                    "each enabled capability requires exactly one enabled default binding"
+                )
+            if any(not binding.protocol.strip() for binding in default_bindings):
+                raise ValueError("the default binding requires a protocol")
+        return self
+
+    @field_serializer("capability_definitions")
+    def serialize_capability_definitions(
+        self, definitions: list[ModelCapabilityDefinition]
+    ) -> list[dict[str, Any]]:
+        return [definition.model_dump(by_alias=True) for definition in definitions]
 
 
 class ModelRegistry(BaseModel):
@@ -274,7 +390,10 @@ def builtin_model_registry() -> ModelRegistry:
 
 __all__ = [
     "ModelCapabilities",
+    "ModelCapabilityDefinition",
     "ModelEntry",
+    "ModelFieldMapping",
+    "ModelProtocolBinding",
     "ModelRegistry",
     "builtin_model_registry",
 ]

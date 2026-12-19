@@ -9,7 +9,10 @@ from typing import Any
 from app.core.config.settings import Settings
 from app.domain.models.model_registry import (
     ModelCapabilities,
+    ModelCapabilityDefinition,
     ModelEntry,
+    ModelFieldMapping,
+    ModelProtocolBinding,
     ModelRegistry,
     builtin_model_registry,
 )
@@ -98,7 +101,10 @@ def load_model_registry(
 
 __all__ = [
     "ModelCapabilities",
+    "ModelCapabilityDefinition",
     "ModelEntry",
+    "ModelFieldMapping",
+    "ModelProtocolBinding",
     "ModelRegistry",
     "load_model_registry",
     "resolve_model_registry_path",

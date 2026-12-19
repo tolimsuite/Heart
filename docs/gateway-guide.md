@@ -736,16 +736,16 @@ Invoke-RestMethod -Method Post `
   -ContentType "application/json" -Body $review
 ```
 
-### 6. 上游接口转接（RightHand）
+### 6. 上游接口转接（兼容路径）
 
-RightHand 的业务与 ProviderClient 请求构造不变；Heart 只负责按 route_key 把已经构造好的上游 HTTP 请求转发出去，不经过生成编排、Harness 或质量门。设置 `MEMORY_GATEWAY_SERVICE_TOKEN` 后，使用 `Authorization: Bearer <token>` 或 `X-API-Key` 调用：
+RightHand 的主调用路径是 `POST /api/v1/generation/tasks` 的 Heart 完整 AI 编排；`/api/v1/upstream/{route_key}` 仅保留为显式兼容/直通能力，不经过生成编排、Harness 或质量门。设置 `MEMORY_GATEWAY_SERVICE_TOKEN` 后，使用 `Authorization: Bearer <token>` 或 `X-API-Key` 调用：
 
 - `GET|POST|PUT|PATCH|DELETE /api/v1/upstream/{route_key}`
 - `GET|POST|PUT|PATCH|DELETE /api/v1/upstream/{route_key}/{upstream_path}`
 
 模型注册表条目的 `upstream` 可配置 `base_url` 或 `base_url_env`，并可配置 `api_key_env`（只保存环境变量名）、`auth_header`、`auth_prefix`、`auth_query_param`、`extra_headers` 与 `timeout_seconds`。Heart 保留方法、路径、查询串、请求体和普通请求头，覆盖认证头，丢弃服务身份头和 middleware 添加的 tenant/user 查询参数，并原样返回状态码、响应头与流式响应体。route_key 取优先级最高的 active 且配置了 upstream 的条目；未知 route_key 返回 404，未配置 upstream 或缺少凭据返回 503。
 
-`GET /api/v1/models/registry` 的模型条目同时返回 `modality`、`task`、`availability` 与 `capabilities`（如 `max_duration_ms`、`resolutions`、`aspect_ratios`、`dimensions`、`context_length`）。RightHand 的 `heart-routes` 会把 `max_duration_ms` 转成 `maxDurationSeconds` 等摘要，作为路由选择参考；执行时的参数约束仍以 RightHand 模型能力定义为准。
+`GET /api/v1/models/registry` 的模型条目同时返回 `modality`、`task`、`availability` 与 `capabilities`（如 `max_duration_ms`、`resolutions`、`aspect_ratios`、`dimensions`、`context_length`）。条目还返回可选 `capability_definitions`（默认空数组），承载模型能力定义：顶层为 `code`/`label`/`generateMode`/`enabled`/`defaultCapability`/`evidenceStatus`/`sourceUrls`/`parameters`/`rules`/`presentation`/`bindings`，binding 含 `code`/`protocol`/`upstreamModel`/`apiSuffix`/`apiVersion`/`taskQuerySuffix`/`defaultBinding`/`enabled`/`capability`/`presentation`/`fixedParameters`/`parameterMapping`/`mappings`，mapping 为 `source`/`target`/`type`。这些嵌套定义与 binding 使用 camelCase，注册表、条目与 `capabilities` 既有字段保持 snake_case；`parameters`/`rules` 原样透传。RightHand 的 `heart-routes` 会把 `max_duration_ms` 转成 `maxDurationSeconds` 等摘要，并把 `capability_definitions` 直接反序列化为 `ModelCapabilityDefinition`；模型能力定义以 Heart 注册表为准。API 仍不返回 `upstream`，只返回 `relay_ready`。
 
 新适配的 23 个模型已在对应 `registry.<vendor>.json` 写入推荐 `upstream.base_url`；`upstream.api_key_env` 仍指向部署时填写的密钥环境变量（见 `.env.example`）。如果某个协议使用另一种 API 模式（例如 OpenAI 兼容路径），只改对应条目的 `base_url` 即可；`upstream.base_url_env` 仍可用环境变量覆盖。
 

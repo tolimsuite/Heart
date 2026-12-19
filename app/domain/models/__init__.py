@@ -20,7 +20,14 @@ from app.domain.models.memory import (
     MemoryRef,
     MemorySearchHit,
 )
-from app.domain.models.model_registry import ModelCapabilities, ModelEntry, ModelRegistry
+from app.domain.models.model_registry import (
+    ModelCapabilities,
+    ModelCapabilityDefinition,
+    ModelEntry,
+    ModelFieldMapping,
+    ModelProtocolBinding,
+    ModelRegistry,
+)
 from app.domain.models.model_routing import (
     ROUTING_STRATEGIES,
     RoutingCandidate,
@@ -50,7 +57,10 @@ __all__ = [
     "MemoryRef",
     "MemorySearchHit",
     "ModelCapabilities",
+    "ModelCapabilityDefinition",
     "ModelEntry",
+    "ModelFieldMapping",
+    "ModelProtocolBinding",
     "ModelRegistry",
     "ProviderRequest",
     "ROUTING_STRATEGIES",
