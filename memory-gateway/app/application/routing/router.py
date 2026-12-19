@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from app.domain.errors import GatewayError
 from app.domain.models.model_registry import ModelEntry, ModelRegistry
 from app.domain.models.model_routing import (
     ROUTING_STRATEGIES,
@@ -13,6 +14,17 @@ from app.domain.models.model_routing import (
     RoutingRequirements,
 )
 from app.domain.ports.model_router import ModelRouter
+
+
+_NON_GENERATION_TASKS = frozenset(
+    {
+        "text_embedding",
+        "multimodal_embedding",
+        "text_rerank",
+        "speech_recognition",
+        "voice_clone",
+    }
+)
 
 
 def _normalize_resolution(value: Any) -> str:
@@ -185,6 +197,14 @@ class DefaultModelRouter(ModelRouter):
         return True, health, info
 
     def select(self, context: RoutingContext) -> RoutingDecision:
+        preferred_route_key = (context.preferred_route_key or "").strip().casefold()
+        if preferred_route_key and not self.registry.has_route_key(preferred_route_key):
+            raise GatewayError(
+                f"route_key not found in model registry: {context.preferred_route_key}",
+                code="route_key_not_found",
+                status_code=404,
+                details={"route_key": context.preferred_route_key},
+            )
         raw_strategy = (context.strategy or self.strategy or "quality").strip().casefold()
         degraded = False
         degradation_reason: str | None = None
@@ -231,6 +251,18 @@ class DefaultModelRouter(ModelRouter):
                 "eligible": False,
                 "reason": "",
             }
+            if str(getattr(entry, "task", "") or "").strip().casefold() in _NON_GENERATION_TASKS:
+                base_attempt["reason"] = "not_a_generation_task"
+                attempts.append(base_attempt)
+                continue
+            if preferred_route_key:
+                entry_route_key = str(
+                    getattr(entry, "route_key", "") or key
+                ).strip().casefold()
+                if entry_route_key != preferred_route_key:
+                    base_attempt["reason"] = "route_key_mismatch"
+                    attempts.append(base_attempt)
+                    continue
             if key.casefold() in excluded:
                 base_attempt["reason"] = "excluded"
                 attempts.append(base_attempt)

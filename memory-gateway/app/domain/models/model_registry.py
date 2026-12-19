@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
 
 class ModelCapabilities(BaseModel):
@@ -19,11 +19,45 @@ class ModelCapabilities(BaseModel):
     supports_first_last_frame: bool = False
 
 
+class UpstreamEndpointConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_url: str | None = None
+    base_url_env: str | None = None
+    api_key_env: str | None = None
+    auth_header: str = "Authorization"
+    auth_prefix: str = "Bearer "
+    auth_query_param: str | None = None
+    extra_headers: dict[str, str] = Field(default_factory=dict)
+    timeout_seconds: float = Field(default=300.0, gt=0, le=3600)
+
+    @field_validator("base_url")
+    @classmethod
+    def normalize_base_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        result = str(value).strip().rstrip("/")
+        return result or None
+
+    @field_validator("base_url_env")
+    @classmethod
+    def normalize_base_url_env(cls, value: str | None) -> str | None:
+        result = str(value or "").strip()
+        return result or None
+
+    @model_validator(mode="after")
+    def require_base_url_target(self):
+        if not self.base_url and not self.base_url_env:
+            raise ValueError("upstream base_url or base_url_env is required")
+        return self
+
+
 class ModelEntry(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     provider: str
     model_name: str
+    route_key: str = Field(default="", validate_default=True)
     capabilities: ModelCapabilities = Field(default_factory=ModelCapabilities)
     price: dict[str, Any] = Field(default_factory=dict)
     rate_limit: dict[str, Any] = Field(default_factory=dict)
@@ -31,6 +65,20 @@ class ModelEntry(BaseModel):
     version: str = "v1"
     status: str = "active"
     priority: int = 0
+    upstream: UpstreamEndpointConfig | None = None
+    modality: str | None = None
+    task: str | None = None
+    availability: str = "on_demand"
+
+    @field_validator("route_key", mode="before")
+    @classmethod
+    def default_route_key(cls, value: Any, info: ValidationInfo) -> str:
+        route_key = str(value or "").strip()
+        if route_key:
+            return route_key
+        provider = str(info.data.get("provider") or "")
+        model_name = str(info.data.get("model_name") or "")
+        return f"{provider}:{model_name}"
 
     @property
     def key(self) -> str:
@@ -60,6 +108,20 @@ class ModelRegistry(BaseModel):
             for entry in self.models
             if entry.provider.casefold() == normalized
         ]
+
+    def by_route_key(self, route_key: str) -> list[ModelEntry]:
+        normalized = str(route_key or "").strip().casefold()
+        if not normalized:
+            return []
+        return [
+            entry
+            for entry in self.models
+            if str(getattr(entry, "route_key", "") or entry.key).strip().casefold()
+            == normalized
+        ]
+
+    def has_route_key(self, route_key: str) -> bool:
+        return bool(self.by_route_key(route_key))
 
     def find(self, key_or_provider: str) -> ModelEntry | None:
         text = (key_or_provider or "").strip()
@@ -104,6 +166,7 @@ def _default_models() -> list[ModelEntry]:
         ModelEntry(
             provider="mock",
             model_name="seedance-mock-v1",
+            route_key="right-hand.video.mock",
             capabilities=ModelCapabilities(
                 max_duration_ms=10_000,
                 min_duration_ms=1_000,
@@ -127,6 +190,7 @@ def _default_models() -> list[ModelEntry]:
         ModelEntry(
             provider="doubao",
             model_name="doubao-seed-1-6",
+            route_key="right-hand.text.doubao",
             capabilities=ModelCapabilities(
                 max_duration_ms=60_000,
                 min_duration_ms=1_000,
@@ -150,6 +214,7 @@ def _default_models() -> list[ModelEntry]:
         ModelEntry(
             provider="seedance",
             model_name="seedance-1-0-pro",
+            route_key="right-hand.video.seedance-pro",
             capabilities=ModelCapabilities(
                 max_duration_ms=60_000,
                 min_duration_ms=1_000,
@@ -173,6 +238,7 @@ def _default_models() -> list[ModelEntry]:
         ModelEntry(
             provider="seedance",
             model_name="seedance-1-0-lite",
+            route_key="right-hand.video.seedance-lite",
             capabilities=ModelCapabilities(
                 max_duration_ms=30_000,
                 min_duration_ms=1_000,

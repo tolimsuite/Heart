@@ -15,6 +15,12 @@ def _as_dict(value: Any) -> dict[str, Any]:
     return dict(value)
 
 
+def _usage_payload(value: Any) -> dict[str, Any]:
+    if hasattr(value, "model_dump"):
+        value = value.model_dump()
+    return dict(value) if isinstance(value, dict) else {}
+
+
 class ResponsePostProcessor:
     """Builds the stable caller-facing envelope for generation tasks."""
 
@@ -33,7 +39,8 @@ class ResponsePostProcessor:
         schema = _as_dict(enhanced_schema)
         harness = _as_dict(harness_result)
         refs = [_as_dict(ref) for ref in memory_refs]
-        degraded = bool(getattr(provider_response, "metadata", {}).get("degraded"))
+        metadata = getattr(provider_response, "metadata", {}) or {}
+        degraded = bool(metadata.get("degraded"))
 
         if quality.decision == "fail":
             status = "failed_quality_gate"
@@ -50,9 +57,8 @@ class ResponsePostProcessor:
             "provider": getattr(provider_response, "provider", "mock"),
             "model_version": getattr(provider_response, "model_version", ""),
             "provider_degraded": degraded,
-            "provider_status": getattr(provider_response, "metadata", {}).get(
-                "provider_status", "ok"
-            ),
+            "provider_status": metadata.get("provider_status", "ok"),
+            "usage": _usage_payload(metadata.get("usage")),
             "citations": [
                 ref.get("memory_id") for ref in refs if ref.get("memory_id")
             ],

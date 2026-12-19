@@ -13,6 +13,7 @@ class GenerationTaskRequest(BaseModel):
     raw_prompt: str = Field(min_length=1, max_length=20_000)
     product: str = "seedance_mock"
     model: str | None = None
+    route_key: str | None = None
     duration_ms: int | None = Field(default=None, ge=1000, le=60_000)
     aspect_ratio: str | None = None
     audio: dict[str, Any] | None = None

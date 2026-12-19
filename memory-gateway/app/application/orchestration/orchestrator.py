@@ -314,6 +314,7 @@ class GenerationOrchestrator:
             and profile_provider != "mock"
         ):
             preferred_model = getattr(profile, "model_name", None) or None
+        route_key = str(getattr(request, "route_key", None) or "").strip() or None
         chain_text = str(self.settings.model_fallback_chain or "")
         fallback_chain = [
             item.strip() for item in chain_text.split(",") if item.strip()
@@ -330,6 +331,7 @@ class GenerationOrchestrator:
             if preferred_provider
             else None,
             preferred_model=str(preferred_model) if preferred_model else None,
+            preferred_route_key=route_key,
             strategy=options.get("routing_strategy")
             or self.settings.model_routing_strategy,
             fallback_chain=fallback_chain,
@@ -907,6 +909,40 @@ class GenerationOrchestrator:
                 self.settings.model_routing_enabled
                 and self.model_router is not None
             )
+            preferred_route_key = routing_context.preferred_route_key
+            if preferred_route_key and not routing_enabled:
+                self.tasks.update(
+                    task_id,
+                    status="failed",
+                    error="model routing is disabled for route_key requests",
+                    finished=True,
+                )
+                raise GatewayError(
+                    "route_key requires MEMORY_GATEWAY_MODEL_ROUTING_ENABLED=true",
+                    code="model_routing_disabled",
+                    status_code=409,
+                    details={"route_key": preferred_route_key},
+                )
+            if preferred_route_key:
+                registry = (
+                    getattr(self.model_router, "registry", None)
+                    or self.model_registry
+                )
+                if registry is not None and not registry.has_route_key(
+                    preferred_route_key
+                ):
+                    self.tasks.update(
+                        task_id,
+                        status="failed",
+                        error=f"route_key not found: {preferred_route_key}",
+                        finished=True,
+                    )
+                    raise GatewayError(
+                        f"route_key not found: {preferred_route_key}",
+                        code="route_key_not_found",
+                        status_code=404,
+                        details={"route_key": preferred_route_key},
+                    )
             configured_provider = self.settings.provider.casefold().strip()
             legacy_provider_name = (
                 configured_provider
@@ -941,6 +977,7 @@ class GenerationOrchestrator:
                     )
                     if (
                         not quota_blocked
+                        and not preferred_route_key
                         and getattr(self.settings, "provider_fallback_to_mock", False)
                     ):
                         mock_entry = (
@@ -1278,7 +1315,7 @@ class GenerationOrchestrator:
 
             if provider_response is None and bool(
                 getattr(self.settings, "provider_fallback_to_mock", False)
-            ):
+            ) and not routing_context.preferred_route_key:
                 mock_attempted = any(
                     key.split(":", 1)[0].casefold() == "mock"
                     for key in attempted_keys
@@ -1487,6 +1524,7 @@ class GenerationOrchestrator:
                 "degradation_reason": degraded_reason,
                 "preferred_provider": routing_context.preferred_provider,
                 "preferred_model": routing_context.preferred_model,
+                "preferred_route_key": routing_context.preferred_route_key,
             }
             self.audit.log(
                 "model.route.selected",

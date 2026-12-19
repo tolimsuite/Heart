@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import re
 from urllib.parse import parse_qsl, unquote, urlencode
@@ -168,8 +169,25 @@ class SecurityContextMiddleware:
             method == "POST"
             and path.startswith("/api/v1/provider-callbacks/")
         )
+        configured_service_token = str(
+            getattr(settings, "service_token", None) or ""
+        ).strip()
+        service_authenticated = False
+        if raw_api_key and configured_service_token and not callback_exempt:
+            try:
+                service_authenticated = hmac.compare_digest(
+                    raw_api_key.encode("utf-8"),
+                    configured_service_token.encode("utf-8"),
+                )
+            except Exception:
+                service_authenticated = False
         api_key_record = None
-        if raw_api_key and security_active and not callback_exempt:
+        if (
+            raw_api_key
+            and (security_active or configured_service_token)
+            and not callback_exempt
+            and not service_authenticated
+        ):
             try:
                 api_key_record = container.api_key_service.authenticate(raw_api_key)
             except Exception:
@@ -206,6 +224,7 @@ class SecurityContextMiddleware:
         if (
             bool(getattr(settings, "api_key_auth_enabled", False))
             and api_key_record is None
+            and not service_authenticated
             and not bootstrap_api_key
             and not callback_exempt
         ):
@@ -298,6 +317,29 @@ class SecurityContextMiddleware:
                 scopes=tuple(api_key_record.get("scopes") or []),
                 auth_method="api_key",
                 api_key_id=str(api_key_record.get("id") or ""),
+                project_id=(project_claims[0] if len(project_claims) == 1 else None),
+                canvas_id=(canvas_claims[0] if len(canvas_claims) == 1 else None),
+            )
+        elif service_authenticated:
+            raw_service_scopes = header("X-Scopes") or ""
+            service_scopes = tuple(
+                item.strip()
+                for item in raw_service_scopes.split(",")
+                if item.strip()
+            )
+            identity = RequestIdentity(
+                tenant_id=(
+                    tenant_claims[0]
+                    if tenant_claims
+                    else settings.default_tenant_id
+                ),
+                user_id=(
+                    user_claims[0] if user_claims else settings.default_user_id
+                ),
+                role="admin",
+                scopes=service_scopes,
+                auth_method="service_token",
+                api_key_id="",
                 project_id=(project_claims[0] if len(project_claims) == 1 else None),
                 canvas_id=(canvas_claims[0] if len(canvas_claims) == 1 else None),
             )
@@ -469,7 +511,7 @@ class SecurityContextMiddleware:
                         "body": body_bytes,
                         "more_body": False,
                     }
-                return {"type": "http.disconnect"}
+                return await receive()
 
             downstream_receive = replay_receive
         else:

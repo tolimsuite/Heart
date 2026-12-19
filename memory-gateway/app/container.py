@@ -69,6 +69,7 @@ from app.infrastructure.providers.mock_provider import MockProvider
 from app.infrastructure.providers.model_registry import load_model_registry
 from app.infrastructure.providers.registry import ProviderRegistry
 from app.infrastructure.providers.seedance_adapter import SeedanceProviderAdapter
+from app.infrastructure.providers.upstream_relay import UpstreamRelay
 from app.application.quality.gate import QualityGate
 from app.application.response.postprocess import ResponsePostProcessor
 from app.infrastructure.persistence.database import Database
@@ -145,6 +146,7 @@ class Container:
     knowledge_graph_service: Any
     idempotency_service: Any
     task_lifecycle_service: Any
+    upstream_relay: UpstreamRelay
 
 
 def build_container(settings: Settings) -> Container:
@@ -795,6 +797,7 @@ def build_container(settings: Settings) -> Container:
         knowledge_graph_service=knowledge_graph_service,
         idempotency_service=idempotency_service,
         task_lifecycle_service=task_lifecycle_service,
+        upstream_relay=UpstreamRelay(model_registry),
     )
 
 

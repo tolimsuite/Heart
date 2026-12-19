@@ -16,16 +16,29 @@ router = APIRouter(tags=["models"])
 def get_model_registry(
     provider: str | None = None,
     status: str | None = None,
+    route_key: str | None = None,
     container=Depends(get_container),
 ):
     registry = container.model_registry
     models = [entry.model_dump() for entry in registry.models]
+    if route_key and route_key.strip():
+        key = route_key.strip().casefold()
+        models = [
+            item
+            for item in models
+            if str(item.get("route_key", "")).strip().casefold() == key
+        ]
     if provider:
         key = provider.strip().casefold()
         models = [item for item in models if str(item.get("provider", "")).casefold() == key]
     if status:
         key = status.strip().casefold()
         models = [item for item in models if str(item.get("status", "")).casefold() == key]
+    for item in models:
+        upstream = item.pop("upstream", None)
+        item["relay_ready"] = isinstance(upstream, dict) and bool(
+            upstream.get("base_url") or upstream.get("base_url_env")
+        )
     return {
         "version": registry.version,
         "source": registry.source,

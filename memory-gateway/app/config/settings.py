@@ -164,6 +164,7 @@ class Settings:
     auth_enabled: bool = False
     rbac_enabled: bool = False
     api_key_auth_enabled: bool = False
+    service_token: str | None = None
     rate_limit_enabled: bool = False
     rate_limit_rpm: int = 600
     billing_enabled: bool = False
@@ -450,6 +451,8 @@ def get_settings() -> Settings:
         api_key_auth_enabled=_env_bool(
             "MEMORY_GATEWAY_API_KEY_AUTH_ENABLED", False
         ),
+        service_token=(os.getenv("MEMORY_GATEWAY_SERVICE_TOKEN") or "").strip()
+        or None,
         rate_limit_enabled=_env_bool(
             "MEMORY_GATEWAY_RATE_LIMIT_ENABLED", False
         ),

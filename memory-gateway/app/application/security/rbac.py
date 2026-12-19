@@ -26,6 +26,7 @@ READ_PERMISSIONS = {
 
 ALL_PERMISSIONS = READ_PERMISSIONS | {
     "generation:submit",
+    "upstream:relay",
     "video:submit",
     "task:cancel",
     "memory:write",
@@ -142,6 +143,8 @@ def required_permission(method: str, path: str) -> str | None:
         return "memory:write"
     if p.startswith("/api/v1/generation/tasks"):
         return "generation:submit"
+    if p.startswith("/api/v1/upstream/"):
+        return "upstream:relay"
     if p.startswith("/api/v1/decompose-tasks"):
         return "video:submit"
     if p.startswith("/api/v1/videos"):

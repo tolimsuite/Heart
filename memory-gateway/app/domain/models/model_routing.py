@@ -32,6 +32,7 @@ class RoutingContext(BaseModel):
     requirements: RoutingRequirements = Field(default_factory=RoutingRequirements)
     preferred_provider: str | None = None
     preferred_model: str | None = None
+    preferred_route_key: str | None = None
     strategy: str | None = None
     fallback_chain: list[str] = Field(default_factory=list)
     excluded_keys: list[str] = Field(default_factory=list)
