@@ -67,6 +67,7 @@ from app.infrastructure.providers.doubao_adapter import DoubaoProviderAdapter
 from app.infrastructure.providers.mock_provider import MockProvider
 from app.infrastructure.providers.model_registry import load_model_registry
 from app.infrastructure.providers.registry import ProviderRegistry
+from app.infrastructure.providers.registry_adapter import RegistryProviderAdapter
 from app.infrastructure.providers.seedance_adapter import SeedanceProviderAdapter
 from app.infrastructure.providers.upstream_relay import UpstreamRelay
 from app.capabilities.media.quality.gate import QualityGate
@@ -476,6 +477,13 @@ def build_container(settings: Settings) -> Container:
     )
 
     model_registry = load_model_registry(settings, backend_status)
+    known_providers = {
+        str(item.get("resolved_name") or "").casefold()
+        for item in provider_registry.list_descriptors()
+    }
+    for provider_name in sorted({entry.provider for entry in model_registry.models}):
+        if provider_name.casefold() not in known_providers:
+            provider_registry.register(RegistryProviderAdapter(provider_name, model_registry, settings))
     backend_status.register(
         "model_routing",
         requested=(

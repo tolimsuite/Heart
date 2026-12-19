@@ -896,6 +896,7 @@ class GenerationOrchestrator:
             if simulation_mode:
                 provider_request.params["simulation_mode"] = simulation_mode
                 provider_request.metadata["simulation_mode"] = simulation_mode
+            provider_request.metadata["orchestration_options"] = dict(request.options or {})
 
             routing_context = self._build_routing_context(
                 request=request,
