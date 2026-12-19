@@ -267,7 +267,7 @@ flowchart TB
 - **FastGate（默认每次必跑，低成本）**：文本格式/长度/关键词覆盖/负面约束、ASR-字幕-音画时间轴对齐、向量/Embedding 相似度、Ayase 基础指标（可用时）。
 - **DeepJudge（可疑/失败/重点任务，可选抽样）**：Text LLM Judge、VLM Judge、跨模态一致性综合评分；由 `MEMORY_GATEWAY_DEEP_JUDGE_MODE` 等显式开启，默认关闭。
 - 三个作用点不变：生成前预检、生成后多模态门禁、拆解产物入记忆前门禁。
-- 详细 Requirement/Scenario 见 quality-gate spec；阈值校准/影子评估/审核队列在 [docs/v3-design.md](v3-design.md) 与 openspec/specs 中定义。
+- 详细的行为与测试以 v1-contracts.md 与 tests/ 为准；阈值校准/影子评估/审核队列的设计见 [v3-design.md](v3-design.md)。
 
 ## 12. 开源组件复用与接口对齐
 
@@ -326,7 +326,7 @@ Heart/
 ---
 ## 15. 演进索引（历史设计 → 现行真相源）
 
-> 详细配置切换长表与阶段工作项已迁出本文件，避免与现行配置/规格重复；按版本阅读以下历史设计，并以 `openspec/specs` 与 `v1-contracts.md` 为当前行为/契约依据。
+> 详细配置切换长表与阶段工作项已迁出本文件，避免与现行配置/规格重复；按版本阅读以下历史设计，并以 `v1-contracts.md` 与当前测试为行为/契约依据。
 
 | 版本 | 主题 | 历史设计与变更入口 | 现行行为规格 |
 |---|---|---|---|
@@ -341,7 +341,7 @@ Heart/
 | V6-1 | 数据治理与规模化：策略阈值、归档恢复/清理、容量探针 | [v6-data-governance-capacity.md](v6-data-governance-capacity.md)；change | quality-gate、memory-service、platform-governance |
 | V6-2 | 高级能力补强与容量探针扩展 | [v6-2-advanced-capabilities.md](v6-2-advanced-capabilities.md)；change | quality-gate、memory-service、platform-governance |
 | V7-1 | 真实 AI 节点适配器（caption/summary/embedding） | [v7-real-ai-adapters.md](v7-real-ai-adapters.md)；change | video-decompose |
-| 历史审计 | 交付审计、上线检查表、已知限制 | [final-delivery-audit.md](final-delivery-audit.md) | 见 openspec/specs 与 [engineering-standards.md](../../docs/engineering-standards.md) |
+| 历史审计 | 交付审计、上线检查表、已知限制 | [final-delivery-audit.md](final-delivery-audit.md) | 见 [engineering-standards.md](engineering-standards.md) |
 
 - 配置变量与默认值的唯一现状清单见 [.env.example](../.env.example) 与 `app/core/config/settings.py`；历史设计文档中的示例若与 `.env.example` 冲突，以现行配置与规格为准。
-- 更完整的 V3-2/3-3/3-4 与 V4-1/4-2/4-3/4-4 落地说明保留在 [v3-design.md](v3-design.md)、[v4-design.md](v4-design.md) 的对应章节；V5-1 变更件保存于 openspec/changes/v5-1-task-idempotency-cancel/。
+- 更完整的 V3-2/3-3/3-4 与 V4-1/4-2/4-3/4-4 落地说明保留在 [v3-design.md](v3-design.md)、[v4-design.md](v4-design.md) 的对应章节。

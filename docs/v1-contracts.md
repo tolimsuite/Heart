@@ -6,7 +6,7 @@
 >
 > 状态：**现行契约冻结（只增不改）**——包含 V1 基线契约与 V2-1～V5-4 全部可选增量；V5-2 无 API 增量，V5-3 追加第 18 节 durable 执行增量，V5-4 追加第 19 节只读诊断增量。
 >
-> 规范关系：行为真相源见 openspec/specs/heart/；工程标准见 [engineering-standards.md](../../docs/engineering-standards.md)；总体架构见 [architecture-overview.md](architecture-overview.md)；[v2-design.md](v2-design.md) / [v3-design.md](v3-design.md) / [v4-design.md](v4-design.md) 为历史演进设计记录（当前行为以 openspec/specs 与本契约清单为准）。
+> 规范关系：工程标准见 [engineering-standards.md](engineering-standards.md)；总体架构见 [architecture-overview.md](architecture-overview.md)；[v2-design.md](v2-design.md) / [v3-design.md](v3-design.md) / [v4-design.md](v4-design.md) 为历史演进设计记录（当前行为以本契约与测试为准）。
 >
 > 原则：不改变 V1 主链路、API 响应结构和默认本地可运行能力；后端替换必须保持既有字段语义。新增字段只允许可选、向后兼容的形式。**契约按行为/字段冻结，不按文件路径冻结。**
 
@@ -360,14 +360,9 @@ V2-2 可选增量字段：`result.status` 可为 `partial`，并追加 `result.m
 - 所有复核/校准/离线评估/影子操作均写 audit 且 detail 不含密钥；测评/校准默认关闭自动生效，仅显式 apply 写 threshold_config；真实 VLMEvalKit/API 依赖懒加载，缺失/失败回退本地 Mock 并显式 degraded。`ProviderRequest`、`QualityGate.evaluate` 必需字段、`write_evaluate` 既有字段、`dedup_relation` 必需字段不变。
 
 
-## 13. V4-1 多租户隔离 / RBAC / API Key / 限流 / 账单用量可选增量
+## 13. V4-1 租户安全 / API Key / 账单增量（已移除）
 
-- 新增可选端点（仅追加）：`GET /api/v1/tenants/{tenant_id}/usage`、`GET /api/v1/tenants/{tenant_id}/billing/summary`、`GET /api/v1/billing/costs?group_by=tenant|project|model|day`、`GET /api/v1/api-keys`、`POST /api/v1/api-keys`、`DELETE /api/v1/api-keys/{key_id}`、`POST /api/v1/api-keys/{key_id}/rotate`。既有 `/api/v1/*` 路径/方法/请求字段与必需响应字段不变。
-- 新增可选配置默认值：`MEMORY_GATEWAY_AUTH_ENABLED=false`、`MEMORY_GATEWAY_RBAC_ENABLED=false`、`MEMORY_GATEWAY_API_KEY_AUTH_ENABLED=false`、`MEMORY_GATEWAY_RATE_LIMIT_ENABLED=false`、`MEMORY_GATEWAY_RATE_LIMIT_RPM=600`、`MEMORY_GATEWAY_BILLING_ENABLED=false`、`MEMORY_GATEWAY_BILLING_CURRENCY=USD`、`MEMORY_GATEWAY_BILLING_PRICE_TABLE_PATH=`、`MEMORY_GATEWAY_TENANT_ENFORCEMENT_ENABLED=true`、`MEMORY_GATEWAY_KMS_BACKEND=local`、`KMS_VAULT_URL=`、`KMS_VAULT_TOKEN=`。
-- 新增请求 Header 可选约定：`X-Tenant-Id`、`X-User-Id`、`X-Project-Id`、`X-Canvas-Id`、`X-Role`、`X-Scopes`、`X-API-Key` / `Authorization: Bearer`；与 body/query 显式声明冲突返回 403（不静默覆盖）；API Key 绑定 tenant/user 优先于未声明默认。未配置时默认 local 身份 tenant_demo/user_demo 行为保持。
-- 新增表 `api_key`（仅 hash+prefix，无明文）、`model_usage` 追加可空/默认列 canvas_id/harness_version/task_id/currency(default USD)；迁移 `007_v4_1_tenant_security_billing.sql` 可重复执行。新增 `/health.backends` 可选 auth/rbac/api_key_auth/rate_limit/kms/billing；`/metrics` 追加可选 `billing_usage`、`api_keys`。
-- 跨租户读取/修改返回 403/404，未授权 RBAC 403，API Key 失败 401，限流 429+Retry-After；审计新增 auth.failed/rbac.denied/rate_limit.exceeded/api_key.*，detail 不含明文密钥/hash。ProviderRequest、QualityGate.evaluate 必需输出字段、write_evaluate 既有字段、dedup_relation 必需字段均未修改。
-
+> 该节的租户 RBAC、API Key 管理、billing 与 usage 接口已于 2026-12-19 从 Heart 移除，不再是当前契约。当前鉴权见 README 的 BrainID OIDC / service token 说明。
 
 ## 14. V4-2 事件总线 / Webhook / DLQ / 画布同步可选增量
 

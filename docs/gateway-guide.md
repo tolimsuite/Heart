@@ -2,13 +2,12 @@
 
 > **2026-12-19 说明**：Heart 现为内部 AI 编排后台：普通 BrainID 用户会话与 service token 可调用 AI 编排 API，只有配置后台接口要求 usertype=admin。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
 
-> 文档状态：**现行使用入口**（与根级 OpenSpec 规范体系对齐）。行为以 `openspec/specs` 为准，契约以 `docs/v1-contracts.md` 为准，总体架构以 `docs/architecture-overview.md` 为基线；本文件保留启动、demo、测试、aid-studio 本地接入命令及功能使用说明，不复制架构全文。
+> 文档状态：**使用入口与 V1→V7 历史记录**。当前契约以 `docs/v1-contracts.md` 为准，总体架构与工程边界以 `docs/architecture-overview.md`、`docs/engineering-standards.md` 为准；历史设计描述如与当前代码或 README 冲突，以后者为准。
 
-## 文档地图与 OpenSpec 工作流
+## 文档地图与变更流程
 
 | 想知道什么 | 先看 |
 |---|---|
-| 各能力域的必达行为（正常/降级/拒绝） | openspec/specs/heart/（10 域）与 openspec/specs/aid-studio/（4 域） |
 | API 路径/请求/必需响应字段与组件冻结 | [docs/v1-contracts.md](docs/v1-contracts.md) |
 | 三层架构、模块职责、边界与选型 | [docs/architecture-overview.md](docs/architecture-overview.md) |
 | 目录/依赖/契约/测试/安全/命名规范与文档分层 | [docs/engineering-standards.md](../docs/engineering-standards.md) |
@@ -20,16 +19,13 @@
 | 数据治理与规模化基线（V6-1） | [docs/v6-data-governance-capacity.md](docs/v6-data-governance-capacity.md) |
 | 高级能力补强与容量探针（V6-2） | [docs/v6-2-advanced-capabilities.md](docs/v6-2-advanced-capabilities.md) |
 | 真实 AI 节点适配器与 mock 契约（V7-1） | [docs/v7-real-ai-adapters.md](docs/v7-real-ai-adapters.md) |
-| OpenSpec 配置与规则 | openspec/config.yaml |
-| 变更记录（proposal / design / tasks / specs 增量） | openspec/changes/（V5-1、V5-2、V5-3、V5-4、V6-1、V6-2、V7-1 已完成） |
 | 配置默认值/迁移清单 | [.env.example](.env.example)、[migrations/README.md](migrations/README.md) |
-| aid-studio 接入说明（仅规划占位，当前未接线） | [heart 接入说明](../../aid-studio/doc/heart-integration.md) |
 
-**OpenSpec 工作流（详见 engineering-standards 第 7 节）**：`explore → propose → review → apply → verify → archive`。新需求先在 `openspec/changes/<change-id>/` 写 proposal（能力域/契约/local/demo 影响/风险与回滚）、design（目录落位/依赖方向/迁移/降级）、specs（Requirement + Scenario，覆盖正常/降级/拒绝）与 2–5 分钟粒度的 tasks；评审通过后才实现；验收运行 `pytest -q` 与 `scripts/demo_flows.py`，接受后将 specs 增量合并回 `openspec/specs/` 并归档变更。本文档其余章节中的 V1–V4 演进叙述属于历史使用/功能说明，与 openspec/specs、v1-contracts 或 architecture-overview 冲突时，以三者为准。
+变更流程：先读 `docs/v1-contracts.md`、`docs/architecture-overview.md` 与相关代码/测试，再改实现、测试、README、`.env.example` 与相关文档。
 
-> **当前状态（2026-12-18）**：V1 基线已演进到 V7-1。默认 `MEMORY_GATEWAY_TASK_ENGINE=synchronous`，可选旧 `queue`（进程内）与 `durable`（数据库租约队列 + 独立 Worker）；V5-2 增加 PG 迁移执行器与生产 preflight，V5-4 增加 Prometheus 文本导出与 `/alerts` 阈值告警；V6-1 接通质量/记忆策略阈值，新增归档恢复/清理接口与单进程容量探针（docs/v6-data-governance-capacity.md）；V6-2 补上 quality pass 阈值的显式激活路径、多模态检索过滤、KG 邻域查询、真实 PDQ 视频指纹与 PG/并发探针；V7-1 做好 Doubao caption/LLM summary/embedding 真实节点适配器，当前 mock 契约验证，后续手动配置 DOUBAO_API_KEY 与模型即可启用。**aid-studio 最小接入仅是规划占位，当前没有具体实现/接线代码，已按用户要求暂缓（不是剔除）**。
+> **当前状态（2026-12-18）**：V1 基线已演进到 V7-1。默认 `MEMORY_GATEWAY_TASK_ENGINE=synchronous`，可选旧 `queue`（进程内）与 `durable`（数据库租约队列 + 独立 Worker）；V5-2 增加 PG 迁移执行器与生产 preflight，V5-4 增加 Prometheus 文本导出与 `/alerts` 阈值告警；V6-1 接通质量/记忆策略阈值，新增归档恢复/清理接口与单进程容量探针（docs/v6-data-governance-capacity.md）；V6-2 补上 quality pass 阈值的显式激活路径、多模态检索过滤、KG 邻域查询、真实 PDQ 视频指纹与 PG/并发探针；V7-1 做好 Doubao caption/LLM summary/embedding 真实节点适配器，当前 mock 契约验证，后续手动配置 DOUBAO_API_KEY 与模型即可启用。
 
-V1 最小可运行版本：实现三层架构中的“中间框架层”，向上承接 aid-studio 本地画布工作台请求，向下通过 Mock Provider 模拟豆包、Seedance 等上游能力。
+V1 最小可运行版本：实现三层架构中的“中间框架层”，承接 HTTP API 请求，向下通过 Mock Provider 模拟豆包、Seedance 等上游能力。
 
 > V2-3 可选后端：PostgreSQL/pgvector、Mem0、Redis、MinIO/S3；V2-4 分层门禁/指标层/安全与可观测；默认仍为 local/sqlite + rule/mock。
 
@@ -436,7 +432,8 @@ $env:MEMORY_GATEWAY_TASK_POLL_INTERVAL_MS='200'
 
 - 策略阈值接线：`QualityGate` 按租户 `quality` 策略读取 `quality_suspect_threshold`；`MemoryService` 按租户 `memory` 策略读取 `confidence_quarantine_threshold`、`pollution_quarantine_threshold`、`ttl_days`。未激活政策时保持旧默认行为。
 - 归档恢复/清理：新增 `POST /api/v1/storage/tiering/restore` 与 `POST /api/v1/storage/tiering/archive/purge`；前者恢复已归档行到 hot 并置 archive=restored，后者只清理已恢复的归档副本（源行保留），均写 audit；未恢复先 purge 返回 409。
-- 容量探针：`..venvScriptspython.exe scriptscapacity_probe.py --iterations 10 --warmup 2 --output docs6-capacity-baseline.json`。单进程 SQLite + mock/local 的 44 请求、0 错误、p95≈160.9ms、吞吐≈17.85 rps；仅作为本地基线，不是多进程/真实模型压测。
+- 容量探针：`..venvScriptspython.exe scriptscapacity_probe.py --iterations 10 --warmup 2 --output docs
+6-capacity-baseline.json`。单进程 SQLite + mock/local 的 44 请求、0 错误、p95≈160.9ms、吞吐≈17.85 rps；仅作为本地基线，不是多进程/真实模型压测。
 - 第 7 项仍需真实模型/外部依赖的多模态记忆、真实视频指纹和外部图谱适配；第 6 项仍需真实模型 Key。本次范围详见 [docs/v6-data-governance-capacity.md](docs/v6-data-governance-capacity.md)。
 
 ### V6-2 高级能力补强与容量探针扩展
@@ -793,7 +790,7 @@ RightHand 的业务与 ProviderClient 请求构造不变；Heart 只负责按 ro
 
 ## 八、V1 历史边界与后续扩展（历史快照）
 
-> 以下 V1 已实现/未实现是 V1 时点的边界快照；V2–V5-3 已扩展到当前能力，以更新后的主文档、openspec/specs 与 v1-contracts 为准。
+> 以下 V1 已实现/未实现是 V1 时点的边界快照；V2–V5-3 已扩展到当前能力，以当前 README、v1-contracts 与 architecture-overview 为准。
 
 ### 已实现
 
@@ -840,7 +837,7 @@ RightHand 的业务与 ProviderClient 请求构造不变；Heart 只负责按 ro
 
 ## 历史版本演进记录（V2 / V3 / V4）
 
-> 本节保留 V2/V3/V4 的演进规划与历史状态；相关能力已按后续版本落地（V5-2/V5-3 见前文与专门验收记录）。当前行为以 `openspec/specs`、`v1-contracts.md` 与 `architecture-overview.md` 为准；原规划措辞不代表当前仍待实现。
+> 本节保留 V2/V3/V4 的演进规划与历史状态；相关能力已按后续版本落地（V5-2/V5-3 见前文与专门验收记录）。当前行为以 `v1-contracts.md` 与 `architecture-overview.md` 为准；原规划措辞不代表当前仍待实现。
 
 ### 一、版本演进总览
 
@@ -1050,27 +1047,4 @@ V4: 上述组件 + OfflineRegressionEvaluator(VLMEvalKit) + 策略引擎/流式�
   curl -X POST http://127.0.0.1:8000/api/v1/tasks/<task_id>/cancel
   ```
 
-- 契约见 `docs/v1-contracts.md` 第 17 节，设计见 `../openspec/changes/v5-1-task-idempotency-cancel/design.md`；迁移 `migrations/011_v5_1_task_idempotency.sql`；`scripts/demo_flows.py` 已追加幂等回放与 queue 取消演示。未改 aid-studio，未改 `ProviderRequest`/`QualityGate.evaluate`/`write_evaluate`/`dedup_relation` 冻结字段。
-
-
-## aid-studio 本地接入（仅规划占位，当前未接线）
-
-aid-studio 是本地单机画布工作台（已剔除登录/租户/配额/充值），只通过 `/api/v1/*`、`/health`、`/metrics` 访问本网关，**不直接访问数据库**。**当前仅为规范/文档占位，没有具体实现**：aid-studio 代码尚未接线 heart，也没有 memory-panel 实现；以下仅是未来本地联调基线命令与文档入口，不代表已集成，真正接入需按 OpenSpec 另立 change。
-
-```powershell
-# 终端 1：heart（默认 local/mock，无需密钥）
-cd heart
-.\.venv\Scripts\python.exe -m uvicorn app.core.main:app --reload --port 8000
-Invoke-RestMethod http://127.0.0.1:8000/health
-Invoke-RestMethod http://127.0.0.1:8000/metrics
-```
-
-```sh
-# 终端 2：aid-studio Web 开发端（aid-studio 自有 Java 后端默认 http://127.0.0.1:8080）
-cd G:\Project\aid-studio\frontend\web
-cp .env.example .env.local       # NEXT_PROXY_TARGET 默认 http://127.0.0.1:8080
-npm ci && npm run dev             # Node 22.22.0 / npm 10.9.4
-```
-
-- 网关 API Base 默认 `http://127.0.0.1:8000`；aid-studio 前端开发通过 `/url` 同源代理到 `NEXT_PROXY_TARGET`（默认其自有后端 8080），生产为同源 `/aid`。CORS 不是安全边界，浏览器不得持有网关密钥。
-- 展示点与接入契约见 [aid-studio 接入说明](../../aid-studio/doc/heart-integration.md) 与 openspec/specs/aid-studio/：generation-node、video-node 现有展示组件保留，memory-panel 为规划项；不把完整 C 端画布重做进网关，不恢复已剔除的企业功能。
+- 契约见 `docs/v1-contracts.md` 第 17 节；迁移 `migrations/011_v5_1_task_idempotency.sql`；`scripts/demo_flows.py` 已追加幂等回放与 queue 取消演示。未改 `ProviderRequest`/`QualityGate.evaluate`/`write_evaluate`/`dedup_relation` 冻结字段。
