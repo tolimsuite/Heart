@@ -314,7 +314,7 @@ Heart/
 │  ├─ domain/                       # models、enums、errors、policies、ports
 │  └─ infrastructure/               # persistence、vector、memory、providers、tasks、media、dedup、quality、storage、cache
 ├─ configs/                         # harness、models、policies、quality
-├─ migrations/                      # PostgreSQL 增量迁移（001–012）与 README
+├─ migrations/                      # PostgreSQL 增量迁移（001–013）与 README
 ├─ scripts/                         # demo_flows.py、migrate_postgres.py、production_preflight.py
 ├─ tests/{unit,contract,integration,e2e}/
 ├─ deploy/                          # Dockerfile、docker-compose.yml

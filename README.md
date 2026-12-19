@@ -105,7 +105,7 @@ The dependency direction is fixed at `api → capabilities → domain ← infras
 | `app/domain/` | Shared domain models, ports, policies, and errors |
 | `app/infrastructure/` | Persistence, provider adapters, task queues, cache, storage, and vector |
 | `configs/` | Harness profiles, model registry, versioned policies, and the failure-mode library |
-| `migrations/` | PostgreSQL migrations 001–012 |
+| `migrations/` | PostgreSQL migrations 001–013 |
 | `scripts/` | Demo flows, PostgreSQL migration, production preflight, and capacity probe |
 | `tests/` | Unit, contract, and integration tests; the e2e directory is reserved |
 | `deploy/` | Dockerfile and Docker Compose |

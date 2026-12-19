@@ -38,7 +38,7 @@
 - [ ] 设置 `MEMORY_GATEWAY_PROFILE` 为生产配置而非 local；确认 `MEMORY_GATEWAY_AUTH_ENABLED=true`、`MEMORY_GATEWAY_RBAC_ENABLED=true`、`MEMORY_GATEWAY_API_KEY_AUTH_ENABLED=true`、`MEMORY_GATEWAY_TENANT_ENFORCEMENT_ENABLED=true`。 启动前运行 `scripts/production_preflight.py` 并通过；`MEMORY_GATEWAY_PROFILE=production|prod` 时 `create_app()` 会自动 fail-closed 校验。
 - [ ] `MEMORY_GATEWAY_KMS_BACKEND=vault|env` 并设置 `MEMORY_GATEWAY_KMS_STRICT_MODE=true`；通过 Vault/Secret Manager 注入 `KMS_VAULT_TOKEN`、`MEMORY_GATEWAY_API_KEY_PEPPER`、provider/judge/webhook 等密钥，不落库/日志/audit/event。
 - [ ] `MEMORY_GATEWAY_URL_FETCH_ALLOW_LOCALHOST=false` 且清理 `MEMORY_GATEWAY_URL_FETCH_ALLOWED_HOSTS` 中的 localhost/私网地址；生产 Webhook 仅 HTTPS 并启用签名。
-- [ ] 设置 `MEMORY_GATEWAY_DB_URL` 指向 PostgreSQL + pgvector，使用连接池/多可用区主备/只读副本/PITR，先运行 `scripts/migrate_postgres.py` 执行并核对 migrations 001–012（含 V5-1 `idempotency_record` 与 V5-3 `task_queue_job`，可按 migrations/README.md 回滚）；确认备份恢复演练。
+- [ ] 设置 `MEMORY_GATEWAY_DB_URL` 指向 PostgreSQL + pgvector，使用连接池/多可用区主备/只读副本/PITR，先运行 `scripts/migrate_postgres.py` 执行并核对 migrations 001–013（含 V5-1 `idempotency_record` 与 V5-3 `task_queue_job`，可按 migrations/README.md 回滚）；确认备份恢复演练。
 - [ ] 设置 `MEMORY_GATEWAY_TEST_POSTGRES_URL` 跑可选 PostgreSQL/pgvector 集成测试（本地无 PG 环境时必须记为发布前阻断项）；未设置时相关用例 skip。
 - [ ] Redis 使用 Sentinel/Cluster 并确认限流/缓存降级策略；对象存储启用版本化/跨区域复制/生命周期；Kafka/RabbitMQ/NATS 多副本；Worker 独立部署并配置重试/幂等/DLQ 告警。
 - [ ] 开启事件总线/Webhook 所需签名与环境参数，验证 DLQ/replay、Webhook 投递日志与限流 429；配置告警。

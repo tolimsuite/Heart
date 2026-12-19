@@ -105,7 +105,7 @@ Heart 是单个 FastAPI 服务；只有可选 durable 队列的 Worker（`python
 | `app/domain/` | 共享领域模型、端口、策略与错误 |
 | `app/infrastructure/` | 持久化、Provider 适配器、任务队列、缓存、存储与向量 |
 | `configs/` | Harness 配置、模型注册表、版本化策略与失败模式库 |
-| `migrations/` | PostgreSQL 迁移 001–012 |
+| `migrations/` | PostgreSQL 迁移 001–013 |
 | `scripts/` | Demo 流程、PostgreSQL 迁移、生产 preflight 与容量探针 |
 | `tests/` | 单元、契约与集成测试；e2e 目录预留 |
 | `deploy/` | Dockerfile 与 Docker Compose |

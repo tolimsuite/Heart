@@ -308,7 +308,7 @@ Heart/
 │  ├─ domain/                       # models、enums、errors、policies、ports
 │  └─ infrastructure/               # persistence、vector、memory、cache、providers、tasks、media、dedup、quality、storage
 ├─ configs/                         # harness、models、policies、quality
-├─ migrations/                      # PostgreSQL 增量迁移 001–012 与 README
+├─ migrations/                      # PostgreSQL 增量迁移 001–013 与 README
 ├─ scripts/                         # demo_flows.py、migrate_postgres.py、production_preflight.py
 ├─ tests/{unit,contract,integration,e2e}/
 ├─ deploy/                          # Dockerfile、docker-compose.yml
@@ -389,7 +389,7 @@ PostgreSQL 迁移与真实依赖验收（需要可用 PG + pgvector 库并安装
 
 ```powershell
 $env:MEMORY_GATEWAY_DB_URL='postgresql://...'
-# 按序应用/补齐 001–012；可重复执行，只执行 schema_migration 未记录的版本
+# 按序应用/补齐 001–013；可重复执行，只执行 schema_migration 未记录的版本
 .\.venv\Scripts\python.exe scripts\migrate_postgres.py
 
 $env:MEMORY_GATEWAY_TEST_POSTGRES_URL='postgresql://...'
@@ -784,7 +784,7 @@ RightHand 的业务与 ProviderClient 请求构造不变；Heart 只负责按 ro
 - 质量门禁失败路径（`failed_quality_gate` + `retry_policy`）
 - V2-3 后端适配：PG/pgvector 过滤契约、Mem0 五方法与回退、Redis/S3 降级
 - V2-4：Ayase 缺失降级、FastGate 必跑、DeepJudge 模式/失败回退、安全/PII、审核队列、指标与成本占位、trace_id 结构化日志
-- V5-2 生产就绪：配置 preflight fail-closed、PG 迁移执行器与 001–012 版本记录、真实 PG/pgvector 迁移及核心 API 验收
+- V5-2 生产就绪：配置 preflight fail-closed、PG 迁移执行器与 001–013 版本记录、真实 PG/pgvector 迁移及核心 API 验收
 - V5-3 持久化任务队列：durable 模式、`task_queue_job` 租约/重试/回收、多 Worker 互斥、取消竞态、递归任务与 API 集成
 - V5-4 可观测性与阈值告警：`/metrics?format=prometheus`、`/alerts`、durable 队列/配额/成本快照、degraded/DLQ/失败率/延迟阈值告警
 

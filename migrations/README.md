@@ -38,6 +38,7 @@
 | 010 | `010_v4_4_policy_storage_graph.sql` | `policy_version`/`policy_activation`、`storage_archive`/`storage_tiering_run`、`kg_entity`/`kg_relation`，以及 5 张受控表的 `storage_tier` 默认 `hot` 列。 | 部署迁移器。 |
 | 011 | `011_v5_1_task_idempotency.sql` | 新增 `idempotency_record`（`status` 默认 `in_progress`；`response_json`/`task_id`/`completed_at` 可空；主键 `tenant_id+operation+idempotency_key`）与 `expires_at` 索引；不改既有表。 | 部署迁移器；回滚见下。 |
 | 012 | `012_v5_3_durable_task_queue.sql` | 新增 `task_queue_job` 持久任务队列（`state`、`attempts`、`max_attempts`、`available_at`、`lease_owner`、`lease_expires_at`、`last_error` 等，均可空或有默认）及 claim 索引；不改既有表。 | 迁移执行器；`task_engine=durable` 使用。 |
+| 013 | `013_drop_legacy_api_key.sql` | 删除已退休 V4-1 API Key 鉴权遗留的 `api_key` 表及索引；不触碰业务数据。 | 迁移执行器。 |
 
 ### 011 回滚
 
@@ -65,3 +66,10 @@ DROP TABLE IF EXISTS task_queue_job;
 - **真实 PostgreSQL/pgvector 验证**：设置 `MEMORY_GATEWAY_TEST_POSTGRES_URL` 后运行 `pytest -o addopts='' -q tests/integration/test_v2_3_optional_backends.py tests/integration/test_v5_2_postgres_readiness.py`。未设置时相关用例按 `skipif` 跳过（本地保持绿灯）；**上线/发布前必须在 PostgreSQL 环境补跑并在交付记录标注结果**，未补跑属于发布阻断项；仅 SQL 翻译单测不能替代真实 PG 验证。已在本机临时 `pgvector/pgvector:pg17` 容器补跑，结果见 [`docs/v5-2-production-readiness.md`](../docs/v5-2-production-readiness.md)。
 - 迁移 001–012 全部执行后，应核对 `schema_migration`、`vector_index.embedding`（启用 pgvector 时）、`idempotency_record`、`task_queue_job` 等对象存在；`/health` 应显示 database 后端 `effective=postgresql` 且无预期外 degraded。
 - pgvector 为可选生产向量后端（需 PostgreSQL 且 `MEMORY_GATEWAY_VECTOR_BACKEND=pgvector`）；`Qdrant` 是另一个可选适配器，不是默认依赖；两者失败都回退本地 `sqlite` 并显式 degraded。迁移前先备份，并按生产 checklist 演练 PITR/恢复。
+
+### 013 回滚
+
+```sql
+-- 回滚不会恢复 API Key 功能；仅保留历史数据时需从备份恢复 api_key 表。
+-- 当前代码已无 API Key 鉴权/管理入口，不建议回滚该迁移。
+```

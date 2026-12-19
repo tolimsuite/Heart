@@ -387,28 +387,6 @@ CREATE TABLE IF NOT EXISTS model_usage (
     created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS api_key (
-    id TEXT PRIMARY KEY,
-    tenant_id TEXT NOT NULL,
-    user_id TEXT NOT NULL,
-    name TEXT NOT NULL DEFAULT '',
-    role TEXT NOT NULL DEFAULT 'viewer',
-    scopes_json TEXT NOT NULL DEFAULT '[]',
-    key_prefix TEXT NOT NULL,
-    key_hash TEXT NOT NULL UNIQUE,
-    status TEXT NOT NULL DEFAULT 'active',
-    expires_at TEXT,
-    last_used_at TEXT,
-    rotated_from TEXT,
-    revoked_at TEXT,
-    created_at TEXT NOT NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_api_key_tenant
-    ON api_key(tenant_id, status, created_at);
-CREATE INDEX IF NOT EXISTS idx_api_key_hash
-    ON api_key(key_hash);
-
 CREATE INDEX IF NOT EXISTS idx_model_usage_tenant
     ON model_usage(tenant_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_model_usage_user
