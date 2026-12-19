@@ -195,6 +195,18 @@ RightHand 保留业务鉴权、模型 SKU、业务任务、资产与计费；`in
 
 模型注册表按厂商拆分为 `configs/models/registry.<vendor>.json`（例如 `registry.qwen.json`、`registry.minimax.json`），加载器合并全部 `registry*.json`。条目使用 `modality`、`task` 与 `availability`（`always_on` / `on_demand`）标记用途；首批覆盖 Qwen/Wan/HappyWan、MiniMax、Kling、Seedream、Tencent（Hy/WAND）、DeepSeek 与 Zhipu GLM。Harness 同样按厂商拆分为 `configs/harness/harness.<vendor>.json`，用 `profiles[].product`（例如 `qwen.video`、`minimax.image`、`deepseek.text`）选择；`seedance_mock` 保留兼容。
 
+模型条目还可携带 `capability_definitions`（camelCase，完整字段见 `docs/gateway-guide.md`）。它是 RightHand 模型能力、参数表单、协议绑定和参数映射的唯一权威来源；Heart 路由也从同一份注册表读取约束。余额、报价和计费执行仍归 RightHand，随能力绑定保存的计费元数据只是配置透传，Heart 不执行计费。
+
+迁移存量 RightHand 数据时，安装可选 PostgreSQL 依赖并运行目录转换脚本：
+
+```bash
+pip install -e ".[v2_3]"
+python scripts/migrate_right_hand_model_catalog.py --dsn "$RIGHT_HAND_DATABASE_DSN" --dry-run
+python scripts/migrate_right_hand_model_catalog.py --dsn "$RIGHT_HAND_DATABASE_DSN"
+```
+
+脚本读取旧模型、能力定义、协议绑定表，把 `capability_definitions` 合并写入对应的 `configs/models/registry*.json`。它按 `route_key` 合并，保留已有注册表条目的 `upstream`、`priority` 等字段；已有非空定义默认拒绝覆盖，确认后传 `--replace-definitions`。没有结构化能力行时，会把旧 `capability_json` 转成一条定义。检查生成结果并重启 Heart 生效；新路由若缺少 `upstream`，还需要单独配置上游。
+
 模型条目的 `upstream` 可配置 `base_url` 或 `base_url_env`（指向环境变量）、`api_key_env`，以及可选的 `auth_header`（默认 `Authorization`）、`auth_prefix`（默认 `Bearer `）、`auth_query_param`、`extra_headers` 与 `timeout_seconds`。只保存环境变量名，不把密钥写进 JSON：
 
 ```json

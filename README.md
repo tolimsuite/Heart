@@ -195,6 +195,18 @@ RightHand keeps business authentication, model SKUs, business tasks, assets, and
 
 The model registry is split by vendor into `configs/models/registry.<vendor>.json` files (for example `registry.qwen.json` and `registry.minimax.json`); the loader merges every `registry*.json`. Entries use `modality`, `task`, and `availability` (`always_on` / `on_demand`) to describe their purpose. The initial set covers Qwen/Wan/HappyWan, MiniMax, Kling, Seedream, Tencent (Hy/WAND), DeepSeek, and Zhipu GLM. Harness configs are also split into `configs/harness/harness.<vendor>.json` files and selected by `profiles[].product` (for example `qwen.video`, `minimax.image`, `deepseek.text`); `seedance_mock` stays as a compatibility profile.
 
+Each model entry may also carry `capability_definitions` (camelCase, see the contract in `docs/gateway-guide.md`). This is the authoritative capability, parameter-schema, protocol-binding and parameter-mapping source for RightHand; Heart routing also derives its limits from the same registry. Billing execution, balances, quotes and invoices remain in RightHand, while pricing metadata attached to a capability binding is carried through the definition.
+
+To migrate an existing RightHand database, install the optional PostgreSQL extra and run the catalog converter:
+
+```bash
+pip install -e ".[v2_3]"
+python scripts/migrate_right_hand_model_catalog.py --dsn "$RIGHT_HAND_DATABASE_DSN" --dry-run
+python scripts/migrate_right_hand_model_catalog.py --dsn "$RIGHT_HAND_DATABASE_DSN"
+```
+
+The converter reads the legacy model, capability and protocol-binding tables and writes `capability_definitions` into the matching `configs/models/registry*.json` files. It merges by `route_key`, preserves existing registry fields such as `upstream` and `priority`, and refuses to overwrite non-empty definitions unless `--replace-definitions` is supplied. It also converts the legacy `capability_json` into one definition when no structured capability rows exist. Restart Heart after reviewing the generated files; configure `upstream` separately when a newly created route does not have it yet.
+
 A model entry's `upstream` can set `base_url` or `base_url_env` (an environment variable holding the base URL), `api_key_env`, and optional `auth_header` (default `Authorization`), `auth_prefix` (default `Bearer `), `auth_query_param`, `extra_headers`, and `timeout_seconds`. Store only environment variable names, never secrets:
 
 ```json
