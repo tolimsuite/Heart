@@ -1,0 +1,3533 @@
+{
+  "version": "v1",
+  "provider": "mureka",
+  "models": [
+    {
+      "provider": "mureka",
+      "vendor": "mureka",
+      "model_name": "mureka-9.5",
+      "route_key": "mureka:mureka-9.5",
+      "modality": "audio",
+      "task": "audio_generation",
+      "availability": "on_demand",
+      "status": "disabled",
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "audio"
+        ]
+      },
+      "capability_definitions": [
+        {
+          "code": "post_lyrics_generate",
+          "label": "生成歌词",
+          "generateMode": "lyrics",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "生成歌词的提示词。",
+                  "required": true,
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-9.5",
+              "apiSuffix": "/v1/lyrics/generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.lyrics_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "prompt"
+                  ],
+                  "properties": {
+                    "prompt": {
+                      "type": "string",
+                      "description": "生成歌词的提示词。"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_lyrics_generate",
+                    "skuName": "生成歌词",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.08
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "post_lyrics_extend",
+          "label": "续写歌词",
+          "generateMode": "lyrics",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "要续写的歌词。",
+                  "required": true,
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-9.5",
+              "apiSuffix": "/v1/lyrics/extend",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.lyrics_extend",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "lyrics"
+                  ],
+                  "properties": {
+                    "lyrics": {
+                      "type": "string",
+                      "description": "要续写的歌词。"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_lyrics_extend",
+                    "skuName": "续写歌词",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.02
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "post_song_generate",
+          "label": "歌词生成歌曲",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "生成音乐的歌词，最大5000个字符。",
+                  "required": true,
+                  "maximum": 5000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "n",
+                  "label": "n",
+                  "type": "integer",
+                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                  "required": false,
+                  "maximum": 1024,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "gender",
+                  "label": "gender",
+                  "type": "string",
+                  "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n",
+                  "required": false,
+                  "choices": [
+                    "female",
+                    "male"
+                  ],
+                  "widget": "textarea"
+                },
+                {
+                  "name": "reference_id",
+                  "label": "reference_id",
+                  "type": "string",
+                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "vocal_id",
+                  "label": "vocal_id",
+                  "type": "string",
+                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "melody_id",
+                  "label": "melody_id",
+                  "type": "string",
+                  "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "stream",
+                  "label": "stream",
+                  "type": "boolean",
+                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-9.5",
+              "apiSuffix": "/v1/song/generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "lyrics",
+                    "model"
+                  ],
+                  "properties": {
+                    "lyrics": {
+                      "type": "string",
+                      "description": "生成音乐的歌词，最大5000个字符。",
+                      "maxLength": 5000
+                    },
+                    "model": {
+                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2不支持vocal和melody输入。\n",
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "mureka-7.6",
+                        "mureka-o2",
+                        "mureka-8",
+                        "mureka-9",
+                        "mureka-9.5"
+                      ]
+                    },
+                    "n": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                      "maxLength": 1024
+                    },
+                    "gender": {
+                      "type": "string",
+                      "enum": [
+                        "female",
+                        "male"
+                      ],
+                      "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n"
+                    },
+                    "reference_id": {
+                      "type": "string",
+                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n"
+                    },
+                    "vocal_id": {
+                      "type": "string",
+                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n"
+                    },
+                    "melody_id": {
+                      "type": "string",
+                      "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n"
+                    },
+                    "stream": {
+                      "type": "boolean",
+                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_generate",
+                    "skuName": "歌词生成歌曲",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 1
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/song/query/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_song_easy_generate",
+          "label": "提示词生成歌曲",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "n",
+                  "label": "n",
+                  "type": "integer",
+                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                {
+                  "name": "styles",
+                  "label": "styles",
+                  "type": "array",
+                  "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                  "required": false,
+                  "items": {
+                    "name": "item",
+                    "label": "item",
+                    "type": "string",
+                    "required": false,
+                    "choices": [
+                      "pop",
+                      "rock",
+                      "jazz",
+                      "r&b",
+                      "edm",
+                      "ambient",
+                      "folk",
+                      "latin",
+                      "k-pop",
+                      "j-pop",
+                      "house",
+                      "gospel",
+                      "lo-fi"
+                    ],
+                    "widget": "textarea"
+                  }
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                  "required": false,
+                  "maximum": 2000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "reference_id",
+                  "label": "reference_id",
+                  "type": "string",
+                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "vocal_id",
+                  "label": "vocal_id",
+                  "type": "string",
+                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "stream",
+                  "label": "stream",
+                  "type": "boolean",
+                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-9.5",
+              "apiSuffix": "/v1/song/easy-generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_easy_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2 不支持 vocal_id 输入。\n",
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "mureka-7.6",
+                        "mureka-o2",
+                        "mureka-8",
+                        "mureka-9",
+                        "mureka-9.5"
+                      ]
+                    },
+                    "n": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "styles": {
+                      "type": "array",
+                      "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "pop",
+                          "rock",
+                          "jazz",
+                          "r&b",
+                          "edm",
+                          "ambient",
+                          "folk",
+                          "latin",
+                          "k-pop",
+                          "j-pop",
+                          "house",
+                          "gospel",
+                          "lo-fi"
+                        ]
+                      }
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                      "maxLength": 2000
+                    },
+                    "reference_id": {
+                      "type": "string",
+                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n"
+                    },
+                    "vocal_id": {
+                      "type": "string",
+                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n"
+                    },
+                    "stream": {
+                      "type": "boolean",
+                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_easy_generate",
+                    "skuName": "提示词生成歌曲",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 3
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/song/query/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_soundtrack_generate",
+          "label": "图片或视频配乐",
+          "generateMode": "video_to_music",
+          "enabled": false,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "image_id",
+                  "label": "image_id",
+                  "type": "string",
+                  "description": "要生成配乐的图片id，由files/upload API生成（purpose: soundtrack）。\n与video_id参数二选一。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "video_id",
+                  "label": "video_id",
+                  "type": "string",
+                  "description": "要生成配乐的视频id，由files/upload API生成（purpose: soundtrack）。\n与image_id参数二选一。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "通过输入提示词控制配乐生成，最大1024个字符。",
+                  "required": false,
+                  "maximum": 1024,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "n",
+                  "label": "n",
+                  "type": "integer",
+                  "description": "每次请求生成的配乐数量，最大值为3，缺省为2. 注意会根据数量计费。",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                {
+                  "name": "audio_start",
+                  "label": "audio_start",
+                  "type": "integer",
+                  "description": "指定配乐音频的起始时间，单位为毫秒。若仅设置 audio_start，则从该时间点开始，按照视频时长生成配乐；如果视频时长超过歌曲剩余时长，则生成至歌曲结束。\n配乐音频片段区间长度至少为 3 秒，且首部会增加 1 秒淡入效果。\n",
+                  "required": false,
+                  "minimum": 0
+                },
+                {
+                  "name": "audio_end",
+                  "label": "audio_end",
+                  "type": "integer",
+                  "description": "指定配乐音频的结束时间，单位为毫秒。若同时设置 audio_start 和 audio_end，则按设置的起止时间生成配乐；若 audio_end 超过歌曲总时长，则生成至歌曲结束。\n配乐音频片段区间长度至少为 3 秒，且尾部会增加 1 秒淡出效果。\n",
+                  "required": false,
+                  "minimum": 0
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-9.5",
+              "apiSuffix": "/v1/soundtrack/generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.soundtrack_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "image_id": {
+                      "type": "string",
+                      "description": "要生成配乐的图片id，由files/upload API生成（purpose: soundtrack）。\n与video_id参数二选一。\n"
+                    },
+                    "video_id": {
+                      "type": "string",
+                      "description": "要生成配乐的视频id，由files/upload API生成（purpose: soundtrack）。\n与image_id参数二选一。\n"
+                    },
+                    "model": {
+                      "description": "要使用的模型。使用 auto 选择常规模型的最新版。\n",
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "mureka-7.6",
+                        "mureka-8",
+                        "mureka-9",
+                        "mureka-9.5"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "通过输入提示词控制配乐生成，最大1024个字符。",
+                      "maxLength": 1024
+                    },
+                    "n": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "每次请求生成的配乐数量，最大值为3，缺省为2. 注意会根据数量计费。",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "audio_start": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "指定配乐音频的起始时间，单位为毫秒。若仅设置 audio_start，则从该时间点开始，按照视频时长生成配乐；如果视频时长超过歌曲剩余时长，则生成至歌曲结束。\n配乐音频片段区间长度至少为 3 秒，且首部会增加 1 秒淡入效果。\n",
+                      "minimum": 0
+                    },
+                    "audio_end": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "指定配乐音频的结束时间，单位为毫秒。若同时设置 audio_start 和 audio_end，则按设置的起止时间生成配乐；若 audio_end 超过歌曲总时长，则生成至歌曲结束。\n配乐音频片段区间长度至少为 3 秒，且尾部会增加 1 秒淡出效果。\n",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_soundtrack_generate",
+                    "skuName": "图片或视频配乐",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": false,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE"
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/song/query/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_song_stem",
+          "label": "歌曲分轨",
+          "generateMode": "audio_stem_separation",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "url",
+                  "label": "url",
+                  "type": "string",
+                  "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n",
+                  "required": true,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "model",
+                  "label": "model",
+                  "type": "string",
+                  "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                  "required": false,
+                  "choices": [
+                    "audio-separation-1",
+                    "audio-separation-2",
+                    "audio-separation-3"
+                  ],
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-9.5",
+              "apiSuffix": "/v1/song/stem",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_stem",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "url"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n"
+                    },
+                    "model": {
+                      "type": "string",
+                      "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                      "enum": [
+                        "audio-separation-1",
+                        "audio-separation-2",
+                        "audio-separation-3"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_stem_1",
+                    "skuName": "audio-separation-1",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {
+                      "stemModel": "audio-separation-1"
+                    },
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.5
+                  },
+                  {
+                    "skuCode": "post_song_stem_2",
+                    "skuName": "audio-separation-2",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {
+                      "stemModel": "audio-separation-2"
+                    },
+                    "meterType": "SKU_PACKAGE",
+                    "price": 3
+                  },
+                  {
+                    "skuCode": "post_song_stem_3",
+                    "skuName": "audio-separation-3",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {
+                      "stemModel": "audio-separation-3"
+                    },
+                    "meterType": "SKU_PACKAGE",
+                    "price": 1.5
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "post_instrumental_generate",
+          "label": "生成纯音乐",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "n",
+                  "label": "n",
+                  "type": "integer",
+                  "description": "每次请求生成的纯音乐数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "通过输入提示词控制纯音乐的生成，最大1024个字符。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "required": false,
+                  "maximum": 1024,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "instrumental_id",
+                  "label": "instrumental_id",
+                  "type": "string",
+                  "description": "通过参考音乐控制纯音乐的生成，由files/upload API生成（purpose: instrumental）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "stream",
+                  "label": "stream",
+                  "type": "boolean",
+                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到纯音乐的stream_url，播放这个url，可以边生成边收听。\n",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-9.5",
+              "apiSuffix": "/v1/instrumental/generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.instrumental_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "model"
+                  ],
+                  "properties": {
+                    "model": {
+                      "description": "要使用的模型。使用 **auto** 选择常规模型的最新版。\n",
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "mureka-7.6",
+                        "mureka-8",
+                        "mureka-9",
+                        "mureka-9.5"
+                      ]
+                    },
+                    "n": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "每次请求生成的纯音乐数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "通过输入提示词控制纯音乐的生成，最大1024个字符。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                      "maxLength": 1024
+                    },
+                    "instrumental_id": {
+                      "type": "string",
+                      "description": "通过参考音乐控制纯音乐的生成，由files/upload API生成（purpose: instrumental）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n"
+                    },
+                    "stream": {
+                      "type": "boolean",
+                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到纯音乐的stream_url，播放这个url，可以边生成边收听。\n"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_instrumental_generate",
+                    "skuName": "生成纯音乐",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 1
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/instrumental/query/%s"
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "CNY",
+        "source": "not_configured"
+      },
+      "rate_limit": {
+        "source": "not_configured"
+      },
+      "region": "global",
+      "version": "v1",
+      "priority": 0,
+      "sourceUrls": [
+        "https://platform.mureka.cn/docs/api/"
+      ],
+      "display_name": "Mureka V9.5"
+    },
+    {
+      "provider": "mureka",
+      "vendor": "mureka",
+      "model_name": "mureka-o2",
+      "route_key": "mureka:mureka-o2",
+      "modality": "audio",
+      "task": "audio_generation",
+      "availability": "on_demand",
+      "status": "disabled",
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "audio"
+        ]
+      },
+      "capability_definitions": [
+        {
+          "code": "post_lyrics_generate",
+          "label": "生成歌词",
+          "generateMode": "lyrics",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "生成歌词的提示词。",
+                  "required": true,
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-o2",
+              "apiSuffix": "/v1/lyrics/generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.lyrics_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "prompt"
+                  ],
+                  "properties": {
+                    "prompt": {
+                      "type": "string",
+                      "description": "生成歌词的提示词。"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_lyrics_generate",
+                    "skuName": "生成歌词",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.08
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "post_lyrics_extend",
+          "label": "续写歌词",
+          "generateMode": "lyrics",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "要续写的歌词。",
+                  "required": true,
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-o2",
+              "apiSuffix": "/v1/lyrics/extend",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.lyrics_extend",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "lyrics"
+                  ],
+                  "properties": {
+                    "lyrics": {
+                      "type": "string",
+                      "description": "要续写的歌词。"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_lyrics_extend",
+                    "skuName": "续写歌词",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.02
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "post_song_generate",
+          "label": "歌词生成歌曲",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "生成音乐的歌词，最大5000个字符。",
+                  "required": true,
+                  "maximum": 5000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "n",
+                  "label": "n",
+                  "type": "integer",
+                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                  "required": false,
+                  "maximum": 1024,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "gender",
+                  "label": "gender",
+                  "type": "string",
+                  "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n",
+                  "required": false,
+                  "choices": [
+                    "female",
+                    "male"
+                  ],
+                  "widget": "textarea"
+                },
+                {
+                  "name": "reference_id",
+                  "label": "reference_id",
+                  "type": "string",
+                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "vocal_id",
+                  "label": "vocal_id",
+                  "type": "string",
+                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "melody_id",
+                  "label": "melody_id",
+                  "type": "string",
+                  "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "stream",
+                  "label": "stream",
+                  "type": "boolean",
+                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-o2",
+              "apiSuffix": "/v1/song/generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "lyrics",
+                    "model"
+                  ],
+                  "properties": {
+                    "lyrics": {
+                      "type": "string",
+                      "description": "生成音乐的歌词，最大5000个字符。",
+                      "maxLength": 5000
+                    },
+                    "model": {
+                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2不支持vocal和melody输入。\n",
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "mureka-7.6",
+                        "mureka-o2",
+                        "mureka-8",
+                        "mureka-9",
+                        "mureka-9.5"
+                      ]
+                    },
+                    "n": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                      "maxLength": 1024
+                    },
+                    "gender": {
+                      "type": "string",
+                      "enum": [
+                        "female",
+                        "male"
+                      ],
+                      "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n"
+                    },
+                    "reference_id": {
+                      "type": "string",
+                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n"
+                    },
+                    "vocal_id": {
+                      "type": "string",
+                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n"
+                    },
+                    "melody_id": {
+                      "type": "string",
+                      "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n"
+                    },
+                    "stream": {
+                      "type": "boolean",
+                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_generate",
+                    "skuName": "歌词生成歌曲",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.33
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/song/query/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_song_easy_generate",
+          "label": "提示词生成歌曲",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "n",
+                  "label": "n",
+                  "type": "integer",
+                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                {
+                  "name": "styles",
+                  "label": "styles",
+                  "type": "array",
+                  "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                  "required": false,
+                  "items": {
+                    "name": "item",
+                    "label": "item",
+                    "type": "string",
+                    "required": false,
+                    "choices": [
+                      "pop",
+                      "rock",
+                      "jazz",
+                      "r&b",
+                      "edm",
+                      "ambient",
+                      "folk",
+                      "latin",
+                      "k-pop",
+                      "j-pop",
+                      "house",
+                      "gospel",
+                      "lo-fi"
+                    ],
+                    "widget": "textarea"
+                  }
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                  "required": false,
+                  "maximum": 2000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "reference_id",
+                  "label": "reference_id",
+                  "type": "string",
+                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "vocal_id",
+                  "label": "vocal_id",
+                  "type": "string",
+                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "stream",
+                  "label": "stream",
+                  "type": "boolean",
+                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-o2",
+              "apiSuffix": "/v1/song/easy-generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_easy_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2 不支持 vocal_id 输入。\n",
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "mureka-7.6",
+                        "mureka-o2",
+                        "mureka-8",
+                        "mureka-9",
+                        "mureka-9.5"
+                      ]
+                    },
+                    "n": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "styles": {
+                      "type": "array",
+                      "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "pop",
+                          "rock",
+                          "jazz",
+                          "r&b",
+                          "edm",
+                          "ambient",
+                          "folk",
+                          "latin",
+                          "k-pop",
+                          "j-pop",
+                          "house",
+                          "gospel",
+                          "lo-fi"
+                        ]
+                      }
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                      "maxLength": 2000
+                    },
+                    "reference_id": {
+                      "type": "string",
+                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n"
+                    },
+                    "vocal_id": {
+                      "type": "string",
+                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n"
+                    },
+                    "stream": {
+                      "type": "boolean",
+                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_easy_generate",
+                    "skuName": "提示词生成歌曲",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 2
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/song/query/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_song_stem",
+          "label": "歌曲分轨",
+          "generateMode": "audio_stem_separation",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "url",
+                  "label": "url",
+                  "type": "string",
+                  "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n",
+                  "required": true,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "model",
+                  "label": "model",
+                  "type": "string",
+                  "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                  "required": false,
+                  "choices": [
+                    "audio-separation-1",
+                    "audio-separation-2",
+                    "audio-separation-3"
+                  ],
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-o2",
+              "apiSuffix": "/v1/song/stem",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_stem",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "url"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n"
+                    },
+                    "model": {
+                      "type": "string",
+                      "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                      "enum": [
+                        "audio-separation-1",
+                        "audio-separation-2",
+                        "audio-separation-3"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_stem_1",
+                    "skuName": "audio-separation-1",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {
+                      "stemModel": "audio-separation-1"
+                    },
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.5
+                  },
+                  {
+                    "skuCode": "post_song_stem_2",
+                    "skuName": "audio-separation-2",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {
+                      "stemModel": "audio-separation-2"
+                    },
+                    "meterType": "SKU_PACKAGE",
+                    "price": 3
+                  },
+                  {
+                    "skuCode": "post_song_stem_3",
+                    "skuName": "audio-separation-3",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {
+                      "stemModel": "audio-separation-3"
+                    },
+                    "meterType": "SKU_PACKAGE",
+                    "price": 1.5
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "CNY",
+        "source": "not_configured"
+      },
+      "rate_limit": {
+        "source": "not_configured"
+      },
+      "region": "global",
+      "version": "v1",
+      "priority": 0,
+      "sourceUrls": [
+        "https://platform.mureka.cn/docs/api/"
+      ],
+      "display_name": "Mureka O2"
+    },
+    {
+      "provider": "mureka",
+      "vendor": "mureka",
+      "model_name": "mureka-8",
+      "route_key": "mureka:mureka-8",
+      "modality": "audio",
+      "task": "audio_generation",
+      "availability": "on_demand",
+      "status": "disabled",
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "audio"
+        ]
+      },
+      "capability_definitions": [
+        {
+          "code": "post_lyrics_generate",
+          "label": "生成歌词",
+          "generateMode": "lyrics",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "生成歌词的提示词。",
+                  "required": true,
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-8",
+              "apiSuffix": "/v1/lyrics/generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.lyrics_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "prompt"
+                  ],
+                  "properties": {
+                    "prompt": {
+                      "type": "string",
+                      "description": "生成歌词的提示词。"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_lyrics_generate",
+                    "skuName": "生成歌词",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.08
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "post_lyrics_extend",
+          "label": "续写歌词",
+          "generateMode": "lyrics",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "要续写的歌词。",
+                  "required": true,
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-8",
+              "apiSuffix": "/v1/lyrics/extend",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.lyrics_extend",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "lyrics"
+                  ],
+                  "properties": {
+                    "lyrics": {
+                      "type": "string",
+                      "description": "要续写的歌词。"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_lyrics_extend",
+                    "skuName": "续写歌词",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.02
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "post_song_extend",
+          "label": "歌曲续写（V8）",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "song_id",
+                  "label": "song_id",
+                  "type": "string",
+                  "description": "要续写的歌曲id，由song/generate API生成，只支持1个月内的生成歌曲。\n与upload_audio_id参数二选一\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "upload_audio_id",
+                  "label": "upload_audio_id",
+                  "type": "string",
+                  "description": "要续写的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "要续写的歌词，最大3000个字符。",
+                  "required": true,
+                  "maximum": 3000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "extend_at",
+                  "label": "extend_at",
+                  "type": "integer",
+                  "description": "续写开始时间，单位毫秒。如果大于歌曲的时长，则取歌曲的时长。\n当 model 设置为 `mureka-7.6` 时，取值范围为[8000,420000]。\n",
+                  "required": true
+                },
+                {
+                  "name": "extend_type",
+                  "label": "extend_type",
+                  "type": "string",
+                  "description": "歌曲续写的方向。\n当 model 设置为 `mureka-8` 时，extend_type 参数必传。\n当 model 设置为 `mureka-7.6` 时，仅支持从结尾续写，该参数会被忽略。\n`tail` 表示从歌曲结尾续写，`head` 表示从歌曲开头续写。\n",
+                  "required": false,
+                  "choices": [
+                    "tail",
+                    "head"
+                  ],
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-8",
+              "apiSuffix": "/v1/song/extend",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_extend",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "lyrics",
+                    "extend_at"
+                  ],
+                  "properties": {
+                    "song_id": {
+                      "type": "string",
+                      "description": "要续写的歌曲id，由song/generate API生成，只支持1个月内的生成歌曲。\n与upload_audio_id参数二选一\n"
+                    },
+                    "upload_audio_id": {
+                      "type": "string",
+                      "description": "要续写的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n"
+                    },
+                    "lyrics": {
+                      "type": "string",
+                      "description": "要续写的歌词，最大3000个字符。",
+                      "maxLength": 3000
+                    },
+                    "extend_at": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "续写开始时间，单位毫秒。如果大于歌曲的时长，则取歌曲的时长。\n当 model 设置为 `mureka-7.6` 时，取值范围为[8000,420000]。\n"
+                    },
+                    "extend_type": {
+                      "type": "string",
+                      "description": "歌曲续写的方向。\n当 model 设置为 `mureka-8` 时，extend_type 参数必传。\n当 model 设置为 `mureka-7.6` 时，仅支持从结尾续写，该参数会被忽略。\n`tail` 表示从歌曲结尾续写，`head` 表示从歌曲开头续写。\n",
+                      "enum": [
+                        "tail",
+                        "head"
+                      ]
+                    },
+                    "model": {
+                      "type": "string",
+                      "description": "用于歌曲续写的模型。\n",
+                      "enum": [
+                        "mureka-7.6",
+                        "mureka-8"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_extend",
+                    "skuName": "歌曲续写（V8）",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.95
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/song/query/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_song_stem",
+          "label": "歌曲分轨",
+          "generateMode": "audio_stem_separation",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "url",
+                  "label": "url",
+                  "type": "string",
+                  "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n",
+                  "required": true,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "model",
+                  "label": "model",
+                  "type": "string",
+                  "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                  "required": false,
+                  "choices": [
+                    "audio-separation-1",
+                    "audio-separation-2",
+                    "audio-separation-3"
+                  ],
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-8",
+              "apiSuffix": "/v1/song/stem",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_stem",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "url"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n"
+                    },
+                    "model": {
+                      "type": "string",
+                      "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                      "enum": [
+                        "audio-separation-1",
+                        "audio-separation-2",
+                        "audio-separation-3"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_stem_1",
+                    "skuName": "audio-separation-1",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {
+                      "stemModel": "audio-separation-1"
+                    },
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.5
+                  },
+                  {
+                    "skuCode": "post_song_stem_2",
+                    "skuName": "audio-separation-2",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {
+                      "stemModel": "audio-separation-2"
+                    },
+                    "meterType": "SKU_PACKAGE",
+                    "price": 3
+                  },
+                  {
+                    "skuCode": "post_song_stem_3",
+                    "skuName": "audio-separation-3",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {
+                      "stemModel": "audio-separation-3"
+                    },
+                    "meterType": "SKU_PACKAGE",
+                    "price": 1.5
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "post_track_generate",
+          "label": "单轨生成（V8）",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "song_id",
+                  "label": "song_id",
+                  "type": "string",
+                  "description": "要生成单轨的歌曲id，由song/generate API生成，仅支持最近1个月内的生成歌曲。\n与upload_audio_id参数二选一\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "upload_audio_id",
+                  "label": "upload_audio_id",
+                  "type": "string",
+                  "description": "要生成单轨的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "generate_type",
+                  "label": "generate_type",
+                  "type": "string",
+                  "description": "要生成的单轨类型。\n",
+                  "required": true,
+                  "choices": [
+                    "Vocals",
+                    "Instrumental",
+                    "Drums",
+                    "Bass",
+                    "Guitar",
+                    "Keyboard",
+                    "Percussion",
+                    "Strings",
+                    "Synth",
+                    "FX",
+                    "Brass",
+                    "Woodwinds"
+                  ],
+                  "widget": "textarea"
+                },
+                {
+                  "name": "generate_start",
+                  "label": "generate_start",
+                  "type": "integer",
+                  "description": "生成单轨输入片段的开始时间，单位为毫秒。",
+                  "required": false
+                },
+                {
+                  "name": "generate_end",
+                  "label": "generate_end",
+                  "type": "integer",
+                  "description": "生成单轨输入片段的结束时间，单位为毫秒。",
+                  "required": false
+                },
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "生成人声的歌词，最大5000个字符。",
+                  "required": false,
+                  "maximum": 5000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "通过输入提示词控制单轨生成，最大1024个字符。",
+                  "required": true,
+                  "maximum": 1024,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "vocal_gender",
+                  "label": "vocal_gender",
+                  "type": "string",
+                  "description": "生成人声的性别。\n仅当 generate_type 为 `Vocals` 时生效。\n",
+                  "required": false,
+                  "choices": [
+                    "female",
+                    "male"
+                  ],
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-8",
+              "apiSuffix": "/v1/track/generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.track_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "generate_type",
+                    "prompt"
+                  ],
+                  "properties": {
+                    "song_id": {
+                      "type": "string",
+                      "description": "要生成单轨的歌曲id，由song/generate API生成，仅支持最近1个月内的生成歌曲。\n与upload_audio_id参数二选一\n"
+                    },
+                    "upload_audio_id": {
+                      "type": "string",
+                      "description": "要生成单轨的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n"
+                    },
+                    "generate_type": {
+                      "type": "string",
+                      "required": true,
+                      "description": "要生成的单轨类型。\n",
+                      "enum": [
+                        "Vocals",
+                        "Instrumental",
+                        "Drums",
+                        "Bass",
+                        "Guitar",
+                        "Keyboard",
+                        "Percussion",
+                        "Strings",
+                        "Synth",
+                        "FX",
+                        "Brass",
+                        "Woodwinds"
+                      ]
+                    },
+                    "generate_start": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "生成单轨输入片段的开始时间，单位为毫秒。"
+                    },
+                    "generate_end": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "生成单轨输入片段的结束时间，单位为毫秒。"
+                    },
+                    "lyrics": {
+                      "type": "string",
+                      "description": "生成人声的歌词，最大5000个字符。",
+                      "maxLength": 5000
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "通过输入提示词控制单轨生成，最大1024个字符。",
+                      "maxLength": 1024
+                    },
+                    "vocal_gender": {
+                      "type": "string",
+                      "description": "生成人声的性别。\n仅当 generate_type 为 `Vocals` 时生效。\n",
+                      "enum": [
+                        "female",
+                        "male"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_track_generate",
+                    "skuName": "单轨生成（V8）",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.6
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/song/query/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_song_region_edit",
+          "label": "局部编辑（V8）",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "song_id",
+                  "label": "song_id",
+                  "type": "string",
+                  "description": "要编辑的歌曲id，由song/generate API生成，仅支持最近1个月内的生成歌曲。\n与upload_audio_id参数二选一\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "upload_audio_id",
+                  "label": "upload_audio_id",
+                  "type": "string",
+                  "description": "要编辑的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "重写到所选区间中的新歌词，最大3000个字符。",
+                  "required": true,
+                  "maximum": 3000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "edit_start",
+                  "label": "edit_start",
+                  "type": "integer",
+                  "description": "要重写区间的开始时间（毫秒），重写区间长度必须至少为 3 秒。",
+                  "required": false
+                },
+                {
+                  "name": "edit_end",
+                  "label": "edit_end",
+                  "type": "integer",
+                  "description": "要重写区间的结束时间（毫秒），重写区间长度必须至少为 3 秒。",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-8",
+              "apiSuffix": "/v1/song/region-edit",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_region_edit",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "lyrics"
+                  ],
+                  "properties": {
+                    "song_id": {
+                      "type": "string",
+                      "description": "要编辑的歌曲id，由song/generate API生成，仅支持最近1个月内的生成歌曲。\n与upload_audio_id参数二选一\n"
+                    },
+                    "upload_audio_id": {
+                      "type": "string",
+                      "description": "要编辑的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n"
+                    },
+                    "lyrics": {
+                      "type": "string",
+                      "required": true,
+                      "description": "重写到所选区间中的新歌词，最大3000个字符。",
+                      "maxLength": 3000
+                    },
+                    "edit_start": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "要重写区间的开始时间（毫秒），重写区间长度必须至少为 3 秒。"
+                    },
+                    "edit_end": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "要重写区间的结束时间（毫秒），重写区间长度必须至少为 3 秒。"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_region_edit",
+                    "skuName": "局部编辑（V8）",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.95
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/song/query/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_song_remix",
+          "label": "Remix（V8）",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "song_id",
+                  "label": "song_id",
+                  "type": "string",
+                  "description": "用于 Remix 的歌曲 ID，由 song/generate API 生成，仅支持最近 1 个月内生成的歌曲。\n与 upload_audio_id 参数二选一。\n纯音乐暂不支持使用该功能。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "upload_audio_id",
+                  "label": "upload_audio_id",
+                  "type": "string",
+                  "description": "要Remix的歌曲上传id，由files/upload API生成（purpose: remix）。\n与song_id参数二选一\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "Remix后歌曲的歌词，最大5000个字符。",
+                  "required": true,
+                  "maximum": 5000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "n",
+                  "label": "n",
+                  "type": "integer",
+                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "通过输入提示词控制Remix生成，最大1024个字符。",
+                  "required": true,
+                  "maximum": 1024,
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-8",
+              "apiSuffix": "/v1/song/remix",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_remix",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "lyrics",
+                    "prompt"
+                  ],
+                  "properties": {
+                    "song_id": {
+                      "type": "string",
+                      "description": "用于 Remix 的歌曲 ID，由 song/generate API 生成，仅支持最近 1 个月内生成的歌曲。\n与 upload_audio_id 参数二选一。\n纯音乐暂不支持使用该功能。\n"
+                    },
+                    "upload_audio_id": {
+                      "type": "string",
+                      "description": "要Remix的歌曲上传id，由files/upload API生成（purpose: remix）。\n与song_id参数二选一\n"
+                    },
+                    "lyrics": {
+                      "type": "string",
+                      "description": "Remix后歌曲的歌词，最大5000个字符。",
+                      "maxLength": 5000
+                    },
+                    "n": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "通过输入提示词控制Remix生成，最大1024个字符。",
+                      "maxLength": 1024
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_remix",
+                    "skuName": "Remix（V8）",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 1.5
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/song/query/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_song_generate",
+          "label": "歌词生成歌曲",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "生成音乐的歌词，最大5000个字符。",
+                  "required": true,
+                  "maximum": 5000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "n",
+                  "label": "n",
+                  "type": "integer",
+                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                  "required": false,
+                  "maximum": 1024,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "gender",
+                  "label": "gender",
+                  "type": "string",
+                  "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n",
+                  "required": false,
+                  "choices": [
+                    "female",
+                    "male"
+                  ],
+                  "widget": "textarea"
+                },
+                {
+                  "name": "reference_id",
+                  "label": "reference_id",
+                  "type": "string",
+                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "vocal_id",
+                  "label": "vocal_id",
+                  "type": "string",
+                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "melody_id",
+                  "label": "melody_id",
+                  "type": "string",
+                  "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "stream",
+                  "label": "stream",
+                  "type": "boolean",
+                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-8",
+              "apiSuffix": "/v1/song/generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "lyrics",
+                    "model"
+                  ],
+                  "properties": {
+                    "lyrics": {
+                      "type": "string",
+                      "description": "生成音乐的歌词，最大5000个字符。",
+                      "maxLength": 5000
+                    },
+                    "model": {
+                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2不支持vocal和melody输入。\n",
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "mureka-7.6",
+                        "mureka-o2",
+                        "mureka-8",
+                        "mureka-9",
+                        "mureka-9.5"
+                      ]
+                    },
+                    "n": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                      "maxLength": 1024
+                    },
+                    "gender": {
+                      "type": "string",
+                      "enum": [
+                        "female",
+                        "male"
+                      ],
+                      "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n"
+                    },
+                    "reference_id": {
+                      "type": "string",
+                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n"
+                    },
+                    "vocal_id": {
+                      "type": "string",
+                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n"
+                    },
+                    "melody_id": {
+                      "type": "string",
+                      "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n"
+                    },
+                    "stream": {
+                      "type": "boolean",
+                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_generate",
+                    "skuName": "歌词生成歌曲",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.33
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/song/query/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_song_easy_generate",
+          "label": "提示词生成歌曲",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "n",
+                  "label": "n",
+                  "type": "integer",
+                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                {
+                  "name": "styles",
+                  "label": "styles",
+                  "type": "array",
+                  "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                  "required": false,
+                  "items": {
+                    "name": "item",
+                    "label": "item",
+                    "type": "string",
+                    "required": false,
+                    "choices": [
+                      "pop",
+                      "rock",
+                      "jazz",
+                      "r&b",
+                      "edm",
+                      "ambient",
+                      "folk",
+                      "latin",
+                      "k-pop",
+                      "j-pop",
+                      "house",
+                      "gospel",
+                      "lo-fi"
+                    ],
+                    "widget": "textarea"
+                  }
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                  "required": false,
+                  "maximum": 2000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "reference_id",
+                  "label": "reference_id",
+                  "type": "string",
+                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "vocal_id",
+                  "label": "vocal_id",
+                  "type": "string",
+                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "stream",
+                  "label": "stream",
+                  "type": "boolean",
+                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-8",
+              "apiSuffix": "/v1/song/easy-generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.song_easy_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2 不支持 vocal_id 输入。\n",
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "mureka-7.6",
+                        "mureka-o2",
+                        "mureka-8",
+                        "mureka-9",
+                        "mureka-9.5"
+                      ]
+                    },
+                    "n": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "styles": {
+                      "type": "array",
+                      "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "pop",
+                          "rock",
+                          "jazz",
+                          "r&b",
+                          "edm",
+                          "ambient",
+                          "folk",
+                          "latin",
+                          "k-pop",
+                          "j-pop",
+                          "house",
+                          "gospel",
+                          "lo-fi"
+                        ]
+                      }
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                      "maxLength": 2000
+                    },
+                    "reference_id": {
+                      "type": "string",
+                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n"
+                    },
+                    "vocal_id": {
+                      "type": "string",
+                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n"
+                    },
+                    "stream": {
+                      "type": "boolean",
+                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_song_easy_generate",
+                    "skuName": "提示词生成歌曲",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 2
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/song/query/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_instrumental_generate",
+          "label": "生成纯音乐",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.mureka.cn/docs/api/"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "n",
+                  "label": "n",
+                  "type": "integer",
+                  "description": "每次请求生成的纯音乐数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "通过输入提示词控制纯音乐的生成，最大1024个字符。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "required": false,
+                  "maximum": 1024,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "instrumental_id",
+                  "label": "instrumental_id",
+                  "type": "string",
+                  "description": "通过参考音乐控制纯音乐的生成，由files/upload API生成（purpose: instrumental）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "stream",
+                  "label": "stream",
+                  "type": "boolean",
+                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到纯音乐的stream_url，播放这个url，可以边生成边收听。\n",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 3,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "mureka-audio",
+              "upstreamModel": "mureka-8",
+              "apiSuffix": "/v1/instrumental/generate",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "mureka.post.instrumental_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "model"
+                  ],
+                  "properties": {
+                    "model": {
+                      "description": "要使用的模型。使用 **auto** 选择常规模型的最新版。\n",
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "mureka-7.6",
+                        "mureka-8",
+                        "mureka-9",
+                        "mureka-9.5"
+                      ]
+                    },
+                    "n": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "每次请求生成的纯音乐数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "通过输入提示词控制纯音乐的生成，最大1024个字符。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                      "maxLength": 1024
+                    },
+                    "instrumental_id": {
+                      "type": "string",
+                      "description": "通过参考音乐控制纯音乐的生成，由files/upload API生成（purpose: instrumental）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n"
+                    },
+                    "stream": {
+                      "type": "boolean",
+                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到纯音乐的stream_url，播放这个url，可以边生成边收听。\n"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_instrumental_generate",
+                    "skuName": "生成纯音乐",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 0.33
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/instrumental/query/%s"
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "CNY",
+        "source": "not_configured"
+      },
+      "rate_limit": {
+        "source": "not_configured"
+      },
+      "region": "global",
+      "version": "v1",
+      "priority": 0,
+      "sourceUrls": [
+        "https://platform.mureka.cn/docs/api/"
+      ],
+      "display_name": "Mureka V8"
+    }
+  ]
+}

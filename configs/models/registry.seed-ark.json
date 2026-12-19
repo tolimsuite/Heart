@@ -1,0 +1,2792 @@
+{
+  "version": "v1",
+  "provider": "seed-ark",
+  "models": [
+    {
+      "provider": "seed-ark",
+      "vendor": "seed-ark",
+      "model_name": "doubao-seed-audio-1-5-261128",
+      "route_key": "seed-ark:doubao-seed-audio-1-5-261128",
+      "modality": "audio",
+      "task": "audio_generation",
+      "availability": "on_demand",
+      "status": "disabled",
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "audio"
+        ]
+      },
+      "capability_definitions": [
+        {
+          "code": "seed_audio_text",
+          "label": "文生音频",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/generate-audio-api?lang=zh",
+            "https://docs.volcengine.com/docs/ark/seed-audio-1-5?lang=zh"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "生成设置",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "output_format",
+                  "label": "输出格式",
+                  "type": "string",
+                  "enum": [
+                    "wav",
+                    "mp3",
+                    "pcm",
+                    "ogg_opus"
+                  ],
+                  "default": "wav",
+                  "required": false
+                },
+                {
+                  "name": "watermark",
+                  "label": "音频水印",
+                  "type": "boolean",
+                  "default": false,
+                  "required": false
+                },
+                {
+                  "name": "prompt",
+                  "label": "提示词",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000,
+                  "required": true
+                },
+                {
+                  "name": "audio_config",
+                  "label": "audio_config",
+                  "type": "object",
+                  "properties": [
+                    {
+                      "name": "sample_rate",
+                      "label": "采样率",
+                      "type": "integer",
+                      "enum": [
+                        8000,
+                        16000,
+                        24000,
+                        32000,
+                        44100,
+                        48000
+                      ],
+                      "required": false
+                    },
+                    {
+                      "name": "speech_rate",
+                      "label": "语速",
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 100,
+                      "default": 0,
+                      "required": false
+                    },
+                    {
+                      "name": "loudness_rate",
+                      "label": "音量",
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 100,
+                      "default": 0,
+                      "required": false
+                    },
+                    {
+                      "name": "pitch_rate",
+                      "label": "音调",
+                      "type": "integer",
+                      "minimum": -12,
+                      "maximum": 12,
+                      "default": 0,
+                      "required": false
+                    }
+                  ],
+                  "required": false
+                },
+                {
+                  "name": "include",
+                  "label": "附加产物",
+                  "type": "array",
+                  "maxItems": 2,
+                  "items": {
+                    "name": "include",
+                    "label": "附加产物",
+                    "type": "string",
+                    "enum": [
+                      "subtitles.srt",
+                      "subtitles.jsonl"
+                    ]
+                  },
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seed-ark-audio",
+              "upstreamModel": "doubao-seed-audio-1-5-261128",
+              "apiSuffix": "/api/v3/contents/generations",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "seed-ark.post.text",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "type": "object",
+                  "properties": {
+                    "output_format": {
+                      "type": "string",
+                      "title": "输出格式",
+                      "enum": [
+                        "wav",
+                        "mp3",
+                        "pcm",
+                        "ogg_opus"
+                      ],
+                      "default": "wav"
+                    },
+                    "watermark": {
+                      "type": "boolean",
+                      "title": "音频水印",
+                      "default": false
+                    },
+                    "audio_config": {
+                      "type": "object",
+                      "properties": {
+                        "sample_rate": {
+                          "type": "integer",
+                          "title": "采样率",
+                          "enum": [
+                            8000,
+                            16000,
+                            24000,
+                            32000,
+                            44100,
+                            48000
+                          ]
+                        },
+                        "speech_rate": {
+                          "type": "integer",
+                          "title": "语速",
+                          "minimum": -50,
+                          "maximum": 100,
+                          "default": 0
+                        },
+                        "loudness_rate": {
+                          "type": "integer",
+                          "title": "音量",
+                          "minimum": -50,
+                          "maximum": 100,
+                          "default": 0
+                        },
+                        "pitch_rate": {
+                          "type": "integer",
+                          "title": "音调",
+                          "minimum": -12,
+                          "maximum": 12,
+                          "default": 0
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "include": {
+                      "type": "array",
+                      "title": "附加产物",
+                      "uniqueItems": true,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "string",
+                        "title": "附加产物",
+                        "enum": [
+                          "subtitles.srt",
+                          "subtitles.jsonl"
+                        ]
+                      }
+                    },
+                    "model": {
+                      "type": "string",
+                      "const": "doubao-seed-audio-1-5-261128"
+                    },
+                    "content": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "text"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "title": "提示词",
+                                "minLength": 1,
+                                "maxLength": 10000
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "content"
+                  ],
+                  "additionalProperties": false
+                },
+                "outputMediaTypes": [
+                  "AUDIO"
+                ]
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "PER_SECOND",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "seed_audio_text",
+                    "skuName": "文生音频",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "PER_SECOND",
+                    "pricePerSecond": 0.016666666667
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "seed_audio_audio_reference",
+          "label": "参考音频生音频",
+          "generateMode": "audio_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/generate-audio-api?lang=zh",
+            "https://docs.volcengine.com/docs/ark/seed-audio-1-5?lang=zh"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "生成设置",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "output_format",
+                  "label": "输出格式",
+                  "type": "string",
+                  "enum": [
+                    "wav",
+                    "mp3",
+                    "pcm",
+                    "ogg_opus"
+                  ],
+                  "default": "wav",
+                  "required": false
+                },
+                {
+                  "name": "watermark",
+                  "label": "音频水印",
+                  "type": "boolean",
+                  "default": false,
+                  "required": false
+                },
+                {
+                  "name": "prompt",
+                  "label": "提示词",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000,
+                  "required": true
+                },
+                {
+                  "name": "reference_audio",
+                  "label": "参考音频或音色",
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "items": {
+                    "name": "reference_audio",
+                    "label": "参考音频或音色",
+                    "type": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "audio_config",
+                  "label": "audio_config",
+                  "type": "object",
+                  "properties": [
+                    {
+                      "name": "sample_rate",
+                      "label": "采样率",
+                      "type": "integer",
+                      "enum": [
+                        8000,
+                        16000,
+                        24000,
+                        32000,
+                        44100,
+                        48000
+                      ],
+                      "required": false
+                    },
+                    {
+                      "name": "speech_rate",
+                      "label": "语速",
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 100,
+                      "default": 0,
+                      "required": false
+                    },
+                    {
+                      "name": "loudness_rate",
+                      "label": "音量",
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 100,
+                      "default": 0,
+                      "required": false
+                    },
+                    {
+                      "name": "pitch_rate",
+                      "label": "音调",
+                      "type": "integer",
+                      "minimum": -12,
+                      "maximum": 12,
+                      "default": 0,
+                      "required": false
+                    }
+                  ],
+                  "required": false
+                },
+                {
+                  "name": "include",
+                  "label": "附加产物",
+                  "type": "array",
+                  "maxItems": 2,
+                  "items": {
+                    "name": "include",
+                    "label": "附加产物",
+                    "type": "string",
+                    "enum": [
+                      "subtitles.srt",
+                      "subtitles.jsonl"
+                    ]
+                  },
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seed-ark-audio",
+              "upstreamModel": "doubao-seed-audio-1-5-261128",
+              "apiSuffix": "/api/v3/contents/generations",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "seed-ark.post.audio_reference",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "type": "object",
+                  "properties": {
+                    "output_format": {
+                      "type": "string",
+                      "title": "输出格式",
+                      "enum": [
+                        "wav",
+                        "mp3",
+                        "pcm",
+                        "ogg_opus"
+                      ],
+                      "default": "wav"
+                    },
+                    "watermark": {
+                      "type": "boolean",
+                      "title": "音频水印",
+                      "default": false
+                    },
+                    "audio_config": {
+                      "type": "object",
+                      "properties": {
+                        "sample_rate": {
+                          "type": "integer",
+                          "title": "采样率",
+                          "enum": [
+                            8000,
+                            16000,
+                            24000,
+                            32000,
+                            44100,
+                            48000
+                          ]
+                        },
+                        "speech_rate": {
+                          "type": "integer",
+                          "title": "语速",
+                          "minimum": -50,
+                          "maximum": 100,
+                          "default": 0
+                        },
+                        "loudness_rate": {
+                          "type": "integer",
+                          "title": "音量",
+                          "minimum": -50,
+                          "maximum": 100,
+                          "default": 0
+                        },
+                        "pitch_rate": {
+                          "type": "integer",
+                          "title": "音调",
+                          "minimum": -12,
+                          "maximum": 12,
+                          "default": 0
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "include": {
+                      "type": "array",
+                      "title": "附加产物",
+                      "uniqueItems": true,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "string",
+                        "title": "附加产物",
+                        "enum": [
+                          "subtitles.srt",
+                          "subtitles.jsonl"
+                        ]
+                      }
+                    },
+                    "model": {
+                      "type": "string",
+                      "const": "doubao-seed-audio-1-5-261128"
+                    },
+                    "content": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "text"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "title": "提示词",
+                                "minLength": 1,
+                                "maxLength": 10000
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "audio_url"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "title": "任务角色",
+                                "enum": [
+                                  "reference_audio"
+                                ]
+                              },
+                              "audio_url": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "title": "素材地址",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role",
+                              "audio_url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "content"
+                  ],
+                  "additionalProperties": false
+                },
+                "outputMediaTypes": [
+                  "AUDIO"
+                ]
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "PER_SECOND",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "seed_audio_reference",
+                    "skuName": "参考生音频（无视频）",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "PER_SECOND",
+                    "pricePerSecond": 0.016666666667
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "seed_audio_image_reference",
+          "label": "参考图片生音频",
+          "generateMode": "image_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/generate-audio-api?lang=zh",
+            "https://docs.volcengine.com/docs/ark/seed-audio-1-5?lang=zh"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "生成设置",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "output_format",
+                  "label": "输出格式",
+                  "type": "string",
+                  "enum": [
+                    "wav",
+                    "mp3",
+                    "pcm",
+                    "ogg_opus"
+                  ],
+                  "default": "wav",
+                  "required": false
+                },
+                {
+                  "name": "watermark",
+                  "label": "音频水印",
+                  "type": "boolean",
+                  "default": false,
+                  "required": false
+                },
+                {
+                  "name": "prompt",
+                  "label": "提示词",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000,
+                  "required": true
+                },
+                {
+                  "name": "reference_image",
+                  "label": "参考图片",
+                  "type": "string",
+                  "minLength": 1,
+                  "required": true
+                },
+                {
+                  "name": "audio_config",
+                  "label": "audio_config",
+                  "type": "object",
+                  "properties": [
+                    {
+                      "name": "sample_rate",
+                      "label": "采样率",
+                      "type": "integer",
+                      "enum": [
+                        8000,
+                        16000,
+                        24000,
+                        32000,
+                        44100,
+                        48000
+                      ],
+                      "required": false
+                    },
+                    {
+                      "name": "speech_rate",
+                      "label": "语速",
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 100,
+                      "default": 0,
+                      "required": false
+                    },
+                    {
+                      "name": "loudness_rate",
+                      "label": "音量",
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 100,
+                      "default": 0,
+                      "required": false
+                    },
+                    {
+                      "name": "pitch_rate",
+                      "label": "音调",
+                      "type": "integer",
+                      "minimum": -12,
+                      "maximum": 12,
+                      "default": 0,
+                      "required": false
+                    }
+                  ],
+                  "required": false
+                },
+                {
+                  "name": "include",
+                  "label": "附加产物",
+                  "type": "array",
+                  "maxItems": 2,
+                  "items": {
+                    "name": "include",
+                    "label": "附加产物",
+                    "type": "string",
+                    "enum": [
+                      "subtitles.srt",
+                      "subtitles.jsonl"
+                    ]
+                  },
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seed-ark-audio",
+              "upstreamModel": "doubao-seed-audio-1-5-261128",
+              "apiSuffix": "/api/v3/contents/generations",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "seed-ark.post.image_reference",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "type": "object",
+                  "properties": {
+                    "output_format": {
+                      "type": "string",
+                      "title": "输出格式",
+                      "enum": [
+                        "wav",
+                        "mp3",
+                        "pcm",
+                        "ogg_opus"
+                      ],
+                      "default": "wav"
+                    },
+                    "watermark": {
+                      "type": "boolean",
+                      "title": "音频水印",
+                      "default": false
+                    },
+                    "audio_config": {
+                      "type": "object",
+                      "properties": {
+                        "sample_rate": {
+                          "type": "integer",
+                          "title": "采样率",
+                          "enum": [
+                            8000,
+                            16000,
+                            24000,
+                            32000,
+                            44100,
+                            48000
+                          ]
+                        },
+                        "speech_rate": {
+                          "type": "integer",
+                          "title": "语速",
+                          "minimum": -50,
+                          "maximum": 100,
+                          "default": 0
+                        },
+                        "loudness_rate": {
+                          "type": "integer",
+                          "title": "音量",
+                          "minimum": -50,
+                          "maximum": 100,
+                          "default": 0
+                        },
+                        "pitch_rate": {
+                          "type": "integer",
+                          "title": "音调",
+                          "minimum": -12,
+                          "maximum": 12,
+                          "default": 0
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "include": {
+                      "type": "array",
+                      "title": "附加产物",
+                      "uniqueItems": true,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "string",
+                        "title": "附加产物",
+                        "enum": [
+                          "subtitles.srt",
+                          "subtitles.jsonl"
+                        ]
+                      }
+                    },
+                    "model": {
+                      "type": "string",
+                      "const": "doubao-seed-audio-1-5-261128"
+                    },
+                    "content": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "text"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "title": "提示词",
+                                "minLength": 1,
+                                "maxLength": 10000
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "image_url"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "title": "任务角色",
+                                "enum": [
+                                  "reference_image"
+                                ]
+                              },
+                              "image_url": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "title": "素材地址",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role",
+                              "image_url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "content"
+                  ],
+                  "additionalProperties": false
+                },
+                "outputMediaTypes": [
+                  "AUDIO"
+                ]
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "PER_SECOND",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "seed_audio_reference",
+                    "skuName": "参考生音频（无视频）",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "PER_SECOND",
+                    "pricePerSecond": 0.016666666667
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "seed_audio_video_reference",
+          "label": "参考视频生音频／成品视频",
+          "generateMode": "video_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/generate-audio-api?lang=zh",
+            "https://docs.volcengine.com/docs/ark/seed-audio-1-5?lang=zh"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "生成设置",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "output_format",
+                  "label": "输出格式",
+                  "type": "string",
+                  "enum": [
+                    "wav",
+                    "mp3",
+                    "pcm",
+                    "ogg_opus"
+                  ],
+                  "default": "wav",
+                  "required": false
+                },
+                {
+                  "name": "watermark",
+                  "label": "音频水印",
+                  "type": "boolean",
+                  "default": false,
+                  "required": false
+                },
+                {
+                  "name": "prompt",
+                  "label": "提示词",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000,
+                  "required": true
+                },
+                {
+                  "name": "video_url",
+                  "label": "源视频",
+                  "type": "string",
+                  "minLength": 1,
+                  "required": true
+                },
+                {
+                  "name": "audio_config",
+                  "label": "audio_config",
+                  "type": "object",
+                  "properties": [
+                    {
+                      "name": "sample_rate",
+                      "label": "采样率",
+                      "type": "integer",
+                      "enum": [
+                        8000,
+                        16000,
+                        24000,
+                        32000,
+                        44100,
+                        48000
+                      ],
+                      "required": false
+                    },
+                    {
+                      "name": "speech_rate",
+                      "label": "语速",
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 100,
+                      "default": 0,
+                      "required": false
+                    },
+                    {
+                      "name": "loudness_rate",
+                      "label": "音量",
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 100,
+                      "default": 0,
+                      "required": false
+                    },
+                    {
+                      "name": "pitch_rate",
+                      "label": "音调",
+                      "type": "integer",
+                      "minimum": -12,
+                      "maximum": 12,
+                      "default": 0,
+                      "required": false
+                    }
+                  ],
+                  "required": false
+                },
+                {
+                  "name": "include",
+                  "label": "附加产物",
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "name": "include",
+                    "label": "附加产物",
+                    "type": "string",
+                    "enum": [
+                      "subtitles.srt",
+                      "subtitles.jsonl",
+                      "video_url"
+                    ]
+                  },
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seed-ark-audio",
+              "upstreamModel": "doubao-seed-audio-1-5-261128",
+              "apiSuffix": "/api/v3/contents/generations",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "seed-ark.post.video_reference",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "type": "object",
+                  "properties": {
+                    "output_format": {
+                      "type": "string",
+                      "title": "输出格式",
+                      "enum": [
+                        "wav",
+                        "mp3",
+                        "pcm",
+                        "ogg_opus"
+                      ],
+                      "default": "wav"
+                    },
+                    "watermark": {
+                      "type": "boolean",
+                      "title": "音频水印",
+                      "default": false
+                    },
+                    "audio_config": {
+                      "type": "object",
+                      "properties": {
+                        "sample_rate": {
+                          "type": "integer",
+                          "title": "采样率",
+                          "enum": [
+                            8000,
+                            16000,
+                            24000,
+                            32000,
+                            44100,
+                            48000
+                          ]
+                        },
+                        "speech_rate": {
+                          "type": "integer",
+                          "title": "语速",
+                          "minimum": -50,
+                          "maximum": 100,
+                          "default": 0
+                        },
+                        "loudness_rate": {
+                          "type": "integer",
+                          "title": "音量",
+                          "minimum": -50,
+                          "maximum": 100,
+                          "default": 0
+                        },
+                        "pitch_rate": {
+                          "type": "integer",
+                          "title": "音调",
+                          "minimum": -12,
+                          "maximum": 12,
+                          "default": 0
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "include": {
+                      "type": "array",
+                      "title": "附加产物",
+                      "uniqueItems": true,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "string",
+                        "title": "附加产物",
+                        "enum": [
+                          "subtitles.srt",
+                          "subtitles.jsonl",
+                          "video_url"
+                        ]
+                      }
+                    },
+                    "model": {
+                      "type": "string",
+                      "const": "doubao-seed-audio-1-5-261128"
+                    },
+                    "content": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "text"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "title": "提示词",
+                                "minLength": 1,
+                                "maxLength": 10000
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "video_url"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "title": "任务角色",
+                                "enum": [
+                                  "reference_video"
+                                ]
+                              },
+                              "video_url": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "title": "素材地址",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role",
+                              "video_url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "content"
+                  ],
+                  "additionalProperties": false
+                },
+                "outputMediaTypes": [
+                  "AUDIO",
+                  "VIDEO"
+                ]
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "PER_SECOND",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "seed_audio_video_reference",
+                    "skuName": "参考生音频（含视频）",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "PER_SECOND",
+                    "pricePerSecond": 0.1
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "seed_audio_av_reference",
+          "label": "参考音视频生音频／成品视频",
+          "generateMode": "video_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/generate-audio-api?lang=zh",
+            "https://docs.volcengine.com/docs/ark/seed-audio-1-5?lang=zh"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "生成设置",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "output_format",
+                  "label": "输出格式",
+                  "type": "string",
+                  "enum": [
+                    "wav",
+                    "mp3",
+                    "pcm",
+                    "ogg_opus"
+                  ],
+                  "default": "wav",
+                  "required": false
+                },
+                {
+                  "name": "watermark",
+                  "label": "音频水印",
+                  "type": "boolean",
+                  "default": false,
+                  "required": false
+                },
+                {
+                  "name": "prompt",
+                  "label": "提示词",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000,
+                  "required": true
+                },
+                {
+                  "name": "reference_audio",
+                  "label": "参考音频或音色",
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "items": {
+                    "name": "reference_audio",
+                    "label": "参考音频或音色",
+                    "type": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "video_url",
+                  "label": "源视频",
+                  "type": "string",
+                  "minLength": 1,
+                  "required": true
+                },
+                {
+                  "name": "audio_config",
+                  "label": "audio_config",
+                  "type": "object",
+                  "properties": [
+                    {
+                      "name": "sample_rate",
+                      "label": "采样率",
+                      "type": "integer",
+                      "enum": [
+                        8000,
+                        16000,
+                        24000,
+                        32000,
+                        44100,
+                        48000
+                      ],
+                      "required": false
+                    },
+                    {
+                      "name": "speech_rate",
+                      "label": "语速",
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 100,
+                      "default": 0,
+                      "required": false
+                    },
+                    {
+                      "name": "loudness_rate",
+                      "label": "音量",
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 100,
+                      "default": 0,
+                      "required": false
+                    },
+                    {
+                      "name": "pitch_rate",
+                      "label": "音调",
+                      "type": "integer",
+                      "minimum": -12,
+                      "maximum": 12,
+                      "default": 0,
+                      "required": false
+                    }
+                  ],
+                  "required": false
+                },
+                {
+                  "name": "include",
+                  "label": "附加产物",
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "name": "include",
+                    "label": "附加产物",
+                    "type": "string",
+                    "enum": [
+                      "subtitles.srt",
+                      "subtitles.jsonl",
+                      "video_url"
+                    ]
+                  },
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seed-ark-audio",
+              "upstreamModel": "doubao-seed-audio-1-5-261128",
+              "apiSuffix": "/api/v3/contents/generations",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "seed-ark.post.av_reference",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "type": "object",
+                  "properties": {
+                    "output_format": {
+                      "type": "string",
+                      "title": "输出格式",
+                      "enum": [
+                        "wav",
+                        "mp3",
+                        "pcm",
+                        "ogg_opus"
+                      ],
+                      "default": "wav"
+                    },
+                    "watermark": {
+                      "type": "boolean",
+                      "title": "音频水印",
+                      "default": false
+                    },
+                    "audio_config": {
+                      "type": "object",
+                      "properties": {
+                        "sample_rate": {
+                          "type": "integer",
+                          "title": "采样率",
+                          "enum": [
+                            8000,
+                            16000,
+                            24000,
+                            32000,
+                            44100,
+                            48000
+                          ]
+                        },
+                        "speech_rate": {
+                          "type": "integer",
+                          "title": "语速",
+                          "minimum": -50,
+                          "maximum": 100,
+                          "default": 0
+                        },
+                        "loudness_rate": {
+                          "type": "integer",
+                          "title": "音量",
+                          "minimum": -50,
+                          "maximum": 100,
+                          "default": 0
+                        },
+                        "pitch_rate": {
+                          "type": "integer",
+                          "title": "音调",
+                          "minimum": -12,
+                          "maximum": 12,
+                          "default": 0
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "include": {
+                      "type": "array",
+                      "title": "附加产物",
+                      "uniqueItems": true,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "string",
+                        "title": "附加产物",
+                        "enum": [
+                          "subtitles.srt",
+                          "subtitles.jsonl",
+                          "video_url"
+                        ]
+                      }
+                    },
+                    "model": {
+                      "type": "string",
+                      "const": "doubao-seed-audio-1-5-261128"
+                    },
+                    "content": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "text"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "title": "提示词",
+                                "minLength": 1,
+                                "maxLength": 10000
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "audio_url"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "title": "任务角色",
+                                "enum": [
+                                  "reference_audio"
+                                ]
+                              },
+                              "audio_url": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "title": "素材地址",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role",
+                              "audio_url"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "video_url"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "title": "任务角色",
+                                "enum": [
+                                  "reference_video"
+                                ]
+                              },
+                              "video_url": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "title": "素材地址",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role",
+                              "video_url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "content"
+                  ],
+                  "additionalProperties": false
+                },
+                "outputMediaTypes": [
+                  "AUDIO",
+                  "VIDEO"
+                ]
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "PER_SECOND",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "seed_audio_video_reference",
+                    "skuName": "参考生音频（含视频）",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "PER_SECOND",
+                    "pricePerSecond": 0.1
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "seed_audio_separation",
+          "label": "音频分轨",
+          "generateMode": "audio_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/generate-audio-api?lang=zh",
+            "https://docs.volcengine.com/docs/ark/seed-audio-1-5?lang=zh"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "生成设置",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "output_format",
+                  "label": "输出格式",
+                  "type": "string",
+                  "enum": [
+                    "wav",
+                    "mp3",
+                    "pcm",
+                    "ogg_opus"
+                  ],
+                  "default": "wav",
+                  "required": false
+                },
+                {
+                  "name": "watermark",
+                  "label": "音频水印",
+                  "type": "boolean",
+                  "default": false,
+                  "required": false
+                },
+                {
+                  "name": "prompt",
+                  "label": "提示词",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000,
+                  "required": true
+                },
+                {
+                  "name": "source_audio",
+                  "label": "待分轨音频",
+                  "type": "string",
+                  "minLength": 1,
+                  "required": true
+                },
+                {
+                  "name": "audio_config",
+                  "label": "audio_config",
+                  "type": "object",
+                  "properties": [
+                    {
+                      "name": "sample_rate",
+                      "label": "采样率",
+                      "type": "integer",
+                      "enum": [
+                        8000,
+                        16000,
+                        24000,
+                        32000,
+                        44100,
+                        48000
+                      ],
+                      "required": false
+                    }
+                  ],
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 6,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seed-ark-audio",
+              "upstreamModel": "doubao-seed-audio-1-5-261128",
+              "apiSuffix": "/api/v3/contents/generations",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "seed-ark.post.separation",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "type": "object",
+                  "properties": {
+                    "output_format": {
+                      "type": "string",
+                      "title": "输出格式",
+                      "enum": [
+                        "wav",
+                        "mp3",
+                        "pcm",
+                        "ogg_opus"
+                      ],
+                      "default": "wav"
+                    },
+                    "watermark": {
+                      "type": "boolean",
+                      "title": "音频水印",
+                      "default": false
+                    },
+                    "audio_config": {
+                      "type": "object",
+                      "properties": {
+                        "sample_rate": {
+                          "type": "integer",
+                          "title": "采样率",
+                          "enum": [
+                            8000,
+                            16000,
+                            24000,
+                            32000,
+                            44100,
+                            48000
+                          ]
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "model": {
+                      "type": "string",
+                      "const": "doubao-seed-audio-1-5-261128"
+                    },
+                    "content": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "text"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "title": "提示词",
+                                "minLength": 1,
+                                "maxLength": 10000
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "audio_url"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "title": "任务角色",
+                                "enum": [
+                                  "separate_audio"
+                                ]
+                              },
+                              "audio_url": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "title": "素材地址",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role",
+                              "audio_url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "content"
+                  ],
+                  "additionalProperties": false
+                },
+                "outputMediaTypes": [
+                  "AUDIO"
+                ]
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "PER_SECOND",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "seed_audio_stems",
+                    "skuName": "音频分轨",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "PER_SECOND",
+                    "pricePerSecond": 0.005833333333
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "seed_audio_dubbing",
+          "label": "视频翻配 · 自动翻译",
+          "generateMode": "video_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/generate-audio-api?lang=zh",
+            "https://docs.volcengine.com/docs/ark/seed-audio-1-5?lang=zh"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "生成设置",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "output_format",
+                  "label": "输出格式",
+                  "type": "string",
+                  "enum": [
+                    "wav",
+                    "mp3",
+                    "pcm",
+                    "ogg_opus"
+                  ],
+                  "default": "wav",
+                  "required": false
+                },
+                {
+                  "name": "watermark",
+                  "label": "音频水印",
+                  "type": "boolean",
+                  "default": false,
+                  "required": false
+                },
+                {
+                  "name": "video_url",
+                  "label": "源视频",
+                  "type": "string",
+                  "minLength": 1,
+                  "required": true
+                },
+                {
+                  "name": "audio_config",
+                  "label": "audio_config",
+                  "type": "object",
+                  "properties": [
+                    {
+                      "name": "sample_rate",
+                      "label": "采样率",
+                      "type": "integer",
+                      "enum": [
+                        8000,
+                        16000,
+                        24000,
+                        32000,
+                        44100,
+                        48000
+                      ],
+                      "required": false
+                    }
+                  ],
+                  "required": false
+                },
+                {
+                  "name": "include",
+                  "label": "附加产物",
+                  "type": "array",
+                  "maxItems": 5,
+                  "items": {
+                    "name": "include",
+                    "label": "附加产物",
+                    "type": "string",
+                    "enum": [
+                      "subtitles.srt",
+                      "subtitles.jsonl",
+                      "subtitles_source.srt",
+                      "subtitles_source.jsonl",
+                      "video_url"
+                    ]
+                  },
+                  "required": false
+                },
+                {
+                  "name": "dubbing_config",
+                  "label": "dubbing_config",
+                  "type": "object",
+                  "properties": [
+                    {
+                      "name": "target_language",
+                      "label": "目标语言",
+                      "type": "string",
+                      "enum": [
+                        "zh",
+                        "en",
+                        "ja",
+                        "ko",
+                        "de",
+                        "fr",
+                        "pt-BR",
+                        "th",
+                        "id",
+                        "vi",
+                        "ms",
+                        "fil",
+                        "it",
+                        "ru",
+                        "nl",
+                        "pl",
+                        "tr",
+                        "sv",
+                        "es-ES",
+                        "es-MX",
+                        "ar",
+                        "pt-PT",
+                        "fi",
+                        "da",
+                        "no",
+                        "cs",
+                        "hu",
+                        "el",
+                        "ro",
+                        "hi"
+                      ],
+                      "required": true
+                    },
+                    {
+                      "name": "dialogue_enhancement",
+                      "label": "人声增强",
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "low",
+                        "medium",
+                        "high"
+                      ],
+                      "default": "off",
+                      "required": false
+                    },
+                    {
+                      "name": "glossaries",
+                      "label": "术语或热词",
+                      "type": "array",
+                      "maxItems": 20,
+                      "items": {
+                        "name": "glossaries",
+                        "label": "glossaries",
+                        "type": "object",
+                        "properties": [
+                          {
+                            "name": "source",
+                            "label": "源词",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 50,
+                            "required": true
+                          },
+                          {
+                            "name": "target",
+                            "label": "目标词",
+                            "type": "string",
+                            "maxLength": 50,
+                            "required": false
+                          }
+                        ]
+                      },
+                      "required": false
+                    }
+                  ],
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 1,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seed-ark-audio",
+              "upstreamModel": "doubao-seed-audio-1-5-261128",
+              "apiSuffix": "/api/v3/contents/generations",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "seed-ark.post.dubbing",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "type": "object",
+                  "properties": {
+                    "output_format": {
+                      "type": "string",
+                      "title": "输出格式",
+                      "enum": [
+                        "wav",
+                        "mp3",
+                        "pcm",
+                        "ogg_opus"
+                      ],
+                      "default": "wav"
+                    },
+                    "watermark": {
+                      "type": "boolean",
+                      "title": "音频水印",
+                      "default": false
+                    },
+                    "audio_config": {
+                      "type": "object",
+                      "properties": {
+                        "sample_rate": {
+                          "type": "integer",
+                          "title": "采样率",
+                          "enum": [
+                            8000,
+                            16000,
+                            24000,
+                            32000,
+                            44100,
+                            48000
+                          ]
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "include": {
+                      "type": "array",
+                      "title": "附加产物",
+                      "uniqueItems": true,
+                      "maxItems": 5,
+                      "items": {
+                        "type": "string",
+                        "title": "附加产物",
+                        "enum": [
+                          "subtitles.srt",
+                          "subtitles.jsonl",
+                          "subtitles_source.srt",
+                          "subtitles_source.jsonl",
+                          "video_url"
+                        ]
+                      }
+                    },
+                    "dubbing_config": {
+                      "type": "object",
+                      "properties": {
+                        "target_language": {
+                          "type": "string",
+                          "title": "目标语言",
+                          "enum": [
+                            "zh",
+                            "en",
+                            "ja",
+                            "ko",
+                            "de",
+                            "fr",
+                            "pt-BR",
+                            "th",
+                            "id",
+                            "vi",
+                            "ms",
+                            "fil",
+                            "it",
+                            "ru",
+                            "nl",
+                            "pl",
+                            "tr",
+                            "sv",
+                            "es-ES",
+                            "es-MX",
+                            "ar",
+                            "pt-PT",
+                            "fi",
+                            "da",
+                            "no",
+                            "cs",
+                            "hu",
+                            "el",
+                            "ro",
+                            "hi"
+                          ]
+                        },
+                        "dialogue_enhancement": {
+                          "type": "string",
+                          "title": "人声增强",
+                          "enum": [
+                            "off",
+                            "low",
+                            "medium",
+                            "high"
+                          ],
+                          "default": "off"
+                        },
+                        "glossaries": {
+                          "type": "array",
+                          "title": "术语或热词",
+                          "maxItems": 20,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "source": {
+                                "type": "string",
+                                "title": "源词",
+                                "minLength": 1,
+                                "maxLength": 50
+                              },
+                              "target": {
+                                "type": "string",
+                                "title": "目标词",
+                                "maxLength": 50
+                              }
+                            },
+                            "required": [
+                              "source"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "target_language"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "model": {
+                      "type": "string",
+                      "const": "doubao-seed-audio-1-5-261128"
+                    },
+                    "content": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "video_url"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "title": "任务角色",
+                                "enum": [
+                                  "dubbing_video"
+                                ]
+                              },
+                              "video_url": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "title": "素材地址",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role",
+                              "video_url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "content",
+                    "dubbing_config"
+                  ],
+                  "additionalProperties": false
+                },
+                "outputMediaTypes": [
+                  "AUDIO",
+                  "VIDEO"
+                ]
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "PER_SECOND",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "seed_audio_dubbing",
+                    "skuName": "视频翻配",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "PER_SECOND",
+                    "pricePerSecond": 0.066666666667
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "seed_audio_subtitle_dubbing",
+          "label": "视频翻配 · 按字幕配音",
+          "generateMode": "video_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/ark/generate-audio-api?lang=zh",
+            "https://docs.volcengine.com/docs/ark/seed-audio-1-5?lang=zh"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "生成设置",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "output_format",
+                  "label": "输出格式",
+                  "type": "string",
+                  "enum": [
+                    "wav",
+                    "mp3",
+                    "pcm",
+                    "ogg_opus"
+                  ],
+                  "default": "wav",
+                  "required": false
+                },
+                {
+                  "name": "watermark",
+                  "label": "音频水印",
+                  "type": "boolean",
+                  "default": false,
+                  "required": false
+                },
+                {
+                  "name": "video_url",
+                  "label": "源视频",
+                  "type": "string",
+                  "minLength": 1,
+                  "required": true
+                },
+                {
+                  "name": "audio_config",
+                  "label": "audio_config",
+                  "type": "object",
+                  "properties": [
+                    {
+                      "name": "sample_rate",
+                      "label": "采样率",
+                      "type": "integer",
+                      "enum": [
+                        8000,
+                        16000,
+                        24000,
+                        32000,
+                        44100,
+                        48000
+                      ],
+                      "required": false
+                    }
+                  ],
+                  "required": false
+                },
+                {
+                  "name": "include",
+                  "label": "附加产物",
+                  "type": "array",
+                  "maxItems": 1,
+                  "items": {
+                    "name": "include",
+                    "label": "附加产物",
+                    "type": "string",
+                    "enum": [
+                      "video_url"
+                    ]
+                  },
+                  "required": false
+                },
+                {
+                  "name": "dubbing_config",
+                  "label": "dubbing_config",
+                  "type": "object",
+                  "properties": [
+                    {
+                      "name": "target_language",
+                      "label": "目标语言",
+                      "type": "string",
+                      "enum": [
+                        "zh",
+                        "en",
+                        "ja",
+                        "ko",
+                        "de",
+                        "fr",
+                        "pt-BR",
+                        "th",
+                        "id",
+                        "vi",
+                        "ms",
+                        "fil",
+                        "it",
+                        "ru",
+                        "nl",
+                        "pl",
+                        "tr",
+                        "sv",
+                        "es-ES",
+                        "es-MX",
+                        "ar",
+                        "pt-PT",
+                        "fi",
+                        "da",
+                        "no",
+                        "cs",
+                        "hu",
+                        "el",
+                        "ro",
+                        "hi"
+                      ],
+                      "required": true
+                    },
+                    {
+                      "name": "dialogue_enhancement",
+                      "label": "人声增强",
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "low",
+                        "medium",
+                        "high"
+                      ],
+                      "default": "off",
+                      "required": false
+                    },
+                    {
+                      "name": "custom_subtitle",
+                      "label": "目标语言 SRT",
+                      "type": "string",
+                      "minLength": 1,
+                      "required": true
+                    }
+                  ],
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 1,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seed-ark-audio",
+              "upstreamModel": "doubao-seed-audio-1-5-261128",
+              "apiSuffix": "/api/v3/contents/generations",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "seed-ark.post.subtitle_dubbing",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "type": "object",
+                  "properties": {
+                    "output_format": {
+                      "type": "string",
+                      "title": "输出格式",
+                      "enum": [
+                        "wav",
+                        "mp3",
+                        "pcm",
+                        "ogg_opus"
+                      ],
+                      "default": "wav"
+                    },
+                    "watermark": {
+                      "type": "boolean",
+                      "title": "音频水印",
+                      "default": false
+                    },
+                    "audio_config": {
+                      "type": "object",
+                      "properties": {
+                        "sample_rate": {
+                          "type": "integer",
+                          "title": "采样率",
+                          "enum": [
+                            8000,
+                            16000,
+                            24000,
+                            32000,
+                            44100,
+                            48000
+                          ]
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "include": {
+                      "type": "array",
+                      "title": "附加产物",
+                      "uniqueItems": true,
+                      "maxItems": 1,
+                      "items": {
+                        "type": "string",
+                        "title": "附加产物",
+                        "enum": [
+                          "video_url"
+                        ]
+                      }
+                    },
+                    "dubbing_config": {
+                      "type": "object",
+                      "properties": {
+                        "target_language": {
+                          "type": "string",
+                          "title": "目标语言",
+                          "enum": [
+                            "zh",
+                            "en",
+                            "ja",
+                            "ko",
+                            "de",
+                            "fr",
+                            "pt-BR",
+                            "th",
+                            "id",
+                            "vi",
+                            "ms",
+                            "fil",
+                            "it",
+                            "ru",
+                            "nl",
+                            "pl",
+                            "tr",
+                            "sv",
+                            "es-ES",
+                            "es-MX",
+                            "ar",
+                            "pt-PT",
+                            "fi",
+                            "da",
+                            "no",
+                            "cs",
+                            "hu",
+                            "el",
+                            "ro",
+                            "hi"
+                          ]
+                        },
+                        "dialogue_enhancement": {
+                          "type": "string",
+                          "title": "人声增强",
+                          "enum": [
+                            "off",
+                            "low",
+                            "medium",
+                            "high"
+                          ],
+                          "default": "off"
+                        },
+                        "custom_subtitle": {
+                          "type": "object",
+                          "properties": {
+                            "format": {
+                              "type": "string",
+                              "title": "字幕格式",
+                              "enum": [
+                                "srt"
+                              ]
+                            },
+                            "url": {
+                              "type": "string",
+                              "title": "字幕地址",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "format",
+                            "url"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "target_language",
+                        "custom_subtitle"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "model": {
+                      "type": "string",
+                      "const": "doubao-seed-audio-1-5-261128"
+                    },
+                    "content": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "title": "类型",
+                                "enum": [
+                                  "video_url"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "title": "任务角色",
+                                "enum": [
+                                  "dubbing_video"
+                                ]
+                              },
+                              "video_url": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "title": "素材地址",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role",
+                              "video_url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "content",
+                    "dubbing_config"
+                  ],
+                  "additionalProperties": false
+                },
+                "outputMediaTypes": [
+                  "AUDIO",
+                  "VIDEO"
+                ]
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "PER_SECOND",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "seed_audio_dubbing",
+                    "skuName": "视频翻配",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "PER_SECOND",
+                    "pricePerSecond": 0.066666666667
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "CNY",
+        "source": "not_configured"
+      },
+      "rate_limit": {
+        "source": "not_configured"
+      },
+      "region": "global",
+      "version": "v1",
+      "priority": 0,
+      "sourceUrls": [
+        "https://docs.volcengine.com/docs/ark/generate-audio-api?lang=zh",
+        "https://docs.volcengine.com/docs/ark/seed-audio-1-5?lang=zh"
+      ],
+      "display_name": "Seed Audio 1.5"
+    }
+  ]
+}

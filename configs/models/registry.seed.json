@@ -1,0 +1,424 @@
+{
+  "version": "v1",
+  "provider": "seed",
+  "models": [
+    {
+      "provider": "seed",
+      "vendor": "seed",
+      "model_name": "seed-audio-1.0",
+      "route_key": "seed:seed-audio-1.0",
+      "modality": "audio",
+      "task": "audio_generation",
+      "availability": "on_demand",
+      "status": "disabled",
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "audio"
+        ]
+      },
+      "capability_definitions": [
+        {
+          "code": "post_audio_generate",
+          "label": "多模态音频生成",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://docs.volcengine.com/docs/DoubaoVoice/audio-generation-http?lang=zh"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "text_prompt",
+                  "label": "text_prompt",
+                  "type": "string",
+                  "required": true,
+                  "minimum": 1,
+                  "maximum": 3000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "references",
+                  "label": "references",
+                  "type": "array",
+                  "required": false,
+                  "maximum": 3,
+                  "items": {
+                    "name": "item",
+                    "label": "item",
+                    "type": "object",
+                    "required": false,
+                    "properties": [
+                      {
+                        "name": "speaker",
+                        "label": "speaker",
+                        "type": "string",
+                        "required": false,
+                        "widget": "textarea"
+                      },
+                      {
+                        "name": "audio_data",
+                        "label": "audio_data",
+                        "type": "string",
+                        "required": false,
+                        "widget": "textarea"
+                      },
+                      {
+                        "name": "audio_url",
+                        "label": "audio_url",
+                        "type": "string",
+                        "required": false,
+                        "widget": "textarea"
+                      },
+                      {
+                        "name": "image_data",
+                        "label": "image_data",
+                        "type": "string",
+                        "required": false,
+                        "widget": "textarea"
+                      },
+                      {
+                        "name": "image_url",
+                        "label": "image_url",
+                        "type": "string",
+                        "required": false,
+                        "widget": "textarea"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "audio_config",
+                  "label": "audio_config",
+                  "type": "object",
+                  "required": false,
+                  "properties": [
+                    {
+                      "name": "format",
+                      "label": "format",
+                      "type": "string",
+                      "required": false,
+                      "choices": [
+                        "wav",
+                        "mp3",
+                        "pcm",
+                        "ogg_opus"
+                      ],
+                      "widget": "textarea"
+                    },
+                    {
+                      "name": "sample_rate",
+                      "label": "sample_rate",
+                      "type": "integer",
+                      "required": false,
+                      "choices": [
+                        8000,
+                        16000,
+                        24000,
+                        32000,
+                        40000,
+                        44100,
+                        48000
+                      ]
+                    },
+                    {
+                      "name": "speech_rate",
+                      "label": "speech_rate",
+                      "type": "integer",
+                      "required": false,
+                      "minimum": -50,
+                      "maximum": 100
+                    },
+                    {
+                      "name": "loudness_rate",
+                      "label": "loudness_rate",
+                      "type": "integer",
+                      "required": false,
+                      "minimum": -50,
+                      "maximum": 100
+                    },
+                    {
+                      "name": "pitch_rate",
+                      "label": "pitch_rate",
+                      "type": "integer",
+                      "required": false,
+                      "minimum": -12,
+                      "maximum": 12
+                    },
+                    {
+                      "name": "enable_subtitle",
+                      "label": "enable_subtitle",
+                      "type": "boolean",
+                      "required": false
+                    }
+                  ]
+                },
+                {
+                  "name": "watermark",
+                  "label": "watermark",
+                  "type": "object",
+                  "required": false,
+                  "properties": [
+                    {
+                      "name": "aigc_watermark",
+                      "label": "aigc_watermark",
+                      "type": "boolean",
+                      "required": false
+                    },
+                    {
+                      "name": "aigc_metadata",
+                      "label": "aigc_metadata",
+                      "type": "object",
+                      "required": false,
+                      "properties": [
+                        {
+                          "name": "enable",
+                          "label": "enable",
+                          "type": "boolean",
+                          "required": false
+                        },
+                        {
+                          "name": "content_producer",
+                          "label": "content_producer",
+                          "type": "string",
+                          "required": false,
+                          "widget": "textarea"
+                        },
+                        {
+                          "name": "produce_id",
+                          "label": "produce_id",
+                          "type": "string",
+                          "required": false,
+                          "widget": "textarea"
+                        },
+                        {
+                          "name": "content_propagator",
+                          "label": "content_propagator",
+                          "type": "string",
+                          "required": false,
+                          "widget": "textarea"
+                        },
+                        {
+                          "name": "propagate_id",
+                          "label": "propagate_id",
+                          "type": "string",
+                          "required": false,
+                          "widget": "textarea"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 1,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "seed-audio",
+              "upstreamModel": "seed-audio-1.0",
+              "apiSuffix": "/api/v3/tts/create",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "seed.post.audio_generate",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "const": "seed-audio-1.0"
+                    },
+                    "text_prompt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 3000
+                    },
+                    "references": {
+                      "type": "array",
+                      "maxItems": 3,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "speaker": {
+                            "type": "string"
+                          },
+                          "audio_data": {
+                            "type": "string"
+                          },
+                          "audio_url": {
+                            "type": "string"
+                          },
+                          "image_data": {
+                            "type": "string"
+                          },
+                          "image_url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    },
+                    "audio_config": {
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "wav",
+                            "mp3",
+                            "pcm",
+                            "ogg_opus"
+                          ]
+                        },
+                        "sample_rate": {
+                          "type": "integer",
+                          "enum": [
+                            8000,
+                            16000,
+                            24000,
+                            32000,
+                            40000,
+                            44100,
+                            48000
+                          ]
+                        },
+                        "speech_rate": {
+                          "type": "integer",
+                          "minimum": -50,
+                          "maximum": 100
+                        },
+                        "loudness_rate": {
+                          "type": "integer",
+                          "minimum": -50,
+                          "maximum": 100
+                        },
+                        "pitch_rate": {
+                          "type": "integer",
+                          "minimum": -12,
+                          "maximum": 12
+                        },
+                        "enable_subtitle": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "watermark": {
+                      "type": "object",
+                      "properties": {
+                        "aigc_watermark": {
+                          "type": "boolean"
+                        },
+                        "aigc_metadata": {
+                          "type": "object",
+                          "properties": {
+                            "enable": {
+                              "type": "boolean"
+                            },
+                            "content_producer": {
+                              "type": "string"
+                            },
+                            "produce_id": {
+                              "type": "string"
+                            },
+                            "content_propagator": {
+                              "type": "string"
+                            },
+                            "propagate_id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "text_prompt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "PER_SECOND",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_audio_generate",
+                    "skuName": "多模态音频生成",
+                    "remark": "按秒计价，多版本按总时长计价",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "PER_SECOND",
+                    "pricePerSecond": 0.016666666667
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "CNY",
+        "source": "not_configured"
+      },
+      "rate_limit": {
+        "source": "not_configured"
+      },
+      "region": "global",
+      "version": "v1",
+      "priority": 0,
+      "sourceUrls": [
+        "https://docs.volcengine.com/docs/DoubaoVoice/audio-generation-http?lang=zh"
+      ],
+      "display_name": "Seed Audio 1.0"
+    }
+  ]
+}

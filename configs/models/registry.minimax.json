@@ -261,6 +261,506 @@
         "base_url": "https://api.minimaxi.com/v1"
       },
       "harness_product": "minimax.image"
+    },
+    {
+      "provider": "minimax",
+      "vendor": "minimax",
+      "model_name": "music-3.0",
+      "route_key": "minimax:music-3.0",
+      "modality": "audio",
+      "task": "audio_generation",
+      "availability": "on_demand",
+      "status": "disabled",
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "audio"
+        ]
+      },
+      "capability_definitions": [
+        {
+          "code": "post_music_generation",
+          "label": "音乐生成",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.minimax.cn/docs/api-reference/music-generation"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "音乐的描述，用于指定风格、情绪和场景。例如\"流行音乐, 难过, 适合在下雨的晚上\"。<br>注意：\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 纯音乐（`is_instrumental: true`）：必填，长度限制 [1, 2000] 个字符\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`（非纯音乐）：可选，长度限制 [0, 2000] 个字符\n- `music-cover` / `music-cover-free`：必填，描述目标翻唱风格，长度限制 [10, 300] 个字符",
+                  "required": false,
+                  "maximum": 2000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "歌曲歌词，使用 `\\n` 分隔每行。支持结构标签：`[Intro]`, `[Verse]`, `[Pre Chorus]`, `[Chorus]`, `[Interlude]`, `[Bridge]`, `[Outro]`, `[Post Chorus]`, `[Transition]`, `[Break]`, `[Hook]`, `[Build Up]`, `[Inst]`, `[Solo]`。\n<br>\n注意：\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 纯音乐（`is_instrumental: true`）：非必填\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`（非纯音乐）：必填，长度限制 [1, 3500] 个字符\n- `music-cover` / `music-cover-free`：可选，如不传则通过 ASR 自动从参考音频中提取歌词，长度限制 [10, 1000] 个字符\n- 当 `lyrics_optimizer: true` 且 `lyrics` 为空时，系统将根据 `prompt` 自动生成歌词",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 3500,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "stream",
+                  "label": "stream",
+                  "type": "boolean",
+                  "description": "是否使用流式传输，默认为 `false`",
+                  "required": false
+                },
+                {
+                  "name": "output_format",
+                  "label": "output_format",
+                  "type": "string",
+                  "description": "音频的返回格式，可选值为 `url` 或 `hex`，默认为 `hex`。当 `stream` 为 `true` 时，仅支持 `hex` 格式。注意：url 的有效期为 24 小时，请及时下载",
+                  "required": false,
+                  "choices": [
+                    "url",
+                    "hex"
+                  ],
+                  "widget": "textarea"
+                },
+                {
+                  "name": "audio_setting",
+                  "label": "audio_setting",
+                  "type": "object",
+                  "description": "音频输出配置",
+                  "required": false,
+                  "properties": [
+                    {
+                      "name": "sample_rate",
+                      "label": "sample_rate",
+                      "type": "integer",
+                      "description": "采样率。可选值：`16000`, `24000`, `32000`, `44100`",
+                      "required": false,
+                      "choices": [
+                        16000,
+                        24000,
+                        32000,
+                        44100
+                      ]
+                    },
+                    {
+                      "name": "bitrate",
+                      "label": "bitrate",
+                      "type": "integer",
+                      "description": "比特率。可选值：`32000`, `64000`, `128000`, `256000`",
+                      "required": false,
+                      "choices": [
+                        32000,
+                        64000,
+                        128000,
+                        256000
+                      ]
+                    },
+                    {
+                      "name": "format",
+                      "label": "format",
+                      "type": "string",
+                      "description": "音频编码格式。",
+                      "required": false,
+                      "choices": [
+                        "mp3",
+                        "wav",
+                        "pcm"
+                      ],
+                      "widget": "textarea"
+                    }
+                  ]
+                },
+                {
+                  "name": "aigc_watermark",
+                  "label": "aigc_watermark",
+                  "type": "boolean",
+                  "description": "是否在音频末尾添加水印，默认为 `false`。仅在非流式 (`stream: false`) 请求时生效",
+                  "required": false
+                },
+                {
+                  "name": "lyrics_optimizer",
+                  "label": "lyrics_optimizer",
+                  "type": "boolean",
+                  "description": "是否根据 `prompt` 描述自动生成歌词。仅 `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 支持。\n\n设为 `true` 且 `lyrics` 为空时，系统会根据 prompt 自动生成歌词。默认为 `false`",
+                  "required": false
+                },
+                {
+                  "name": "is_instrumental",
+                  "label": "is_instrumental",
+                  "type": "boolean",
+                  "description": "是否生成纯音乐（无人声）。仅 `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 支持。\n\n设为 `true` 时，`lyrics` 字段非必填。默认为 `false`",
+                  "required": false
+                },
+                {
+                  "name": "audio_url",
+                  "label": "audio_url",
+                  "type": "string",
+                  "description": "参考音频的 URL 地址。仅用于 `music-cover` / `music-cover-free` 模型。`audio_url` 和 `audio_base64` 必须且只能提供其中一个。与 `cover_feature_id` 互斥。\n\n参考音频要求：\n- 时长：6 秒至 6 分钟\n- 大小：最大 50 MB\n- 格式：支持常见音频格式（mp3、wav、flac 等）",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "audio_base64",
+                  "label": "audio_base64",
+                  "type": "string",
+                  "description": "Base64 编码的参考音频。仅用于 `music-cover` / `music-cover-free` 模型。`audio_url` 和 `audio_base64` 必须且只能提供其中一个。与 `cover_feature_id` 互斥。\n\n参考音频要求：\n- 时长：6 秒至 6 分钟\n- 大小：最大 50 MB\n- 格式：支持常见音频格式（mp3、wav、flac 等）",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "cover_feature_id",
+                  "label": "cover_feature_id",
+                  "type": "string",
+                  "description": "[翻唱前处理](/api-reference/music-cover-preprocess) 接口返回的特征 ID，用于**两步翻唱流程**，支持修改歌词后生成翻唱。\n\n仅用于 `music-cover` / `music-cover-free` 模型。与 `audio_url` 和 `audio_base64` 互斥。\n\n- 传入时 `lyrics` 为必填（长度限制 [10, 1000] 个字符）\n- `cover_feature_id` 有效期为 24 小时\n- 相同音频内容返回相同的 `cover_feature_id`",
+                  "required": false,
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 1,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "minimax-music",
+              "upstreamModel": "music-3.0",
+              "apiSuffix": "/v1/music_generation",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "minimax.post.music_generation",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "model"
+                  ],
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "description": "使用的模型名称。可选值：\n\n- `music-3.0`（推荐）：文本生成音乐，RPM 为 120\n- `music-2.6`：上一代文本生成音乐模型，RPM 为 120\n- `music-cover`：基于参考音频生成翻唱版本，RPM 为 120\n- `music-3.0-free`：`music-3.0` 的限免版本，RPM 为 3\n- `music-2.6-free`：`music-2.6` 的限免版本，RPM 为 3\n- `music-cover-free`：`music-cover` 的限免版本，RPM 为 3",
+                      "enum": [
+                        "music-3.0",
+                        "music-2.6",
+                        "music-cover",
+                        "music-3.0-free",
+                        "music-2.6-free",
+                        "music-cover-free"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "音乐的描述，用于指定风格、情绪和场景。例如\"流行音乐, 难过, 适合在下雨的晚上\"。<br>注意：\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 纯音乐（`is_instrumental: true`）：必填，长度限制 [1, 2000] 个字符\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`（非纯音乐）：可选，长度限制 [0, 2000] 个字符\n- `music-cover` / `music-cover-free`：必填，描述目标翻唱风格，长度限制 [10, 300] 个字符",
+                      "maxLength": 2000
+                    },
+                    "lyrics": {
+                      "type": "string",
+                      "description": "歌曲歌词，使用 `\\n` 分隔每行。支持结构标签：`[Intro]`, `[Verse]`, `[Pre Chorus]`, `[Chorus]`, `[Interlude]`, `[Bridge]`, `[Outro]`, `[Post Chorus]`, `[Transition]`, `[Break]`, `[Hook]`, `[Build Up]`, `[Inst]`, `[Solo]`。\n<br>\n注意：\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 纯音乐（`is_instrumental: true`）：非必填\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`（非纯音乐）：必填，长度限制 [1, 3500] 个字符\n- `music-cover` / `music-cover-free`：可选，如不传则通过 ASR 自动从参考音频中提取歌词，长度限制 [10, 1000] 个字符\n- 当 `lyrics_optimizer: true` 且 `lyrics` 为空时，系统将根据 `prompt` 自动生成歌词",
+                      "minLength": 1,
+                      "maxLength": 3500
+                    },
+                    "stream": {
+                      "type": "boolean",
+                      "description": "是否使用流式传输，默认为 `false`",
+                      "default": false
+                    },
+                    "output_format": {
+                      "type": "string",
+                      "description": "音频的返回格式，可选值为 `url` 或 `hex`，默认为 `hex`。当 `stream` 为 `true` 时，仅支持 `hex` 格式。注意：url 的有效期为 24 小时，请及时下载",
+                      "enum": [
+                        "url",
+                        "hex"
+                      ],
+                      "default": "hex"
+                    },
+                    "audio_setting": {
+                      "$ref": "#/$defs/AudioSetting"
+                    },
+                    "aigc_watermark": {
+                      "type": "boolean",
+                      "description": "是否在音频末尾添加水印，默认为 `false`。仅在非流式 (`stream: false`) 请求时生效"
+                    },
+                    "lyrics_optimizer": {
+                      "type": "boolean",
+                      "description": "是否根据 `prompt` 描述自动生成歌词。仅 `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 支持。\n\n设为 `true` 且 `lyrics` 为空时，系统会根据 prompt 自动生成歌词。默认为 `false`",
+                      "default": false
+                    },
+                    "is_instrumental": {
+                      "type": "boolean",
+                      "description": "是否生成纯音乐（无人声）。仅 `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 支持。\n\n设为 `true` 时，`lyrics` 字段非必填。默认为 `false`",
+                      "default": false
+                    },
+                    "audio_url": {
+                      "type": "string",
+                      "description": "参考音频的 URL 地址。仅用于 `music-cover` / `music-cover-free` 模型。`audio_url` 和 `audio_base64` 必须且只能提供其中一个。与 `cover_feature_id` 互斥。\n\n参考音频要求：\n- 时长：6 秒至 6 分钟\n- 大小：最大 50 MB\n- 格式：支持常见音频格式（mp3、wav、flac 等）"
+                    },
+                    "audio_base64": {
+                      "type": "string",
+                      "description": "Base64 编码的参考音频。仅用于 `music-cover` / `music-cover-free` 模型。`audio_url` 和 `audio_base64` 必须且只能提供其中一个。与 `cover_feature_id` 互斥。\n\n参考音频要求：\n- 时长：6 秒至 6 分钟\n- 大小：最大 50 MB\n- 格式：支持常见音频格式（mp3、wav、flac 等）"
+                    },
+                    "cover_feature_id": {
+                      "type": "string",
+                      "description": "[翻唱前处理](/api-reference/music-cover-preprocess) 接口返回的特征 ID，用于**两步翻唱流程**，支持修改歌词后生成翻唱。\n\n仅用于 `music-cover` / `music-cover-free` 模型。与 `audio_url` 和 `audio_base64` 互斥。\n\n- 传入时 `lyrics` 为必填（长度限制 [10, 1000] 个字符）\n- `cover_feature_id` 有效期为 24 小时\n- 相同音频内容返回相同的 `cover_feature_id`"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {
+                    "AudioSetting": {
+                      "type": "object",
+                      "description": "音频输出配置",
+                      "properties": {
+                        "sample_rate": {
+                          "type": "integer",
+                          "description": "采样率。可选值：`16000`, `24000`, `32000`, `44100`",
+                          "enum": [
+                            16000,
+                            24000,
+                            32000,
+                            44100
+                          ]
+                        },
+                        "bitrate": {
+                          "type": "integer",
+                          "description": "比特率。可选值：`32000`, `64000`, `128000`, `256000`",
+                          "enum": [
+                            32000,
+                            64000,
+                            128000,
+                            256000
+                          ]
+                        },
+                        "format": {
+                          "type": "string",
+                          "description": "音频编码格式。",
+                          "enum": [
+                            "mp3",
+                            "wav",
+                            "pcm"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_music_generation",
+                    "skuName": "音乐生成",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE",
+                    "price": 1
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "code": "post_lyrics_generation",
+          "label": "歌词生成或编辑",
+          "generateMode": "lyrics",
+          "enabled": false,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://platform.minimax.cn/docs/api-reference/music-generation"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "mode",
+                  "label": "mode",
+                  "type": "string",
+                  "description": "生成模式。<br>`write_full_song`：写完整歌曲<br>`edit`：编辑/续写歌词",
+                  "required": true,
+                  "choices": [
+                    "write_full_song",
+                    "edit"
+                  ],
+                  "widget": "textarea"
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "提示词/指令，用于描述歌曲主题、风格或编辑方向。为空时随机生成。",
+                  "required": false,
+                  "maximum": 2000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "lyrics",
+                  "label": "lyrics",
+                  "type": "string",
+                  "description": "现有歌词内容，仅在 `edit` 模式下有效。可用于续写或修改已有歌词。",
+                  "required": false,
+                  "maximum": 3500,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "title",
+                  "label": "title",
+                  "type": "string",
+                  "description": "歌曲标题。传入后输出将保持该标题不变。",
+                  "required": false,
+                  "widget": "textarea"
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 1,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "minimax-music",
+              "upstreamModel": "music-3.0",
+              "apiSuffix": "/v1/lyrics_generation",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "minimax.post.lyrics_generation",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "mode"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "description": "生成模式。<br>`write_full_song`：写完整歌曲<br>`edit`：编辑/续写歌词",
+                      "enum": [
+                        "write_full_song",
+                        "edit"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "提示词/指令，用于描述歌曲主题、风格或编辑方向。为空时随机生成。",
+                      "maxLength": 2000
+                    },
+                    "lyrics": {
+                      "type": "string",
+                      "description": "现有歌词内容，仅在 `edit` 模式下有效。可用于续写或修改已有歌词。",
+                      "maxLength": 3500
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "歌曲标题。传入后输出将保持该标题不变。"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "SKU_PACKAGE",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_lyrics_generation",
+                    "skuName": "歌词生成或编辑",
+                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "enabled": false,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "SKU_PACKAGE"
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "CNY",
+        "source": "not_configured"
+      },
+      "rate_limit": {
+        "source": "not_configured"
+      },
+      "region": "global",
+      "version": "v1",
+      "priority": 0,
+      "sourceUrls": [
+        "https://platform.minimax.cn/docs/api-reference/music-generation"
+      ],
+      "display_name": "MiniMax Music 3.0"
     }
   ]
 }

@@ -42,3 +42,6 @@ def test_audio_model_capabilities_are_owned_by_heart(tmp_path: Path) -> None:
     assert "mureka.post.lyrics_generate" in operations
     assert all(entry.capability_definitions for entry in audio)
     assert all(entry.route_key == f"{entry.provider}:{entry.model_name}" for entry in audio)
+    assert not (ROOT / "configs" / "models" / "registry.audio.json").exists()
+    for vendor in {"mureka", "elevenlabs", "minimax", "seed", "seed-ark", "sonilo"}:
+        assert (ROOT / "configs" / "models" / f"registry.{vendor}.json").is_file()

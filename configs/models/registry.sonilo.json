@@ -1,0 +1,476 @@
+{
+  "version": "v1",
+  "provider": "sonilo",
+  "models": [
+    {
+      "provider": "sonilo",
+      "vendor": "sonilo",
+      "model_name": "sonilo-music-api",
+      "route_key": "sonilo:sonilo-music-api",
+      "modality": "audio",
+      "task": "audio_generation",
+      "availability": "on_demand",
+      "status": "disabled",
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "audio"
+        ]
+      },
+      "capability_definitions": [
+        {
+          "code": "post_text_to_music",
+          "label": "文本生成音乐",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "PARTIAL",
+          "sourceUrls": [
+            "https://platform.sonilo.com/openapi.json"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "description": "Music prompt.",
+                  "required": true,
+                  "maximum": 2000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "duration",
+                  "label": "duration",
+                  "type": "integer",
+                  "required": false,
+                  "minimum": 5,
+                  "maximum": 360
+                },
+                {
+                  "name": "mode",
+                  "label": "mode",
+                  "type": "string",
+                  "required": false,
+                  "choices": [
+                    "stream",
+                    "async"
+                  ],
+                  "widget": "textarea"
+                },
+                {
+                  "name": "output_format",
+                  "label": "output_format",
+                  "type": "string",
+                  "description": "`m4a` (default, AAC), `wav` (16-bit PCM) or `mp3` (320 kbps CBR). `wav` and `mp3` are transcoded server-side after generation and require mode=async — the streaming response is always m4a. The delivered MIME is echoed in `audio[].content_type`.",
+                  "required": false,
+                  "choices": [
+                    "m4a",
+                    "wav",
+                    "mp3"
+                  ],
+                  "widget": "textarea"
+                },
+                {
+                  "name": "variants_num",
+                  "label": "variants_num",
+                  "type": "integer",
+                  "description": "How many distinct music variants to generate in one request. Each variant is a separate creative direction, returned as its own entry in the async result's `audio` array. Cost scales linearly — `variants_num=3` costs three times a single-variant request. Values above 1 require mode=async; the default of 1 is valid in stream mode. Values above 1 are never covered by the free trial and are always billed.",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "name": "segments",
+                  "label": "segments",
+                  "type": "string",
+                  "description": "JSON string with segment prompts.",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "stems",
+                  "label": "stems",
+                  "type": "boolean",
+                  "description": "Off by default. Set to true to also return a `stems` array — each generated track split into four separated instrument tracks (`drums`, `bass`, `vocals`, `other`), each normally following the requested `output_format`, with `content_type` reporting what was actually delivered — alongside the clean `audio`. Free of charge. Requires mode=async. Separation runs after generation and typically adds 2-6 min to the wait and gives up after 30 min; that ceiling is reached by a retry or a busy queue rather than by track length, so do not size a client timeout off the duration. It never fails the task: if separation fails, `audio` is unaffected and the response carries `stems_error` — on its own, or alongside the streams that did separate.",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 10,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "sonilo-audio",
+              "upstreamModel": "sonilo-music-api",
+              "apiSuffix": "/v1/text-to-music",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "sonilo.post.text_to_music",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "required": [
+                    "prompt"
+                  ],
+                  "properties": {
+                    "prompt": {
+                      "type": "string",
+                      "description": "Music prompt.",
+                      "maxLength": 2000
+                    },
+                    "duration": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 360
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "stream",
+                        "async"
+                      ],
+                      "default": "stream"
+                    },
+                    "output_format": {
+                      "type": "string",
+                      "enum": [
+                        "m4a",
+                        "wav",
+                        "mp3"
+                      ],
+                      "default": "m4a",
+                      "description": "`m4a` (default, AAC), `wav` (16-bit PCM) or `mp3` (320 kbps CBR). `wav` and `mp3` are transcoded server-side after generation and require mode=async — the streaming response is always m4a. The delivered MIME is echoed in `audio[].content_type`."
+                    },
+                    "variants_num": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10,
+                      "default": 1,
+                      "description": "How many distinct music variants to generate in one request. Each variant is a separate creative direction, returned as its own entry in the async result's `audio` array. Cost scales linearly — `variants_num=3` costs three times a single-variant request. Values above 1 require mode=async; the default of 1 is valid in stream mode. Values above 1 are never covered by the free trial and are always billed."
+                    },
+                    "segments": {
+                      "type": "string",
+                      "description": "JSON string with segment prompts."
+                    },
+                    "stems": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "Off by default. Set to true to also return a `stems` array — each generated track split into four separated instrument tracks (`drums`, `bass`, `vocals`, `other`), each normally following the requested `output_format`, with `content_type` reporting what was actually delivered — alongside the clean `audio`. Free of charge. Requires mode=async. Separation runs after generation and typically adds 2-6 min to the wait and gives up after 30 min; that ceiling is reached by a retry or a busy queue rather than by track length, so do not size a client timeout off the duration. It never fails the task: if separation fails, `audio` is unaffected and the response carries `stems_error` — on its own, or alongside the streams that did separate."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "PER_SECOND",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_text_to_music",
+                    "skuName": "文本生成音乐",
+                    "remark": "按秒计价，多版本按总时长计价",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "PER_SECOND",
+                    "pricePerSecond": 0.01575
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/tasks/%s"
+            }
+          ]
+        },
+        {
+          "code": "post_video_to_music",
+          "label": "视频生成音乐",
+          "generateMode": "video_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "PARTIAL",
+          "sourceUrls": [
+            "https://platform.sonilo.com/openapi.json"
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "label": "官方参数",
+              "type": "object",
+              "properties": [
+                {
+                  "name": "video",
+                  "label": "video",
+                  "type": "string",
+                  "description": "Max file size: default 300MB. Max duration: 6 minutes.",
+                  "required": false,
+                  "widget": "input"
+                },
+                {
+                  "name": "video_url",
+                  "label": "video_url",
+                  "type": "string",
+                  "description": "Max file size: default 300MB. Max duration: 6 minutes.",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "prompt",
+                  "label": "prompt",
+                  "type": "string",
+                  "required": false,
+                  "maximum": 2000,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "segments",
+                  "label": "segments",
+                  "type": "string",
+                  "required": false,
+                  "widget": "textarea"
+                },
+                {
+                  "name": "mode",
+                  "label": "mode",
+                  "type": "string",
+                  "required": false,
+                  "choices": [
+                    "stream",
+                    "async"
+                  ],
+                  "widget": "textarea"
+                },
+                {
+                  "name": "output_format",
+                  "label": "output_format",
+                  "type": "string",
+                  "description": "`m4a` (default, AAC), `wav` (16-bit PCM) or `mp3` (320 kbps CBR). Applies to `audio`, to the `ducked` track when ducking ran, to the `mux` track when `preserve_speech` is used, and normally to every entry in `stems` (each stem's `content_type` reports what was actually delivered); the isolated `vocals` stem `preserve_speech` returns is unaffected. `wav` and `mp3` are transcoded server-side after generation and require mode=async — the streaming response is always m4a. The delivered MIME is echoed in `audio[].content_type`.",
+                  "required": false,
+                  "choices": [
+                    "m4a",
+                    "wav",
+                    "mp3"
+                  ],
+                  "widget": "textarea"
+                },
+                {
+                  "name": "preserve_speech",
+                  "label": "preserve_speech",
+                  "type": "boolean",
+                  "required": false
+                },
+                {
+                  "name": "ducking",
+                  "label": "ducking",
+                  "type": "boolean",
+                  "description": "Off by default. Set to true to also return a `ducked` audio track — the generated music dipped under the video's speech so dialogue stays intelligible — alongside the clean `audio`. Free of charge. Requires mode=async.",
+                  "required": false
+                },
+                {
+                  "name": "prompt_influence",
+                  "label": "prompt_influence",
+                  "type": "number",
+                  "description": "How strongly the generated music follows the prompt: lower values let the video lead, higher values follow the prompt more literally. Omit to keep the default behavior. Free of charge.",
+                  "required": false,
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "name": "variants_num",
+                  "label": "variants_num",
+                  "type": "integer",
+                  "description": "How many distinct music variants to generate in one request. Each variant is a separate creative direction, returned as its own entry in the async result's `audio` array. Cost scales linearly — `variants_num=3` costs three times a single-variant request. Values above 1 require mode=async; the default of 1 is valid in stream mode. Values above 1 are never covered by the free trial and are always billed.",
+                  "required": false,
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "name": "stems",
+                  "label": "stems",
+                  "type": "boolean",
+                  "description": "Off by default. Set to true to also return a `stems` array — the generated music split into four separated instrument tracks (`drums`, `bass`, `vocals`, `other`), each normally following the requested `output_format`, with `content_type` reporting what was actually delivered — alongside the clean `audio`. It splits the generated music, never the video's own audio. Free of charge. Requires mode=async. Separation runs after generation and typically adds 2-6 min to the wait and gives up after 30 min; that ceiling is reached by a retry or a busy queue rather than by track length, so do not size a client timeout off the duration. It never fails the task: if separation fails, `audio` is unaffected and the response carries `stems_error` — on its own, or alongside the streams that did separate.",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": false,
+            "maxOutputCount": 10,
+            "defaultOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "sonilo-audio",
+              "upstreamModel": "sonilo-music-api",
+              "apiSuffix": "/v1/video-to-music",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "officialAudioOperation": "sonilo.post.video_to_music",
+                "ttsTextRequired": false,
+                "ttsVoiceRequired": false,
+                "audioOperation": "official_audio",
+                "officialRequestSchema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "video": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Max file size: default 300MB. Max duration: 6 minutes."
+                    },
+                    "video_url": {
+                      "type": "string",
+                      "description": "Max file size: default 300MB. Max duration: 6 minutes.",
+                      "format": "uri"
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    "segments": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "stream",
+                        "async"
+                      ],
+                      "default": "stream"
+                    },
+                    "output_format": {
+                      "type": "string",
+                      "enum": [
+                        "m4a",
+                        "wav",
+                        "mp3"
+                      ],
+                      "default": "m4a",
+                      "description": "`m4a` (default, AAC), `wav` (16-bit PCM) or `mp3` (320 kbps CBR). Applies to `audio`, to the `ducked` track when ducking ran, to the `mux` track when `preserve_speech` is used, and normally to every entry in `stems` (each stem's `content_type` reports what was actually delivered); the isolated `vocals` stem `preserve_speech` returns is unaffected. `wav` and `mp3` are transcoded server-side after generation and require mode=async — the streaming response is always m4a. The delivered MIME is echoed in `audio[].content_type`."
+                    },
+                    "preserve_speech": {
+                      "type": "boolean"
+                    },
+                    "ducking": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "Off by default. Set to true to also return a `ducked` audio track — the generated music dipped under the video's speech so dialogue stays intelligible — alongside the clean `audio`. Free of charge. Requires mode=async."
+                    },
+                    "prompt_influence": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "default": 0.5,
+                      "description": "How strongly the generated music follows the prompt: lower values let the video lead, higher values follow the prompt more literally. Omit to keep the default behavior. Free of charge."
+                    },
+                    "variants_num": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10,
+                      "default": 1,
+                      "description": "How many distinct music variants to generate in one request. Each variant is a separate creative direction, returned as its own entry in the async result's `audio` array. Cost scales linearly — `variants_num=3` costs three times a single-variant request. Values above 1 require mode=async; the default of 1 is valid in stream mode. Values above 1 are never covered by the free trial and are always billed."
+                    },
+                    "stems": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "Off by default. Set to true to also return a `stems` array — the generated music split into four separated instrument tracks (`drums`, `bass`, `vocals`, `other`), each normally following the requested `output_format`, with `content_type` reporting what was actually delivered — alongside the clean `audio`. It splits the generated music, never the video's own audio. Free of charge. Requires mode=async. Separation runs after generation and typically adds 2-6 min to the wait and gives up after 30 min; that ceiling is reached by a retry or a busy queue rather than by track length, so do not size a client timeout off the duration. It never fails the task: if separation fails, `audio` is unaffected and the response carries `stems_error` — on its own, or alongside the streams that did separate."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "$defs": {}
+                }
+              },
+              "fixedParameters": {},
+              "mappings": [],
+              "billingMode": "SKU",
+              "billingRule": {
+                "mode": "SKU",
+                "meterType": "PER_SECOND",
+                "chargeType": "AUDIO",
+                "preHold": true,
+                "priceCurrency": "CNY",
+                "matchStrategy": "FIRST_HIT",
+                "params": [],
+                "skus": [
+                  {
+                    "skuCode": "post_video_to_music",
+                    "skuName": "视频生成音乐",
+                    "remark": "按秒计价，多版本按总时长计价",
+                    "enabled": true,
+                    "priority": 1,
+                    "match": {},
+                    "meterType": "PER_SECOND",
+                    "pricePerSecond": 0.063
+                  }
+                ],
+                "settleRule": {
+                  "settleMode": "REFUND_ONLY",
+                  "usageSource": "PROVIDER_USAGE",
+                  "allowRefund": true,
+                  "allowExtraCharge": false
+                }
+              },
+              "taskQuerySuffix": "/v1/tasks/%s"
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "CNY",
+        "source": "not_configured"
+      },
+      "rate_limit": {
+        "source": "not_configured"
+      },
+      "region": "global",
+      "version": "v1",
+      "priority": 0,
+      "sourceUrls": [
+        "https://platform.sonilo.com/openapi.json"
+      ],
+      "display_name": "Sonilo Music"
+    }
+  ]
+}
