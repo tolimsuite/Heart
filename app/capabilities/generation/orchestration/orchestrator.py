@@ -802,8 +802,14 @@ class GenerationOrchestrator:
                         if isinstance(value, list) and value:
                             merged[key] = list(value)
                     for key, value in registry_caps.items():
-                        if key.startswith("supports_") and isinstance(value, bool):
-                            merged[key] = value
+                        if key in {"min_duration_ms", "max_duration_ms", "resolutions", "aspect_ratios"}:
+                            continue
+                        if value is None or (isinstance(value, (list, dict)) and not value):
+                            continue
+                        # Carry every model-registry constraint (not only
+                        # duration): modalities, context length, dimensions,
+                        # streaming support, audio/reference flags, ...
+                        merged[key] = value
                     profile = profile.model_copy(update={"capabilities": merged})
             selection_summary = selection.summary()
             if selection.degraded:
