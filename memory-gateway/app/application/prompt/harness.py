@@ -266,8 +266,7 @@ class HarnessEngine:
         profile = self._profile_from_config(product)
         if profile is None:
             raise FileNotFoundError(
-                f"no active harness profile or seed config found for product {product!r}: "
-                f"{self.harness_dir / (product + '.json')}"
+                f"no active harness profile or seed config found for product {product!r} in {self.harness_dir}"
             )
 
         self._upsert_profile(profile)
@@ -427,15 +426,47 @@ class HarnessEngine:
         )
 
     def _profile_from_config(self, product: str) -> HarnessProfile | None:
-        config_path = self.harness_dir / f"{product}.json"
-        if not config_path.exists() and product == DEFAULT_PRODUCT:
-            config_path = self.harness_dir / "seedance_mock.json"
-        if not config_path.exists():
-            return None
-        raw_config = json.loads(config_path.read_text(encoding="utf-8"))
-        profile_data = raw_config.get("profile", raw_config)
-        if not isinstance(profile_data, dict):
-            raise ValueError(f"invalid harness profile in {config_path}")
+        product = (product or DEFAULT_PRODUCT).strip() or DEFAULT_PRODUCT
+        direct_path = self.harness_dir / f"{product}.json"
+        candidates = [direct_path]
+        if product == DEFAULT_PRODUCT:
+            candidates.append(self.harness_dir / "seedance_mock.json")
+        candidates.extend(sorted(self.harness_dir.glob("harness.*.json")))
+        candidates.extend(sorted(self.harness_dir.glob("*.json")))
+        seen: set[Path] = set()
+        for config_path in candidates:
+            if config_path in seen or not config_path.is_file():
+                continue
+            seen.add(config_path)
+            raw_config = json.loads(config_path.read_text(encoding="utf-8"))
+            for profile_data in self._profile_config_entries(raw_config):
+                candidate_product = str(profile_data.get("product") or "").strip()
+                direct = config_path == direct_path
+                if direct and candidate_product and candidate_product != product:
+                    continue
+                if not direct and candidate_product != product:
+                    continue
+                return self._build_config_profile(profile_data, config_path, product)
+        return None
+
+    @staticmethod
+    def _profile_config_entries(raw_config: Any) -> list[dict[str, Any]]:
+        if isinstance(raw_config, list):
+            return [item for item in raw_config if isinstance(item, dict)]
+        if not isinstance(raw_config, dict):
+            return []
+        profiles = raw_config.get("profiles")
+        if isinstance(profiles, list):
+            return [item for item in profiles if isinstance(item, dict)]
+        profile = raw_config.get("profile")
+        if isinstance(profile, dict):
+            return [profile]
+        return [raw_config]
+
+    @staticmethod
+    def _build_config_profile(
+        profile_data: dict[str, Any], config_path: Path, product: str
+    ) -> HarnessProfile:
         profile_data = dict(profile_data)
         profile_data.setdefault("product", product)
         profile_data.setdefault("provider", "mock")
@@ -448,10 +479,7 @@ class HarnessEngine:
             profile = profile.model_copy(update={"id": new_id("harness")})
         if not profile.created_at:
             profile = profile.model_copy(update={"created_at": iso_now()})
-        profile = profile.model_copy(
-            update={"is_active": profile.status == "active"}
-        )
-        return profile
+        return profile.model_copy(update={"is_active": profile.status == "active"})
 
     def _fallback_profile(self, product: str) -> tuple[HarnessProfile, str]:
         try:
@@ -500,10 +528,11 @@ class HarnessEngine:
         )
         resolution = self._select_resolution(profile)
         schema_context = schema.model_dump()
-        schema_context.pop("raw_prompt", None)
+        raw_prompt = schema_context.pop("raw_prompt", "")
 
         context: dict[str, Any] = {
             **schema_context,
+            "raw_prompt": raw_prompt,
             "duration_ms": schema.duration_ms,
             "aspect_ratio": schema.aspect_ratio,
             "resolution": resolution,

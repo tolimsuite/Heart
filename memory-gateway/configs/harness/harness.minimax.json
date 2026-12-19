@@ -1,0 +1,141 @@
+{
+  "vendor": "minimax",
+  "profiles": [
+    {
+      "product": "minimax.video",
+      "version": "v1",
+      "model_version": "minimax-video-h3",
+      "provider": "minimax",
+      "capabilities": {
+        "min_duration_ms": 4000,
+        "max_duration_ms": 15000,
+        "duration_ms": {
+          "min": 4000,
+          "max": 15000
+        },
+        "duration": {
+          "min_ms": 4000,
+          "max_ms": 15000
+        },
+        "resolutions": [
+          "768p",
+          "2k"
+        ],
+        "default_resolution": "768p",
+        "aspect_ratios": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "supports_audio": true,
+        "supports_subtitles": true,
+        "max_references": 16
+      },
+      "prompt_template": "MiniMax video harness {harness_version}\nRender a {duration_ms} ms video at {aspect_ratio}, {resolution}.\nSubject: {subject}\nScene: {scene}\nAction: {action}\nCamera: {camera}\nVisual style: {style}\nLighting: {lighting}\nAudio: {audio}\nSubtitles: {subtitles}\nReferences: {references}\nNegative constraints (must avoid): {negative_constraints}\nSync rules: {sync_rules}\nKeep the subject identity, spatial relationships, motion continuity, audio timing, and subtitle timing consistent across the entire shot.",
+      "param_mapping": {
+        "duration_ms": "duration_ms",
+        "aspect_ratio": "aspect_ratio",
+        "resolution": "resolution",
+        "audio": "audio",
+        "subtitles": "subtitles",
+        "negative_constraints": "negative_constraints",
+        "sync_rules": "sync_rules",
+        "references": "references",
+        "camera": "camera",
+        "style": "style"
+      },
+      "negative_constraints": [
+        "违和感",
+        "错位",
+        "音画不同步",
+        "穿模",
+        "闪烁",
+        "多余肢体",
+        "字幕乱码"
+      ],
+      "sync_rules": {
+        "audio_video_sync": true,
+        "audio_subtitle_sync": true,
+        "lip_sync": true,
+        "require_audio_track": false,
+        "subtitle_timing_source": "audio",
+        "max_av_offset_ms": 80,
+        "max_subtitle_offset_ms": 120
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "backoff_ms": 500,
+        "retry_on": [
+          "quality_gate_fail",
+          "provider_timeout",
+          "transient_provider_error"
+        ]
+      },
+      "is_active": true,
+      "model_name": "minimax-video-h3",
+      "status": "active",
+      "scope_type": "global",
+      "rollout_ratio": 1
+    },
+    {
+      "product": "minimax.image",
+      "version": "v1",
+      "model_version": "minimax-image-h3",
+      "model_name": "minimax-image-h3",
+      "provider": "minimax",
+      "capabilities": {
+        "default_resolution": "2K",
+        "resolutions": [
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4"
+        ],
+        "supports_reference_image": true,
+        "max_references": 10
+      },
+      "prompt_template": "MiniMax image harness {harness_version}\nUser request:\n{raw_prompt}\nSubject: {subject}\nScene: {scene}\nAction: {action}\nVisual style: {style}\nLighting: {lighting}\nReferences: {references}\nNegative constraints (must avoid): {negative_constraints}",
+      "param_mapping": {
+        "aspect_ratio": "aspect_ratio",
+        "resolution": "size",
+        "references": "references",
+        "negative_constraints": "negative_constraints"
+      },
+      "negative_constraints": [
+        "违和感",
+        "错位",
+        "音画不同步",
+        "穿模",
+        "闪烁",
+        "多余肢体",
+        "字幕乱码"
+      ],
+      "sync_rules": {
+        "av_sync": "not_applicable"
+      },
+      "retry_policy": {
+        "max_attempts": 2,
+        "backoff_ms": 500,
+        "retry_on": [
+          "quality_gate_fail",
+          "provider_timeout",
+          "transient_provider_error"
+        ]
+      },
+      "is_active": true,
+      "status": "active",
+      "scope_type": "global",
+      "rollout_ratio": 1
+    }
+  ]
+}

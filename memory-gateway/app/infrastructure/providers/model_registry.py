@@ -1,4 +1,4 @@
-"""Loads the V3-2 model registry with built-in fallback."""
+"""Loads the V3-2 model registry from vendor files with built-in fallback."""
 
 from __future__ import annotations
 
@@ -16,37 +16,65 @@ from app.domain.models.model_registry import (
 from app.infrastructure.status import DegradationTracker, safe_reason
 
 
-def resolve_model_registry_path(settings: Settings) -> Path | None:
+REGISTRY_GLOB = "registry*.json"
+
+
+def resolve_model_registry_paths(settings: Settings) -> list[Path]:
     if settings.model_registry_path:
-        return Path(settings.model_registry_path).expanduser()
+        explicit = Path(settings.model_registry_path).expanduser()
+        if explicit.is_dir():
+            return sorted(path for path in explicit.glob(REGISTRY_GLOB) if path.is_file())
+        return [explicit]
+
     harness_dir = Path(settings.harness_dir)
-    candidates = [
-        harness_dir.parent / "models" / "registry.json",
-        Path(settings.base_dir) / "configs" / "models" / "registry.json",
+    directories = [
+        harness_dir.parent / "models",
+        Path(settings.base_dir) / "configs" / "models",
     ]
-    for candidate in candidates:
-        if candidate.exists():
-            return candidate
-    return candidates[0]
+    for directory in directories:
+        if not directory.is_dir():
+            continue
+        paths = sorted(path for path in directory.glob(REGISTRY_GLOB) if path.is_file())
+        if paths:
+            return paths
+    return []
+
+
+def resolve_model_registry_path(settings: Settings) -> Path | None:
+    paths = resolve_model_registry_paths(settings)
+    return paths[0] if paths else None
+
+
+def _load_registry_file(path: Path) -> ModelRegistry:
+    data: Any = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise TypeError("model_registry_config_not_mapping")
+    payload = dict(data)
+    payload["source"] = "config"
+    payload["degraded"] = False
+    payload["degradation_reason"] = None
+    return ModelRegistry.model_validate(payload)
 
 
 def load_model_registry(
     settings: Settings, tracker: DegradationTracker | None = None
 ) -> ModelRegistry:
-    path = resolve_model_registry_path(settings)
+    paths = resolve_model_registry_paths(settings)
     try:
-        if path is None or not path.exists():
+        if not paths:
             raise FileNotFoundError("model_registry_config_missing")
-        data: Any = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(data, dict):
-            raise TypeError("model_registry_config_not_mapping")
-        payload = dict(data)
-        payload["source"] = "config"
-        payload["degraded"] = False
-        payload["degradation_reason"] = None
-        registry = ModelRegistry.model_validate(payload)
-        if not registry.models:
+        registries = [_load_registry_file(path) for path in paths]
+        models = [model for registry in registries for model in registry.models]
+        if not models:
             raise ValueError("model_registry_empty")
+        version = registries[0].version if registries else "v1"
+        registry = ModelRegistry(
+            version=version,
+            models=models,
+            source="config",
+            degraded=False,
+            degradation_reason=None,
+        )
     except Exception as exc:
         registry = builtin_model_registry()
         reason = f"registry_fallback:builtin:{safe_reason(exc, 'model_registry_unavailable')}"
@@ -74,4 +102,5 @@ __all__ = [
     "ModelRegistry",
     "load_model_registry",
     "resolve_model_registry_path",
+    "resolve_model_registry_paths",
 ]

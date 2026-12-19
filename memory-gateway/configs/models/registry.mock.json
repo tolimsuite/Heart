@@ -1,0 +1,44 @@
+{
+  "version": "v1",
+  "provider": "mock",
+  "models": [
+    {
+      "provider": "mock",
+      "model_name": "seedance-mock-v1",
+      "route_key": "right-hand.video.mock",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "capabilities": {
+        "max_duration_ms": 10000,
+        "min_duration_ms": 1000,
+        "resolutions": [
+          "720p",
+          "1080p"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": true
+      },
+      "price": {
+        "currency": "placeholder",
+        "per_1k_tokens": 0,
+        "per_second": 0
+      },
+      "rate_limit": {
+        "requests_per_minute": 60,
+        "concurrent_jobs": 1
+      },
+      "region": "local",
+      "version": "v1",
+      "status": "active",
+      "priority": 10
+    }
+  ]
+}
