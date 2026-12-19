@@ -1,6 +1,8 @@
 # V3 记忆智能化与多产品 Harness / 模型路由设计（V3-1 + V3-2）
 
-> **文档状态：历史演进设计记录（V3）**。本文保留 V3 各子版本的设计与验收记录；当前实现行为以 [openspec/specs/heart/](../../openspec/specs/heart/) 与现行契约 [v1-contracts.md](v1-contracts.md) 为准，本文与现行规格/契约冲突时以现行规格/契约优先。工程门禁见 [engineering-standards.md](../../docs/engineering-standards.md)。
+> **2026-12-19 说明**：Heart 现为单管理员后台，管理员通过 BrainID OIDC 登录（仅 usertype=admin），内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
+
+> **文档状态：历史演进设计记录（V3）**。本文保留 V3 各子版本的设计与验收记录；当前实现行为以 openspec/specs/heart/ 与现行契约 [v1-contracts.md](v1-contracts.md) 为准，本文与现行规格/契约冲突时以现行规格/契约优先。工程门禁见 [engineering-standards.md](../../docs/engineering-standards.md)。
 
 > 基线：V1 契约冻结（docs/v1-contracts.md）+ V2 分阶段改造（docs/v2-design.md）+ 总体架构（docs/architecture-overview.md）
 >

@@ -5,6 +5,7 @@ from typing import Any
 
 from app.core.observability.audit import AuditService
 from app.core.config.settings import Settings
+from app.core.brainid_oidc import BrainIdOidcService
 from app.capabilities.generation.orchestration.ingress import IngressGateway
 from app.capabilities.media.dedup.service import Deduplicator
 from app.infrastructure.dedup.adapters import (
@@ -36,7 +37,6 @@ from app.infrastructure.tasks.durable_queue_engine import DurableQueueTaskEngine
 from app.capabilities.generation.orchestration.video_service import VideoService
 from app.capabilities.generation.prompt.harness import HarnessEngine
 from app.capabilities.generation.prompt.harness_admin import HarnessAdminService
-from app.capabilities.governance.billing.usage import UsageBillingService
 from app.capabilities.governance.compliance.deletion import ComplianceDeletionService
 from app.capabilities.governance.compliance.guards import MemoryPoisonGuard, PromptInjectionGuard
 from app.capabilities.governance.compliance.stream import StreamModerationService
@@ -51,7 +51,6 @@ from app.capabilities.governance.events.bus import EventBusService
 from app.capabilities.governance.events.canvas import CanvasSyncService
 from app.capabilities.governance.events.webhooks import WebhookService
 from app.capabilities.governance.eval.calibration import CalibrationService
-from app.capabilities.governance.security.api_keys import ApiKeyService
 from app.capabilities.governance.security.rate_limit import RateLimiter
 from app.capabilities.governance.eval.offline import OfflineEvaluatorRuntime, has_vlmeval_dependency
 from app.capabilities.governance.eval.service import OfflineEvalService
@@ -127,9 +126,8 @@ class Container:
     calibration_service: Any
     review_decision_service: Any
     shadow_eval_service: Any
-    api_key_service: Any
     rate_limiter: Any
-    usage_billing_service: Any
+    brainid_oidc: Any
     event_bus: Any
     webhook_service: Any
     canvas_sync_service: Any
@@ -160,6 +158,7 @@ def build_container(settings: Settings) -> Container:
     cache = build_cache(settings, tracker=backend_status)
     audit = AuditService(db)
     kms_service = KmsService(settings)
+    brainid_oidc = BrainIdOidcService(settings)
     input_guard = PromptInjectionGuard(settings)
     poison_guard = MemoryPoisonGuard(
         db, settings, injection_guard=input_guard
@@ -287,25 +286,7 @@ def build_container(settings: Settings) -> Container:
         requested="enabled" if settings.canvas_sync_enabled else "disabled",
         effective="enabled" if settings.canvas_sync_enabled else "disabled",
     )
-    api_key_service = ApiKeyService(
-        db, settings, audit=audit, metrics=metrics
-    )
     rate_limiter = RateLimiter(settings)
-    backend_status.register(
-        "auth",
-        requested="enabled" if settings.auth_enabled else "disabled",
-        effective="local_headers" if settings.auth_enabled else "disabled",
-    )
-    backend_status.register(
-        "rbac",
-        requested="enabled" if settings.rbac_enabled else "disabled",
-        effective="enforced" if settings.rbac_enabled else "disabled",
-    )
-    backend_status.register(
-        "api_key_auth",
-        requested="enabled" if settings.api_key_auth_enabled else "disabled",
-        effective="enabled" if settings.api_key_auth_enabled else "disabled",
-    )
     backend_status.register(
         "rate_limit",
         requested="enabled" if settings.rate_limit_enabled else "disabled",
@@ -313,7 +294,7 @@ def build_container(settings: Settings) -> Container:
         degraded=bool(settings.rate_limit_enabled and rate_limiter.degraded),
         reason=rate_limiter.degradation_reason,
     )
-    kms_status = api_key_service.kms.status()
+    kms_status = kms_service.status()
     backend_status.register(
         "kms",
         requested=kms_status["requested"],
@@ -610,20 +591,6 @@ def build_container(settings: Settings) -> Container:
         max_calls=settings.quota_max_calls,
         fallback_to_mock=settings.quota_fallback_to_mock,
     )
-    usage_billing_service = UsageBillingService(
-        db,
-        settings,
-        quota_service=quota_service,
-        audit=audit,
-        metrics=metrics,
-    )
-    backend_status.register(
-        "billing",
-        requested="enabled" if settings.billing_enabled else "disabled",
-        effective=usage_billing_service.price_table_info.get("source", "default"),
-        degraded=bool(usage_billing_service.price_table_info.get("degraded")),
-        reason=usage_billing_service.price_table_info.get("degradation_reason"),
-    )
     model_router = DefaultModelRouter(
         registry=model_registry,
         provider_registry=provider_registry,
@@ -778,9 +745,8 @@ def build_container(settings: Settings) -> Container:
         calibration_service=calibration_service,
         review_decision_service=review_decision_service,
         shadow_eval_service=shadow_eval_service,
-        api_key_service=api_key_service,
         rate_limiter=rate_limiter,
-        usage_billing_service=usage_billing_service,
+        brainid_oidc=brainid_oidc,
         event_bus=event_bus,
         webhook_service=webhook_service,
         canvas_sync_service=canvas_sync_service,

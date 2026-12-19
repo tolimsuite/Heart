@@ -1,12 +1,14 @@
 # heart 使用与导航（V1 基线 → V7-1）
 
+> **2026-12-19 说明**：Heart 现为单管理员后台，管理员通过 BrainID OIDC 登录（仅 usertype=admin），内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
+
 > 文档状态：**现行使用入口**（与根级 OpenSpec 规范体系对齐）。行为以 `openspec/specs` 为准，契约以 `docs/v1-contracts.md` 为准，总体架构以 `docs/architecture-overview.md` 为基线；本文件保留启动、demo、测试、aid-studio 本地接入命令及功能使用说明，不复制架构全文。
 
 ## 文档地图与 OpenSpec 工作流
 
 | 想知道什么 | 先看 |
 |---|---|
-| 各能力域的必达行为（正常/降级/拒绝） | [openspec/specs/heart/](../openspec/specs/heart/)（10 域）与 [openspec/specs/aid-studio/](../openspec/specs/aid-studio/)（4 域） |
+| 各能力域的必达行为（正常/降级/拒绝） | openspec/specs/heart/（10 域）与 openspec/specs/aid-studio/（4 域） |
 | API 路径/请求/必需响应字段与组件冻结 | [docs/v1-contracts.md](docs/v1-contracts.md) |
 | 三层架构、模块职责、边界与选型 | [docs/architecture-overview.md](docs/architecture-overview.md) |
 | 目录/依赖/契约/测试/安全/命名规范与文档分层 | [docs/engineering-standards.md](../docs/engineering-standards.md) |
@@ -18,8 +20,8 @@
 | 数据治理与规模化基线（V6-1） | [docs/v6-data-governance-capacity.md](docs/v6-data-governance-capacity.md) |
 | 高级能力补强与容量探针（V6-2） | [docs/v6-2-advanced-capabilities.md](docs/v6-2-advanced-capabilities.md) |
 | 真实 AI 节点适配器与 mock 契约（V7-1） | [docs/v7-real-ai-adapters.md](docs/v7-real-ai-adapters.md) |
-| OpenSpec 配置与规则 | [openspec/config.yaml](../openspec/config.yaml) |
-| 变更记录（proposal / design / tasks / specs 增量） | [openspec/changes/](../openspec/changes/)（V5-1、V5-2、V5-3、V5-4、V6-1、V6-2、V7-1 已完成） |
+| OpenSpec 配置与规则 | openspec/config.yaml |
+| 变更记录（proposal / design / tasks / specs 增量） | openspec/changes/（V5-1、V5-2、V5-3、V5-4、V6-1、V6-2、V7-1 已完成） |
 | 配置默认值/迁移清单 | [.env.example](.env.example)、[migrations/README.md](migrations/README.md) |
 | aid-studio 接入说明（仅规划占位，当前未接线） | [heart 接入说明](../../aid-studio/doc/heart-integration.md) |
 
@@ -1071,4 +1073,4 @@ npm ci && npm run dev             # Node 22.22.0 / npm 10.9.4
 ```
 
 - 网关 API Base 默认 `http://127.0.0.1:8000`；aid-studio 前端开发通过 `/url` 同源代理到 `NEXT_PROXY_TARGET`（默认其自有后端 8080），生产为同源 `/aid`。CORS 不是安全边界，浏览器不得持有网关密钥。
-- 展示点与接入契约见 [aid-studio 接入说明](../../aid-studio/doc/heart-integration.md) 与 [openspec/specs/aid-studio/](../openspec/specs/aid-studio/)：generation-node、video-node 现有展示组件保留，memory-panel 为规划项；不把完整 C 端画布重做进网关，不恢复已剔除的企业功能。
+- 展示点与接入契约见 [aid-studio 接入说明](../../aid-studio/doc/heart-integration.md) 与 openspec/specs/aid-studio/：generation-node、video-node 现有展示组件保留，memory-panel 为规划项；不把完整 C 端画布重做进网关，不恢复已剔除的企业功能。

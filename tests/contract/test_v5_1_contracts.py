@@ -8,7 +8,6 @@ from app.core.contracts import GenerationTaskRequest
 from app.capabilities.governance.events.canvas import _SOURCE_EVENTS, _TASK_STATUS
 from app.capabilities.memory.memory.service import MemoryWriteEvaluation, MemoryWriteResult
 from app.capabilities.media.quality.gate import QualityGate, QualityResult
-from app.capabilities.governance.security.rbac import required_permission, role_has_permission
 from app.core.config.settings import Settings
 from app.domain.models.events import EVENT_TYPES
 from app.domain.models.provider import ProviderRequest
@@ -121,15 +120,10 @@ def test_dedup_relation_existing_required_columns_unchanged(client) -> None:
     }.issubset(columns)
 
 
-def test_v5_1_events_canvas_and_permission_contract() -> None:
+def test_v5_1_events_and_canvas_contract() -> None:
     assert EVENT_TYPES.count("task.canceled") == 1
     assert "task.canceled" in _SOURCE_EVENTS
     assert _TASK_STATUS["task.canceled"] == "canceled"
-    assert required_permission("POST", "/api/v1/tasks/task_1/cancel") == "task:cancel"
-    assert required_permission("POST", "/api/v1/generation/tasks") == "generation:submit"
-    assert role_has_permission("editor", "task:cancel")
-    assert not role_has_permission("viewer", "task:cancel")
-    assert not role_has_permission("auditor", "task:cancel")
 
 
 def test_v5_1_idempotency_record_columns_on_fresh_local_app(client) -> None:

@@ -53,7 +53,6 @@ def test_metrics_json_compat_and_prometheus_alerts_endpoints(tmp_path: Path) -> 
         assert "memory_gateway_quota_usage_ratio_max 0" in text
         assert "memory_gateway_alerts_active 0" in text
         assert 'memory_gateway_alert_active{' not in text
-        assert "memory_gateway_model_usage_calls_total" in text
 
         assert client.get("/metrics", params={"format": "json"}).json()["alerts"]["status"] == "ok"
         assert client.get("/metrics", params={"format": "something-else"}).headers["content-type"].startswith("application/json")

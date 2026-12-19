@@ -42,7 +42,6 @@ def _healthy_payload() -> dict[str, Any]:
             "oldest_queued_age_seconds": 0.0,
         },
         "quota": {"max_usage_ratio": 0.0, "window_seconds": 86400},
-        "billing_usage": {"calls": 10, "tokens": 100, "cost_placeholder": 0.0},
     }
 
 
@@ -106,34 +105,30 @@ def test_failure_rate_alerts_need_min_samples_and_sort_critical_first() -> None:
     assert {"task_failure_rate_high", "quality_fail_rate_high", "provider_failure_rate_high"}.isdisjoint(_codes(suppressed))
 
 
-def test_latency_dlq_queue_quota_and_cost_thresholds_are_inclusive() -> None:
+def test_latency_dlq_queue_and_quota_thresholds_are_inclusive() -> None:
     payload = _healthy_payload()
     payload["tasks"]["duration_ms"]["max_ms"] = 60_000
     payload["events"]["dlq_open"] = 1
     payload["durable_queue"].update({"queued": 20, "oldest_queued_age_seconds": 300})
     payload["quota"]["max_usage_ratio"] = 0.90
-    payload["billing_usage"]["cost_placeholder"] = 12.5
-    result = evaluate_alerts(payload, settings=_settings(alert_cost_placeholder_threshold=10.0))
+    result = evaluate_alerts(payload, settings=_settings())
     assert {
         "task_latency_high",
         "event_dlq_open",
         "durable_queue_backlog_high",
         "durable_queue_oldest_age_high",
         "quota_usage_high",
-        "model_cost_high",
     } <= _codes(result)
     values = {item["code"]: item for item in result["alerts"]}
     assert values["durable_queue_backlog_high"]["value"] == 20
     assert values["event_dlq_open"]["threshold"] == 1
-    assert values["model_cost_high"]["threshold"] == 10.0
 
     below = _healthy_payload()
     below["tasks"]["duration_ms"]["max_ms"] = 59_999
     below["events"]["dlq_open"] = 0
     below["durable_queue"].update({"queued": 19, "oldest_queued_age_seconds": 299.9})
     below["quota"]["max_usage_ratio"] = 0.8999
-    below["billing_usage"]["cost_placeholder"] = 9.99
-    assert evaluate_alerts(below, settings=_settings(alert_cost_placeholder_threshold=10.0))["alerts"] == []
+    assert evaluate_alerts(below, settings=_settings())["alerts"] == []
 
 
 def test_prometheus_text_contains_core_metrics_alerts_and_safe_escaping() -> None:

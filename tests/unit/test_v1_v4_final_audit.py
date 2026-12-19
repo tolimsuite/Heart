@@ -31,33 +31,6 @@ def _settings(tmp_path: Path, **overrides) -> Settings:
     return Settings(**values)
 
 
-def test_api_key_bootstrap_only_first_and_plaintext_only_once(tmp_path: Path) -> None:
-    with TestClient(create_app(_settings(tmp_path, api_key_auth_enabled=True))) as client:
-        first = client.post("/api/v1/api-keys", json={"name": "first", "role": "admin"})
-        assert first.status_code == 200, first.text
-        body = first.json()
-        raw = body["api_key"]
-        assert raw.startswith("mgw_")
-        second = client.post("/api/v1/api-keys", json={"name": "second", "role": "admin"})
-        assert second.status_code == 401
-        assert second.json()["error"]["code"] == "missing_api_key"
-        key_headers = {"X-API-Key": raw}
-        listed = client.get("/api/v1/api-keys", headers=key_headers).json()
-        assert listed["count"] == 1
-        assert raw not in json.dumps(listed)
-        assert "key_hash" not in json.dumps(listed)
-        rotated = client.post(
-            f"/api/v1/api-keys/{body['id']}/rotate", headers=key_headers
-        )
-        assert rotated.status_code == 200, rotated.text
-        rotated_body = rotated.json()
-        assert rotated_body["api_key"].startswith("mgw_")
-        assert rotated_body["api_key"] != raw
-        assert client.get("/api/v1/eval/shadow", headers=key_headers).status_code == 401
-        db = client.app.state.container.db
-        assert raw not in str([dict(row) for row in db.fetchall("SELECT * FROM api_key")])
-
-
 def test_provider_callback_exempt_from_tenant_auth_and_sanitizes_payload(tmp_path: Path) -> None:
     secret = "unit-callback-signing-secret"
     with TestClient(
@@ -65,8 +38,6 @@ def test_provider_callback_exempt_from_tenant_auth_and_sanitizes_payload(tmp_pat
             _settings(
                 tmp_path,
                 auth_enabled=True,
-                api_key_auth_enabled=True,
-                rbac_enabled=True,
                 callback_signing_secret=secret,
             )
         )
@@ -146,26 +117,15 @@ def test_health_and_metrics_expose_degraded_backends_and_counts(tmp_path: Path) 
         for key in (
             "offline_eval", "calibration", "review_feedback", "reviews", "shadow_eval",
             "events", "webhooks", "policies", "storage_tiering", "knowledge_graph",
-            "billing_usage", "api_keys",
         ):
             assert key in metrics, key
 
 
-def test_global_policy_activation_requires_admin_and_isolation(tmp_path: Path) -> None:
-    with TestClient(create_app(_settings(tmp_path, rbac_enabled=False))) as client:
-        denied = client.post(
-            "/api/v1/policies/dedup/activate",
-            headers={"X-Role": "editor"},
-            json={
-                "scope": "global",
-                "version": "global-2",
-                "config": {"semantic_duplicate_threshold": 0.93},
-            },
-        )
-        assert denied.status_code == 403
+def test_global_policy_activation_applies_across_tenant_contexts(tmp_path: Path) -> None:
+    with TestClient(create_app(_settings(tmp_path))) as client:
         allowed = client.post(
             "/api/v1/policies/dedup/activate",
-            headers={"X-Role": "admin"},
+            headers={"X-Role": "editor"},
             json={
                 "scope": "global",
                 "version": "global-2",

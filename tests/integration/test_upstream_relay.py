@@ -137,7 +137,7 @@ def _settings(tmp_path: Path, registry_path: Path) -> Settings:
         harness_dir=ROOT / "configs" / "harness",
         model_registry_path=str(registry_path),
         service_token=SERVICE_TOKEN,
-        api_key_auth_enabled=True,
+        auth_enabled=True,
     )
 
 
@@ -281,7 +281,7 @@ def test_relay_requires_service_authentication(relay_client: TestClient) -> None
         headers={"X-Tenant-Id": "right-hand", "X-User-Id": "42"},
     )
     assert response.status_code == 401
-    assert response.json()["error"]["code"] == "missing_api_key"
+    assert response.json()["error"]["code"] == "admin_auth_required"
 
 
 def test_registry_api_hides_upstream_config_and_exposes_relay_ready(

@@ -172,17 +172,10 @@ def test_route_key_does_not_fall_back_to_mock_outside_group(tmp_path: Path) -> N
         assert error["details"]["routing"]["selected_provider"] is None
 
 
-@pytest.mark.parametrize(
-    "flags",
-    [
-        {"api_key_auth_enabled": True},
-        {"rbac_enabled": True},
-        {"api_key_auth_enabled": True, "rbac_enabled": True},
-        {"auth_enabled": True, "api_key_auth_enabled": True, "rbac_enabled": True},
-    ],
-)
-def test_service_token_authenticates_generation_and_registry(tmp_path: Path, flags: dict) -> None:
-    app = create_app(_settings(tmp_path / "app", service_token=SERVICE_TOKEN, **flags))
+def test_service_token_authenticates_generation_and_registry(tmp_path: Path) -> None:
+    app = create_app(
+        _settings(tmp_path / "app", service_token=SERVICE_TOKEN, auth_enabled=True)
+    )
     _add_identity_route(app)
     with TestClient(app) as client:
         headers = {
@@ -205,8 +198,6 @@ def test_service_token_authenticates_generation_and_registry(tmp_path: Path, fla
 
         bearer_headers = {
             "Authorization": f"Bearer {SERVICE_TOKEN}",
-            "X-Tenant-Id": "tenant_rh",
-            "X-User-Id": "user_rh",
             "Idempotency-Key": "rh-generation-1",
         }
         generation = client.post(
@@ -221,8 +212,8 @@ def test_service_token_authenticates_generation_and_registry(tmp_path: Path, fla
             "SELECT tenant_id, user_id FROM generation_task WHERE task_id = ?",
             (body["task_id"],),
         )
-        assert row["tenant_id"] == "tenant_rh"
-        assert row["user_id"] == "user_rh"
+        assert row["tenant_id"] == "tenant_demo"
+        assert row["user_id"] == "user_demo"
         replay = client.post(
             "/api/v1/generation/tasks",
             headers=bearer_headers,
@@ -232,72 +223,16 @@ def test_service_token_authenticates_generation_and_registry(tmp_path: Path, fla
         assert replay.headers.get("Idempotency-Replayed") == "true"
         assert replay.json()["task_id"] == body["task_id"]
 
-        default_identity = client.get(
-            "/api/v1/_test/identity",
-            headers={"Authorization": f"Bearer {SERVICE_TOKEN}"},
-        )
-        assert default_identity.status_code == 200
-        defaults = default_identity.json()
-        assert defaults["auth_method"] == "service_token"
-        assert defaults["tenant_id"] == "tenant_demo"
-        assert defaults["user_id"] == "user_demo"
-
+        missing = client.get("/api/v1/models/registry")
+        assert missing.status_code == 401
+        assert missing.json()["error"]["code"] == "admin_auth_required"
         for bad_headers in (
             {"X-API-Key": "wrong-service-token"},
             {"Authorization": "Bearer wrong-service-token"},
         ):
             denied = client.get("/api/v1/models/registry", headers=bad_headers)
             assert denied.status_code == 401
-            assert denied.json()["error"]["code"] == "invalid_api_key"
-        if flags.get("api_key_auth_enabled"):
-            missing = client.get("/api/v1/models/registry")
-            assert missing.status_code == 401
-            assert missing.json()["error"]["code"] == "missing_api_key"
-
-
-def test_service_token_keeps_api_key_tenant_and_user_binding(tmp_path: Path) -> None:
-    app = create_app(
-        _settings(
-            tmp_path,
-            service_token=SERVICE_TOKEN,
-            api_key_auth_enabled=True,
-            rbac_enabled=True,
-        )
-    )
-    with TestClient(app) as client:
-        service_headers = {
-            "Authorization": f"Bearer {SERVICE_TOKEN}",
-            "X-Tenant-Id": "tenant_rh",
-            "X-User-Id": "user_rh",
-        }
-        created = client.post(
-            "/api/v1/api-keys",
-            headers=service_headers,
-            json={"name": "rh-key", "role": "admin"},
-        )
-        assert created.status_code == 200, created.text
-        key = created.json()["api_key"]
-        assert created.json()["tenant_id"] == "tenant_rh"
-        assert created.json()["user_id"] == "user_rh"
-
-        valid = client.get("/api/v1/models/registry", headers={"X-API-Key": key})
-        assert valid.status_code == 200
-        tenant_conflict = client.get(
-            "/api/v1/models/registry",
-            headers={"X-API-Key": key, "X-Tenant-Id": "tenant_other"},
-        )
-        assert tenant_conflict.status_code == 403
-        assert tenant_conflict.json()["error"]["code"] == "tenant_conflict"
-        user_conflict = client.get(
-            "/api/v1/models/registry",
-            headers={"X-API-Key": key, "X-User-Id": "other_user"},
-        )
-        assert user_conflict.status_code == 403
-        assert user_conflict.json()["error"]["code"] == "user_conflict"
-        assert client.get(
-            "/api/v1/models/registry", headers={"X-API-Key": "mgw_invalid"}
-        ).status_code == 401
-
+            assert denied.json()["error"]["code"] == "admin_auth_required"
 
 class _UsageProvider(ProviderAdapter):
     provider_name = "usagep"

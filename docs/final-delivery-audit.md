@@ -1,6 +1,8 @@
 # V1→V4 最终交付审计与收尾报告
 
-> 文档状态：**历史交付审计记录（V1→V4，附 V5-1 增量核对）**。审计结论、上线检查表与已知限制保留原样；行为真相源以 [openspec/specs/heart/](../../openspec/specs/heart/) 与 [openspec/specs/aid-studio/](../../openspec/specs/aid-studio/) 为准，工程门禁与工作流见 [engineering-standards.md](../../docs/engineering-standards.md)，契约见 [v1-contracts.md](v1-contracts.md)。
+> **2026-12-19 说明**：Heart 现为单管理员后台，管理员通过 BrainID OIDC 登录（仅 usertype=admin），内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
+
+> 文档状态：**历史交付审计记录（V1→V4，附 V5-1 增量核对）**。审计结论、上线检查表与已知限制保留原样；行为真相源以 openspec/specs/heart/ 与 openspec/specs/aid-studio/ 为准，工程门禁与工作流见 [engineering-standards.md](../../docs/engineering-standards.md)，契约见 [v1-contracts.md](v1-contracts.md)。
 >
 > **后续状态（2026-12-18）**：V5-2 生产就绪基线（PG 迁移执行器、生产 preflight、真实 PG 验收）与 V5-3 durable 任务队列已完成；原第 3 项 aid-studio 最小接入**暂缓（不是剔除），仅为规划占位、没有具体实现**。本文件保留 V1→V4 历史审计结论；当前上线检查还应结合 [v5-2-production-readiness.md](v5-2-production-readiness.md)、[v5-3-durable-task-queue.md](v5-3-durable-task-queue.md) 与 `scripts/production_preflight.py`。
 
@@ -29,7 +31,7 @@
 - 既有默认 local/mock 路径、V1–V4-4 契约/行为不变；未改 ProviderRequest、QualityGate.evaluate 必需字段、write_evaluate 既有字段、dedup_relation 必需字段。
 - 架构图已含 Mermaid flowchart 与 ASCII 文本兜底（docs/architecture-overview.md 第 2 节），本次复核保持两种格式完整。
 - V5-1 增量（生成幂等提交 `Idempotency-Key`、`POST /api/v1/tasks/{task_id}/cancel`、`task.canceled` 事件与画布 `canceled` 状态、RBAC `task:cancel`）已通过新增 unit/contract/integration/demo 验证；`ProviderRequest`、`QualityGate.evaluate` 必需字段、`write_evaluate` 既有字段、`dedup_relation` 既有必需字段均未改；默认 local/mock 路径保持。
-- 规范对齐：本审计为历史记录，后续行为变更须先走 [openspec/config.yaml](../../openspec/config.yaml) 约定的 OpenSpec 工作流；文档分层与门禁见 [engineering-standards.md](../../docs/engineering-standards.md)。
+- 规范对齐：本审计为历史记录，后续行为变更须先走 openspec/config.yaml 约定的 OpenSpec 工作流；文档分层与门禁见 [engineering-standards.md](../../docs/engineering-standards.md)。
 
 ## 4. 生产上线前检查表（Checklist）
 

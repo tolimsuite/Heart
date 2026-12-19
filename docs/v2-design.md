@@ -1,6 +1,6 @@
 # V2 分阶段改造设计
 
-> **文档状态：历史演进设计记录（V2）**。本文保留 V2-1～V2-4 的设计与验收依据；当前实现行为以 [openspec/specs/heart/](../../openspec/specs/heart/) 与现行契约 [v1-contracts.md](v1-contracts.md) 为准，本文与现行规格/契约冲突时以现行规格/契约优先。工程门禁见 [engineering-standards.md](../../docs/engineering-standards.md)。
+> **文档状态：历史演进设计记录（V2）**。本文保留 V2-1～V2-4 的设计与验收依据；当前实现行为以 openspec/specs/heart/ 与现行契约 [v1-contracts.md](v1-contracts.md) 为准，本文与现行规格/契约冲突时以现行规格/契约优先。工程门禁见 [engineering-standards.md](../../docs/engineering-standards.md)。
 
 > 基线：heart V1（收敛版 v0.1）
 >

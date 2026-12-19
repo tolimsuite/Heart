@@ -8,11 +8,8 @@ from app.capabilities.governance.compliance.guards import PromptInjectionGuard
 from app.capabilities.governance.compliance.stream import StreamModerationService
 from app.capabilities.governance.compliance.url_guard import UrlGuard
 from app.capabilities.governance.compliance.virus_scan import VirusScanService
-from app.capabilities.governance.security.api_keys import ApiKeyService
-from app.capabilities.governance.security.kms import KmsService
+from app.capabilities.governance.security.kms import KmsError, KmsService
 from app.core.config.settings import Settings
-from app.domain.errors import ValidationError
-from app.infrastructure.persistence.database import Database
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -185,22 +182,7 @@ def test_kms_vault_degraded_and_strict_mode_fail_closed(tmp_path: Path) -> None:
     assert ref["value"] is None
     assert ref["degraded"] is True
 
-    db = Database(tmp_path / "strict.sqlite")
-    db.init_schema()
-    strict = _settings(
-        tmp_path,
-        kms_backend="vault",
-        kms_strict_mode=True,
-    )
-    api_keys = ApiKeyService(db, strict)
-    with pytest.raises(ValidationError) as exc:
-        api_keys.create(tenant_id="tenant_a", user_id="user_a", role="admin")
-    assert "kms_fail_closed" in str(exc.value.details)
-    # no key was written on fail-closed rejection
-    assert db.fetchone("SELECT COUNT(*) AS n FROM api_key")["n"] == 0
-
-    # non-strict retains explicit degraded local fallback (dev compatibility).
-    fallback = ApiKeyService(db, _settings(tmp_path, kms_backend="vault"))
-    record = fallback.create(tenant_id="tenant_a", user_id="user_a", role="admin")
-    assert record["api_key"].startswith("mgw_")
-    assert fallback.kms.degraded is True
+    strict = KmsService(_settings(tmp_path, kms_backend="vault", kms_strict_mode=True))
+    assert strict.status()["degraded"] is True
+    with pytest.raises(KmsError):
+        strict.require_secret("vault:secret/data/app#api_key")

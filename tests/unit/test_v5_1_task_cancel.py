@@ -9,7 +9,6 @@ import pytest
 
 from app.capabilities.governance.events.canvas import CanvasSyncService
 from app.capabilities.generation.orchestration.task_lifecycle_service import TaskLifecycleService
-from app.capabilities.governance.security.rbac import required_permission, role_has_permission
 from app.domain.errors import GatewayError, NotFoundError
 from app.infrastructure.persistence.database import Database
 from app.infrastructure.tasks.queue_engine import QueueTaskEngine
@@ -277,16 +276,6 @@ def test_task_lifecycle_service_explicitly_rejects_unsupported_sync_engine(tmp_p
     assert excinfo.value.details.get("task_engine") == "synchronous"
     assert repo.get(pending["id"])["status"] == "running"
     assert "task.cancel.rejected" in _actions(db, pending["id"])
-
-
-def test_task_cancel_rbac_permission_matrix() -> None:
-    assert required_permission("POST", "/api/v1/tasks/task_123/cancel") == "task:cancel"
-    assert required_permission("GET", "/api/v1/tasks/task_123") == "task:read"
-    assert required_permission("GET", "/api/v1/tasks/task_123/audit") == "task:read"
-    for role in ("owner", "admin", "editor"):
-        assert role_has_permission(role, "task:cancel")
-    for role in ("viewer", "auditor"):
-        assert not role_has_permission(role, "task:cancel")
 
 
 def test_canvas_sync_maps_task_canceled_and_respects_switch(tmp_path: Path) -> None:

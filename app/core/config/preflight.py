@@ -72,9 +72,6 @@ def evaluate_production_preflight(settings: Any) -> ProductionPreflightReport:
 
     for attr, code in (
         ("auth_enabled", "auth_disabled"),
-        ("rbac_enabled", "rbac_disabled"),
-        ("api_key_auth_enabled", "api_key_auth_disabled"),
-        ("tenant_enforcement_enabled", "tenant_enforcement_disabled"),
         ("rate_limit_enabled", "rate_limit_disabled"),
         ("kms_strict_mode", "kms_strict_disabled"),
         ("url_fetch_guard_enabled", "url_fetch_guard_disabled"),
@@ -84,6 +81,13 @@ def evaluate_production_preflight(settings: Any) -> ProductionPreflightReport:
     ):
         if not bool(getattr(settings, attr, False)):
             error(code, f"{attr} must be true in production")
+
+    if bool(getattr(settings, "auth_enabled", False)) and not (
+        getattr(settings, "brainid_oidc_issuer", None)
+        and getattr(settings, "brainid_oidc_client_id", None)
+        and getattr(settings, "brainid_oidc_client_secret", None)
+    ):
+        error("brainid_oidc_incomplete", "BrainID OIDC issuer/client credentials must be configured")
 
     if bool(getattr(settings, "url_fetch_allow_localhost", True)):
         error("url_fetch_localhost_allowed", "MEMORY_GATEWAY_URL_FETCH_ALLOW_LOCALHOST must be false")
@@ -119,14 +123,10 @@ def evaluate_production_preflight(settings: Any) -> ProductionPreflightReport:
         warn("synchronous_task_engine", "task engine is not durable; use MEMORY_GATEWAY_TASK_ENGINE=durable for production workers")
     if str(getattr(settings, "object_store", "local") or "local").strip().casefold() == "local":
         warn("local_object_store", "object store is local; use a shared object store for production")
-    if not bool(getattr(settings, "billing_enabled", False)):
-        warn("billing_disabled", "billing is disabled")
     if not bool(getattr(settings, "policy_engine_enabled", False)):
         warn("policy_engine_disabled", "policy engine is disabled")
     if not getattr(settings, "redis_url", None):
         warn("redis_url_missing", "REDIS_URL is not configured; caches/rate limit may fall back to process memory")
-    if getattr(settings, "default_tenant_id", None) == "tenant_demo" or getattr(settings, "default_user_id", None) == "user_demo":
-        warn("default_demo_identity", "default tenant/user is still the local demo identity")
 
     errors.sort(key=lambda finding: finding.code)
     warnings.sort(key=lambda finding: finding.code)

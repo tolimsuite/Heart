@@ -44,8 +44,10 @@ def _secure_production_settings(tmp_path: Path, **overrides) -> Settings:
         db_url="postgresql://postgres@db.example/memory_gateway",
         vector_backend="pgvector",
         auth_enabled=True,
-        rbac_enabled=True,
-        api_key_auth_enabled=True,
+        brainid_oidc_issuer="https://brainid.example/oidc",
+        brainid_oidc_client_id="heart-admin",
+        brainid_oidc_client_secret="unit-test-oidc-secret",
+        admin_session_secret="unit-test-admin-session-secret",
         rate_limit_enabled=True,
         kms_backend="env",
         kms_strict_mode=True,
@@ -63,8 +65,6 @@ def test_production_profile_rejects_default_local_baseline_before_container(tmp_
     assert {
         "profile_not_production",
         "auth_disabled",
-        "rbac_disabled",
-        "api_key_auth_disabled",
         "rate_limit_disabled",
         "kms_strict_disabled",
         "kms_backend_local",
@@ -89,9 +89,7 @@ def test_secure_production_settings_pass_with_only_warnings(monkeypatch, tmp_pat
         "rule_quality",
         "synchronous_task_engine",
         "local_object_store",
-        "billing_disabled",
         "redis_url_missing",
-        "default_demo_identity",
     } <= warning_codes
 
 
@@ -99,9 +97,6 @@ def test_secure_production_settings_pass_with_only_warnings(monkeypatch, tmp_pat
     ("field", "code"),
     [
         ("auth_enabled", "auth_disabled"),
-        ("rbac_enabled", "rbac_disabled"),
-        ("api_key_auth_enabled", "api_key_auth_disabled"),
-        ("tenant_enforcement_enabled", "tenant_enforcement_disabled"),
         ("rate_limit_enabled", "rate_limit_disabled"),
         ("kms_strict_mode", "kms_strict_disabled"),
         ("url_fetch_guard_enabled", "url_fetch_guard_disabled"),

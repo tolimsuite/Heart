@@ -1,10 +1,12 @@
 # heart 契约冻结清单（V1 基线 + V2–V5 可选增量）
 
+> **2026-12-19 说明**：Heart 现为单管理员后台，管理员通过 BrainID OIDC 登录（仅 usertype=admin），内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
+
 > 项目：heart
 >
 > 状态：**现行契约冻结（只增不改）**——包含 V1 基线契约与 V2-1～V5-4 全部可选增量；V5-2 无 API 增量，V5-3 追加第 18 节 durable 执行增量，V5-4 追加第 19 节只读诊断增量。
 >
-> 规范关系：行为真相源见 [openspec/specs/heart/](../../openspec/specs/heart/)；工程标准见 [engineering-standards.md](../../docs/engineering-standards.md)；总体架构见 [architecture-overview.md](architecture-overview.md)；[v2-design.md](v2-design.md) / [v3-design.md](v3-design.md) / [v4-design.md](v4-design.md) 为历史演进设计记录（当前行为以 openspec/specs 与本契约清单为准）。
+> 规范关系：行为真相源见 openspec/specs/heart/；工程标准见 [engineering-standards.md](../../docs/engineering-standards.md)；总体架构见 [architecture-overview.md](architecture-overview.md)；[v2-design.md](v2-design.md) / [v3-design.md](v3-design.md) / [v4-design.md](v4-design.md) 为历史演进设计记录（当前行为以 openspec/specs 与本契约清单为准）。
 >
 > 原则：不改变 V1 主链路、API 响应结构和默认本地可运行能力；后端替换必须保持既有字段语义。新增字段只允许可选、向后兼容的形式。**契约按行为/字段冻结，不按文件路径冻结。**
 

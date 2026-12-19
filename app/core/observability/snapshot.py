@@ -137,16 +137,6 @@ def build_metrics_payload(container: Any) -> dict[str, Any]:
         "review_feedback": review_metrics,
         "reviews": review_metrics,
         "shadow_eval": shadow_metrics,
-        "billing_usage": (
-            container.usage_billing_service.metrics_summary()
-            if hasattr(container, "usage_billing_service")
-            else {}
-        ),
-        "api_keys": {
-            "total": (
-                container.db.fetchone("SELECT COUNT(*) AS n FROM api_key") or {}
-            ).get("n", 0)
-        },
         "events": (
             container.event_bus.metrics_summary()
             if hasattr(container, "event_bus")

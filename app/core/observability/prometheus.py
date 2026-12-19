@@ -237,25 +237,6 @@ def render_prometheus(payload: Mapping[str, Any]) -> str:
         "gauge",
         [({}, events.get("dlq_open", 0))],
     )
-    billing = payload.get("billing_usage") or {}
-    writer.add(
-        "memory_gateway_model_usage_calls_total",
-        "Total model_usage records in the database",
-        "gauge",
-        [({}, billing.get("calls", 0))],
-    )
-    writer.add(
-        "memory_gateway_model_usage_tokens_total",
-        "Total tokens recorded in model_usage",
-        "gauge",
-        [({}, billing.get("tokens", 0))],
-    )
-    writer.add(
-        "memory_gateway_model_usage_cost_placeholder_total",
-        "Total cost placeholder recorded in model_usage",
-        "gauge",
-        [({}, billing.get("cost_placeholder", 0))],
-    )
     quota = payload.get("quota") or {}
     writer.add(
         "memory_gateway_quota_usage_ratio_max",

@@ -3,32 +3,33 @@
 > 状态：**总体架构基线（现行）**。本文件描述三层架构、模块职责、边界与选型；不承载逐版本配置长表或接口字段清单。
 >
 > 文档关系与依据：
-> - 行为真相源：[openspec/specs/heart/](../../openspec/specs/heart/)（10 个能力域）与 [openspec/specs/aid-studio/](../../openspec/specs/aid-studio/)（4 个能力域）
-> - 契约：[docs/v1-contracts.md](v1-contracts.md)（按行为/字段冻结，不按文件路径冻结）
-> - 工程标准：[docs/engineering-standards.md](../../docs/engineering-standards.md)（目录/依赖/契约/测试/安全/OpenSpec 工作流）
-> - 历史演进设计：[v2-design.md](v2-design.md)、[v3-design.md](v3-design.md)、[v4-design.md](v4-design.md)（当前行为以 openspec/specs 与 v1-contracts 为准）
+> - 契约：[v1-contracts.md](v1-contracts.md)（按行为/字段冻结，不按文件路径冻结）
+> - 工程标准：[engineering-standards.md](engineering-standards.md)
+> - 历史演进设计：[v2-design.md](v2-design.md)、[v3-design.md](v3-design.md)、[v4-design.md](v4-design.md)
 > - 审计与上线清单：[final-delivery-audit.md](final-delivery-audit.md)
+>
+> **2026-12-19 定位更新**：Heart 是单管理员后台。管理员通过 BrainID OIDC 登录，仅 `usertype=admin` 可进入；内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理，以及旧 aid-studio 规划均已移除；下文若出现旧描述，以本节与 [engineering-standards.md](engineering-standards.md) 为准。
 
 ## 1. 架构定位
 
-整体为三层架构：
+Heart 是**单管理员后台**，只包含管理入口与上游模型边界：
 
-> C 端工作台层（aid-studio 本地画布工作台）— 中间记忆增强 AI 编排网关层（heart）— 上游 AI 供应商层
+> 管理入口（BrainID OIDC 管理员 / service token 内部服务）— Heart 记忆增强 AI 编排后台 — 上游 AI 供应商层
 
-- **C 端工作台层**：aid-studio，本地画布工作台（Next.js 创作端 + 单机 Java 服务端）；已剔除登录、租户、配额、充值，规划中只通过 `/api/v1/*`、`/health`、`/metrics` 访问网关，不直接读网关数据库；不把完整 C 端画布重做进网关。**当前 aid-studio 接入仅是在文档/规格中的规划占位，没有具体实现或接线代码，已暂缓（不是剔除）**。
-- **中间层**：heart，不只是转发网关，而是记忆增强编排核心：统一承接请求、主动召回与写入记忆、强制 Prompt 增强与产品 Harness、视频反复拆解、治理去重、模型路由/熔断/配额、多模态质量与安全门禁、事件/Webhook/画布同步、合规与策略治理、响应后处理。
+- **管理入口层**：管理员通过 BrainID OIDC 登录，回调校验 `usertype=admin`；RightHand 等内部服务通过 service token 调用。Heart 没有独立前端、注册、本地登录、租户 RBAC 或 billing。
+- **Heart 管理后台**：记忆增强编排核心：统一承接请求、主动召回与写入记忆、强制 Prompt 增强与产品 Harness、视频反复拆解、治理去重、模型路由/熔断/配额、多模态质量与安全门禁、事件/Webhook/画布同步、合规与策略治理、响应后处理。
 - **上游层**：豆包/Seedance 等模型与视频生成供应商；由 `ProviderAdapter` 适配，默认 Mock，真实适配器按配置懒加载。
 
 ## 2. 总体架构图
 
 ```mermaid
 flowchart TB
-  subgraph CLIENT["C 端工作台层"]
-    WB["aid-studio 本地画布工作台<br/>canvas / generation-node / video-node / memory-panel（规划）"]
+  subgraph CLIENT["管理入口"]
+    WB["管理员（BrainID OIDC，usertype=admin） / 内部服务（service token）"]
   end
 
   subgraph GATEWAY["中间框架层：记忆增强 AI 编排网关"]
-    GW["接入与安全<br/>身份/租户/RBAC/API Key/限流/trace"]
+    GW["接入与安全<br/>BrainID OIDC 管理员会话 / service token / 限流 / trace"]
     ORCH["生成编排器 + 任务引擎<br/>同步 / queue / 回调"]
     PE["Prompt 解析 → 增强 → 记忆注入 → Harness → 校验"]
     MEM["记忆服务<br/>召回/写入评估/隔离候选/更新/遗忘/反馈"]
@@ -77,17 +78,17 @@ flowchart TB
 
 ```text
 +--------------------------------------------------------------------------+
-| C 端工作台层 — aid-studio 本地画布工作台（已剔除登录/租户/配额/充值）
+| 管理入口层 — BrainID OIDC 管理员（usertype=admin） / service token 内部服务
 +--------------------------------------------------------------------------+
-|  用户 --> 本地画布（canvas / generation-node / video-node / memory-panel 规划）
-|        仅调用网关 /api/v1/*、/health、/metrics（经服务端/同源代理，不直连 DB）
+|  /auth/brainid/login → /auth/brainid/callback → 管理员会话
+|  管理员调用 /api/v1/*；RightHand 使用 MEMORY_GATEWAY_SERVICE_TOKEN
 +--------------------------------------------------------------------------+
                                     |
                                     v
 +--------------------------------------------------------------------------+
 | 中间框架层 — 记忆增强 AI 编排网关（heart）
 +--------------------------------------------------------------------------+
-|  [接入与安全] 身份/租户上下文 · RBAC · API Key · 限流 · trace
+|  [接入与安全] BrainID OIDC 管理员会话 · service token · 限流 · trace
 |  [编排与任务] GenerationOrchestrator · 同步引擎 / queue 引擎 · 回调 · 幂等与取消
 |  [Prompt 增强与 Harness] 解析 --> 通用增强 --> 记忆注入 --> 产品 Harness
 |                         --> 校验 --> ProviderRequest 映射（无 raw_prompt）
@@ -114,13 +115,13 @@ flowchart TB
 
 | 层 | 职责 |
 |---|---|
-| C 端工作台层（aid-studio） | 本地画布节点编排、发起生成/拆解/记忆请求、展示结果与状态；本地单机操作者；不恢复登录/租户/配额/充值。 |
-| 中间框架层（heart） | 身份/租户/RBAC 与限流、生成编排、任务引擎、记忆召回/写入/治理、Prompt 增强与 Harness、视频拆解、去重、模型路由与上游适配、多模态质量与安全门禁、事件/合规/策略/存储治理、可观测与审计。 |
+| 管理入口层 | 管理员通过 BrainID OIDC 登录（仅 `usertype=admin`）；RightHand 等内部服务通过 service token 调用。 |
+| Heart 管理后台 | BrainID 管理员会话、限流、生成编排、任务引擎、记忆召回/写入/治理、Prompt 增强与 Harness、视频拆解、去重、模型路由与上游适配、多模态质量与安全门禁、事件/合规/策略/存储治理、可观测与审计。 |
 | 上游 AI 供应商层 | 豆包等 LLM、Seedance 等视频生成及其他模型/API；通过 ProviderAdapter 适配，默认 Mock，真实适配器按配置懒加载。 |
 
 ## 4. 中间层核心模块与职责
 
-1. **接入与安全**（`app/api/security_middleware.py`、`app/capabilities/governance/security/`）：统一解析 tenant/user/project/canvas 上下文、冲突拒绝、API Key、RBAC、限流、KMS/密钥接口与合规守卫。
+1. **接入与安全**（`app/api/security_middleware.py`、`app/core/brainid_oidc.py`、`app/api/v1/auth.py`）：BrainID OIDC 登录/回调与 `usertype=admin` 校验、管理员会话、service token、限流、KMS/密钥接口与合规守卫。
 2. **生成编排与任务引擎**（`app/capabilities/generation/orchestration/`、`app/infrastructure/tasks/`）：`GenerationOrchestrator` 强制生成链路；`SynchronousTaskEngine` 默认、`QueueTaskEngine` 进程内队列回退（旧 `queue` 模式，Worker/重试/超时/取消）与 `DurableQueueTaskEngine` 数据库持久租约队列（`durable` 模式，多 Worker/租约 reclaim）；任务查询、幂等记录、Provider 回调。
 3. **Prompt 增强与产品 Harness**（`app/capabilities/generation/prompt/`）：解析、通用增强、记忆注入、Harness 模板/参数映射/负向约束/音画同步规则、校验、协议映射与多版本灰度/回滚。
 4. **记忆服务**（`app/capabilities/memory/memory/`）：召回（混合召回/重排/时序过滤）、注入、写入评估、防污染准入、候选隔离与晋升、更新/遗忘、反馈、血缘、指标。
@@ -128,7 +129,7 @@ flowchart TB
 6. **治理与去重**（`app/capabilities/media/dedup/`）：文件/文本/片段/语义分层去重、阈值与策略、`dedup_relation` 与人工复核、SemanticJudge 可选适配。
 7. **模型路由与上游适配**（`app/capabilities/generation/routing/`、`app/infrastructure/providers/`）：模型注册、策略路由、能力过滤、fallback、熔断、配额、真实/Mock Provider 适配与回调。
 8. **质量与安全门禁**（`app/capabilities/media/quality/`、`app/capabilities/governance/compliance/`）：`QualityGate.evaluate`、FastGate/DeepJudge、失败模式库、审核队列、复核回流、校准/影子评估、Prompt 注入/投毒守卫、AIGC 溯源、删除/保留、SSRF/病毒/流式审核。
-9. **事件与平台治理**（`app/capabilities/governance/events/`、`policy/`、`storage/`、`knowledge_graph/`、`eval/`、`billing/`）：事件总线/Webhook/DLQ、画布同步、策略引擎、冷热分层、跨模态/KG 占位、离线评估、用量/账单。
+9. **事件与平台治理**（`app/capabilities/governance/events/`、`policy/`、`storage/`、`knowledge_graph/`、`eval/`）：事件总线/Webhook/DLQ、画布同步、策略引擎、冷热分层、跨模态/KG、离线评估。
 10. **可观测与存储**：`app/core/observability/`（审计/指标/结构化日志）；默认 SQLite + 本地对象/向量存储，可选 PostgreSQL+pgvector、Qdrant、Redis、S3/MinIO 等（懒加载，失败回退并显式 degraded）。
 
 ## 5. 三个核心闭环
@@ -136,8 +137,8 @@ flowchart TB
 ### 5.1 请求闭环
 
 ```text
-用户请求（aid-studio 画布节点）
-→ 接入网关（身份/租户/RBAC/限流）
+管理员 / 内部服务请求
+→ 接入网关（BrainID OIDC 管理员会话 / service token / 限流）
 → 编排器 → 记忆召回 → 注入
 → Prompt 解析 / 通用增强 / 记忆注入 / 产品 Harness / 约束校验
 → 模型路由与上游适配 → 上游生成
@@ -191,7 +192,7 @@ flowchart TB
 3. 用户数据和拆解产物入记忆库前必须过滤、清洗、脱敏、质量评分和去重。
 4. 视频拆解必须支持反复拆解、版本化、父子任务和血缘，并提供可取消的队列生命周期。
 5. 生成结果必须经过多模态质量与安全门禁，检测文本/图像/音频/视频/字幕/跨模态/拆解产物质量问题及违和感、错位、音画不同步等 failure_modes。
-6. 全链路支持租户隔离、异步任务、幂等、审计和可观测；任何 `/api/v1/*` 新增端点必须有契约登记、租户隔离和 RBAC 校验。
+6. 全链路支持 BrainID OIDC 管理员认证、异步任务、幂等、审计和可观测；任何 `/api/v1/*` 新增端点必须有契约登记、管理员鉴权与 contract/integration 测试。
 7. 记忆写入必须先做输入分类与准入；系统 Prompt、Harness 模板、增强 Prompt 禁止回灌用户记忆，灰区写入进入隔离候选区。
 8. 默认 local/mock 路径必须可运行；真实外部依赖缺失时显式 degraded 回退，不得伪造成功；密钥只从环境变量/Secret Manager 读取，不落库/日志/audit/payload。
 9. 契约按行为/字段冻结，不按文件路径冻结；不修改既有 `/api/v1/*` 路径/请求字段/必需响应字段及 `ProviderRequest`、`QualityGate.evaluate`、`write_evaluate`、`dedup_relation` 既有必需字段。
@@ -227,7 +228,7 @@ flowchart TB
 
 ### 8.6 指标与审计
 
-记录写入拒绝率、暂存晋升率、冲突率、用户删除率、召回噪声率等；保留 `audit_log` / `trace_id`，支持按 `task_id` / `batch` 撤销写入。详细 Requirement/Scenario 见 [memory-service spec](../../openspec/specs/heart/memory-service/spec.md) 与 [security-compliance spec](../../openspec/specs/heart/security-compliance/spec.md)。
+记录写入拒绝率、暂存晋升率、冲突率、用户删除率、召回噪声率等；保留 `audit_log` / `trace_id`，支持按 `task_id` / `batch` 撤销写入。详细 Requirement/Scenario 见 memory-service spec 与 security-compliance spec。
 
 ## 9. 文本去重与视频指纹去重选型
 
@@ -251,7 +252,7 @@ flowchart TB
 - **pgvector 是可选的生产后端**（`MEMORY_GATEWAY_VECTOR_BACKEND=pgvector`，需 `MEMORY_GATEWAY_DB_URL` 指向 PostgreSQL）；缺 PostgreSQL/依赖时回退 `sqlite` 并显式 degraded。不在文档中写成“默认 pgvector”。
 - **Qdrant 是可选适配器**（`MEMORY_GATEWAY_VECTOR_BACKEND=qdrant`）：懒加载 `qdrant_client`，配置 `QDRANT_URL` 后才尝试 probe；缺失/失败回退 `sqlite` 或 `pgvector` 并显式 degraded，绝不是默认依赖。
 - 枚举：`sqlite | json | pgvector | qdrant`；新增后端必须实现 `VectorStore` 四方法（`upsert/search/filter_search/delete`），不改变 API 请求/响应模型与生成主链路。
-- 去重阈值、策略与降级细节见 [dedup spec](../../openspec/specs/heart/dedup/spec.md) 与 [v3-design.md](v3-design.md) 的 Qdrant 可选章节。
+- 去重阈值、策略与降级细节见 dedup spec 与 [v3-design.md](v3-design.md) 的 Qdrant 可选章节。
 
 ## 11. 质量门禁自研边界与分级门禁
 
@@ -266,7 +267,7 @@ flowchart TB
 - **FastGate（默认每次必跑，低成本）**：文本格式/长度/关键词覆盖/负面约束、ASR-字幕-音画时间轴对齐、向量/Embedding 相似度、Ayase 基础指标（可用时）。
 - **DeepJudge（可疑/失败/重点任务，可选抽样）**：Text LLM Judge、VLM Judge、跨模态一致性综合评分；由 `MEMORY_GATEWAY_DEEP_JUDGE_MODE` 等显式开启，默认关闭。
 - 三个作用点不变：生成前预检、生成后多模态门禁、拆解产物入记忆前门禁。
-- 详细 Requirement/Scenario 见 [quality-gate spec](../../openspec/specs/heart/quality-gate/spec.md)；阈值校准/影子评估/审核队列在 [docs/v3-design.md](v3-design.md) 与 openspec/specs 中定义。
+- 详细 Requirement/Scenario 见 quality-gate spec；阈值校准/影子评估/审核队列在 [docs/v3-design.md](v3-design.md) 与 openspec/specs 中定义。
 
 ## 12. 开源组件复用与接口对齐
 
@@ -294,74 +295,53 @@ flowchart TB
 - 不破坏既有端口：`MemoryBackend` / `VectorStore` / `TextDeduper` / `VideoFingerprinter` / `QualityGate` / `Evaluator` / `SemanticJudge` / `OfflineRegressionEvaluator` / `TaskEngine`。
 - 新增能力通过新增字段、可选配置或新适配器实现；迁移只增不减（`CREATE TABLE IF NOT EXISTS`/可空或默认列），编号 `migrations/NNN_*.sql` + SQLite `SCHEMA_SQL` 同步；详见 [migrations/README.md](../migrations/README.md)。
 - 契约按行为/字段冻结，不按文件路径冻结；目录调整不得改变 `/api/v1/*` 路径、请求字段与必需响应字段（见 [v1-contracts.md](v1-contracts.md) 第 1 节）。
-- 所有 `/api/v1/*` 新增端点必须具备契约登记、租户隔离、RBAC 校验与 contract/integration 测试；测试门禁见 [engineering-standards.md](../../docs/engineering-standards.md) 第 4 节。
+- 所有 `/api/v1/*` 新增端点必须具备契约登记、管理员鉴权与 contract/integration 测试；测试门禁见 [engineering-standards.md](engineering-standards.md) 第 4 节。
 
 ## 14. 代码分层目录（当前落地）
 
 ```text
-heart/
+Heart/
 ├─ app/
-│  ├─ api/v1/                    # HTTP 协议转换（generation/video/memory/tasks/models/quality/eval/admin/events/compliance/policies/storage/knowledge_graph 等）
-│  ├─ application/
-│  │  ├─ contracts.py            # API/application 请求 DTO
-│  │  ├─ orchestration/          # 生成/视频用例、任务查询/生命周期、幂等、回调
-│  │  ├─ prompt/                 # 解析、增强、Harness、校验、映射
-│  │  ├─ video/                  # 拆解管线、节点、递归/版本
-│  │  ├─ memory/                 # 记忆服务、准入、治理、时序/混合召回
-│  │  ├─ dedup/                  # 分层去重与语义去重
-│  │  ├─ quality/                # 质量门禁、失败模式、复核
-│  │  ├─ routing/                # 模型路由、熔断、配额
-│  │  ├─ events/                 # 事件总线、Webhook、画布同步
-│  │  ├─ security/               # RBAC、API Key、限流、KMS、身份上下文
-│  │  ├─ compliance/             # 注入/投毒守卫、水印、删除/保留、SSRF、病毒、流式审核
-│  │  ├─ eval/                   # 离线评估、校准、影子评估
-│  │  ├─ billing/、policy/、storage/、knowledge_graph/、response/
-│  ├─ domain/{models,enums,errors,policies,ports}/   # 纯领域模型/错误/策略/端口
-│  ├─ infrastructure/            # persistence、vector、memory、providers、tasks、media、dedup、quality、storage、cache
-│  ├─ observability/             # 审计、指标、结构化日志
-│  ├─ config/                     # settings.py 环境变量与默认值；preflight.py 生产配置 preflight
-│  ├─ container.py               # 组合根：按配置选择适配器并注入
-│  ├─ main.py、worker.py
-├─ configs/                      # harness、models、policies、quality 配置
-├─ migrations/                   # PostgreSQL 增量迁移（001–012）与 README
-├─ scripts/                      # demo_flows.py 一键 demo、migrate_postgres.py 迁移器、production_preflight.py
+│  ├─ api/
+│  │  ├─ security_middleware.py     # BrainID OIDC 管理员会话 / service token / 限流
+│  │  └─ v1/                        # HTTP 协议转换路由（含 auth.py 的 OIDC 登录/回调）
+│  ├─ capabilities/
+│  │  ├─ generation/                # orchestration、prompt、routing、response
+│  │  ├─ media/                     # video、quality、dedup
+│  │  ├─ memory/                    # memory、knowledge_graph
+│  │  └─ governance/                # security、compliance、policy、eval、events、storage
+│  ├─ core/                         # main、container、worker、config、contracts、brainid_oidc、observability
+│  ├─ domain/                       # models、enums、errors、policies、ports
+│  └─ infrastructure/               # persistence、vector、memory、providers、tasks、media、dedup、quality、storage、cache
+├─ configs/                         # harness、models、policies、quality
+├─ migrations/                      # PostgreSQL 增量迁移（001–012）与 README
+├─ scripts/                         # demo_flows.py、migrate_postgres.py、production_preflight.py
 ├─ tests/{unit,contract,integration,e2e}/
-└─ docs/                         # 契约、总体架构、历史设计、审计
+├─ deploy/                          # Dockerfile、docker-compose.yml
+└─ docs/                            # 契约、总体架构、历史设计、审计
 ```
 
-依赖方向：`api → application → domain ← infrastructure`；`application` 不 import `infrastructure`/`api`，`api` 不 import `infrastructure`；组合根 `app/core/container.py` 装配 adapter。默认 local 路径只使用 Mock Provider、SQLite、`SqliteVectorStore` 与本地对象存储；真实适配器由 infrastructure 工厂/组合根按配置选择，不进入 application 业务分支。aid-studio 侧最小接入结构见 [engineering-standards.md](../../docs/engineering-standards.md) 第 1.2 节。
+依赖方向：`api → capabilities → domain ← infrastructure`；`capabilities` 不 import `infrastructure`/`api`，`api` 不 import `infrastructure`；组合根 `app/core/container.py` 装配 adapter。默认 local 路径只使用 Mock Provider、SQLite、`SqliteVectorStore` 与本地对象存储；真实适配器由 infrastructure 工厂/组合根按配置选择，不进入 capabilities 业务分支。
 
-V5-2 生产就绪补充：`app/core/config/preflight.py` 对 `MEMORY_GATEWAY_PROFILE=production|prod` 在 `build_container()` 前做静态安全基线检查（失败 fail-closed，不建数据库/不注册路由）；`app/infrastructure/persistence/migrations.py` + `scripts/migrate_postgres.py` 是 001–012 可重复迁移执行器，按 `schema_migration` 补缺并记录全部 12 个版本；真实 PG/pgvector 验收见 [v5-2-production-readiness.md](v5-2-production-readiness.md)。
-
-V5-3 持久化任务队列补充：`MEMORY_GATEWAY_TASK_ENGINE=durable` 使用 `app/infrastructure/tasks/durable_queue_engine.py::DurableQueueTaskEngine` 与 `task_queue_job`（迁移 012）；按数据库租约领取、运行中续租、租约过期 reclaim、重试退避、超时与取消条件更新。`app/core/worker.py` 或独立进程可消费同一队列，`VideoService.run_durable_job` 通过容器注册的 `video_decompose` handler 重建执行上下文；旧 synchronous / queue 模式保持。验收见 [v5-3-durable-task-queue.md](v5-3-durable-task-queue.md)。
-
-V5-4 可观测性与告警补充：`app/core/observability/{alerting,prometheus,snapshot}.py` 在既有 `/metrics` JSON 之上追加 `durable_queue`、`quota`、`alerts` 快照；`GET /metrics?format=prometheus|prom` 输出 Prometheus 文本，`GET /alerts` 输出无状态阈值告警（degraded、DLQ、失败率、延迟、队列、配额、成本）；阈值来自 `MEMORY_GATEWAY_ALERT_*`，默认不依赖 Prometheus/OpenTelemetry SDK。验收见 [v5-4-observability-alerting.md](v5-4-observability-alerting.md)。
-
-V6-1 数据治理与规模化基线：QualityGate/MemoryService 读取租户 policy 阈值；`StorageTieringService` 增加归档恢复（`storage.tiering.restore`）与 restored 归档副本清理（`storage.archive.purged`），API 为 `POST /api/v1/storage/tiering/restore` 与 `POST /api/v1/storage/tiering/archive/purge`；`scripts/capacity_probe.py` 提供单进程容量基线，结果见 [v6-data-governance-capacity.md](v6-data-governance-capacity.md) 与 [v6-capacity-baseline.json](v6-capacity-baseline.json)。多模态/真实视频指纹/外部图谱仍需真实模型或外部依赖，未纳入本次。
-
-V6-2 高级能力补强：显式 DB quality 策略增加 quality_pass_threshold 边界；MemoryService/搜索支持 modality 过滤与 metadata 展示；KnowledgeGraphService 支持有界 1–3 跳邻域；ProvenaAuditFingerprinter 修复 PDQ numpy API 并提供真实 64 hex 指纹/汉明比较（media 可选依赖）；capacity probe 支持 --concurrency/--db-url 并保存 PG 基线。
-
-V7-1 真实 AI 节点适配器：`app/infrastructure/media/doubao_ai.py` 提供 `doubao_vision` caption、`llm` summary、`doubao` embedding 的 OpenAI-compatible HTTP 实现；在 `DOUBAO_API_KEY` 与对应 `DOUBAO_*_MODEL` 手动配置且 task_engine 为 queue/durable 时启用，失败显式回退 Mock/degraded。默认 mock；无真实 Key 时仅由 httpx MockTransport 契约测试验证。
-
+---
 ## 15. 演进索引（历史设计 → 现行真相源）
 
 > 详细配置切换长表与阶段工作项已迁出本文件，避免与现行配置/规格重复；按版本阅读以下历史设计，并以 `openspec/specs` 与 `v1-contracts.md` 为当前行为/契约依据。
 
 | 版本 | 主题 | 历史设计与变更入口 | 现行行为规格 |
 |---|---|---|---|
-| V1 | 最小闭环、V1 契约冻结 | [v1-contracts.md](v1-contracts.md) / [v2-design.md](v2-design.md) | [generation](../../openspec/specs/heart/generation/spec.md)、[memory-service](../../openspec/specs/heart/memory-service/spec.md)、[video-decompose](../../openspec/specs/heart/video-decompose/spec.md) |
-| V2-1～V2-4 | Provider 适配/任务引擎、媒体管线、PostgreSQL/pgvector/Mem0/Redis、Ayase/DeepJudge/安全可观测 | [v2-design.md](v2-design.md)；[v1-contracts.md](v1-contracts.md) §8–9 | [routing-provider](../../openspec/specs/heart/routing-provider/spec.md)、[quality-gate](../../openspec/specs/heart/quality-gate/spec.md)、[platform-governance](../../openspec/specs/heart/platform-governance/spec.md) |
-| V3-1～V3-4 | 时序/混合召回/Rerank/Qdrant 可选、模型路由/Harness、语义去重/递归拆解/SemanticJudge/自动重试、离线评估/校准/复核/影子 | [v3-design.md](v3-design.md)；[v1-contracts.md](v1-contracts.md) §10–12 | [memory-service](../../openspec/specs/heart/memory-service/spec.md)、[prompt-harness](../../openspec/specs/heart/prompt-harness/spec.md)、[dedup](../../openspec/specs/heart/dedup/spec.md)、[quality-gate](../../openspec/specs/heart/quality-gate/spec.md) |
-| V4-1～V4-4 | 多租户/RBAC/API Key/限流/账单、事件总线/Webhook/画布同步、安全合规、策略/冷热分层/KG/多区域 | [v4-design.md](v4-design.md)；[v1-contracts.md](v1-contracts.md) §13–16 | [security-compliance](../../openspec/specs/heart/security-compliance/spec.md)、[events-webhooks](../../openspec/specs/heart/events-webhooks/spec.md)、[platform-governance](../../openspec/specs/heart/platform-governance/spec.md) |
-| V5-1 | 生成幂等与可取消任务生命周期 | [design.md](../../openspec/changes/v5-1-task-idempotency-cancel/design.md)（已归档变更 [changes/](../../openspec/changes/)） | [generation](../../openspec/specs/heart/generation/spec.md)、[video-decompose](../../openspec/specs/heart/video-decompose/spec.md)、[events-webhooks](../../openspec/specs/heart/events-webhooks/spec.md) |
-| V5-2 | 生产就绪基线：PG 迁移验收与生产配置 preflight | [v5-2-production-readiness.md](v5-2-production-readiness.md)；[change](../../openspec/changes/v5-2-production-readiness/) | [platform-governance](../../openspec/specs/heart/platform-governance/spec.md)、[security-compliance](../../openspec/specs/heart/security-compliance/spec.md) |
-| V5-3 | 持久化任务队列与独立 Worker（durable 模式） | [v5-3-durable-task-queue.md](v5-3-durable-task-queue.md)；[change](../../openspec/changes/v5-3-durable-task-queue/) | [platform-governance](../../openspec/specs/heart/platform-governance/spec.md)、[video-decompose](../../openspec/specs/heart/video-decompose/spec.md) |
-| V5-4 | 可观测性与阈值告警（Prometheus 文本 / alerts） | [v5-4-observability-alerting.md](v5-4-observability-alerting.md)；[change](../../openspec/changes/v5-4-observability-alerting/) | [platform-governance](../../openspec/specs/heart/platform-governance/spec.md) |
-| V6-1 | 数据治理与规模化：策略阈值、归档恢复/清理、容量探针 | [v6-data-governance-capacity.md](v6-data-governance-capacity.md)；[change](../../openspec/changes/v6-data-governance-capacity/) | [quality-gate](../../openspec/specs/heart/quality-gate/spec.md)、[memory-service](../../openspec/specs/heart/memory-service/spec.md)、[platform-governance](../../openspec/specs/heart/platform-governance/spec.md) |
-| V6-2 | 高级能力补强与容量探针扩展 | [v6-2-advanced-capabilities.md](v6-2-advanced-capabilities.md)；[change](../../openspec/changes/v6-2-advanced-capabilities-scale/) | [quality-gate](../../openspec/specs/heart/quality-gate/spec.md)、[memory-service](../../openspec/specs/heart/memory-service/spec.md)、[platform-governance](../../openspec/specs/heart/platform-governance/spec.md) |
-| V7-1 | 真实 AI 节点适配器（caption/summary/embedding） | [v7-real-ai-adapters.md](v7-real-ai-adapters.md)；[change](../../openspec/changes/v7-real-ai-node-adapters/) | [video-decompose](../../openspec/specs/heart/video-decompose/spec.md) |
-| 历史审计 | 交付审计、上线检查表、已知限制 | [final-delivery-audit.md](final-delivery-audit.md) | 见 [openspec/specs](../../openspec/specs/) 与 [engineering-standards.md](../../docs/engineering-standards.md) |
+| V1 | 最小闭环、V1 契约冻结 | [v1-contracts.md](v1-contracts.md) / [v2-design.md](v2-design.md) | generation、memory-service、video-decompose |
+| V2-1～V2-4 | Provider 适配/任务引擎、媒体管线、PostgreSQL/pgvector/Mem0/Redis、Ayase/DeepJudge/安全可观测 | [v2-design.md](v2-design.md)；[v1-contracts.md](v1-contracts.md) §8–9 | routing-provider、quality-gate、platform-governance |
+| V3-1～V3-4 | 时序/混合召回/Rerank/Qdrant 可选、模型路由/Harness、语义去重/递归拆解/SemanticJudge/自动重试、离线评估/校准/复核/影子 | [v3-design.md](v3-design.md)；[v1-contracts.md](v1-contracts.md) §10–12 | memory-service、prompt-harness、dedup、quality-gate |
+| V4-1～V4-4 | 多租户/RBAC/API Key/限流/账单、事件总线/Webhook/画布同步、安全合规、策略/冷热分层/KG/多区域 | [v4-design.md](v4-design.md)；[v1-contracts.md](v1-contracts.md) §13–16 | security-compliance、events-webhooks、platform-governance |
+| V5-1 | 生成幂等与可取消任务生命周期 | design.md（已归档变更 changes/） | generation、video-decompose、events-webhooks |
+| V5-2 | 生产就绪基线：PG 迁移验收与生产配置 preflight | [v5-2-production-readiness.md](v5-2-production-readiness.md)；change | platform-governance、security-compliance |
+| V5-3 | 持久化任务队列与独立 Worker（durable 模式） | [v5-3-durable-task-queue.md](v5-3-durable-task-queue.md)；change | platform-governance、video-decompose |
+| V5-4 | 可观测性与阈值告警（Prometheus 文本 / alerts） | [v5-4-observability-alerting.md](v5-4-observability-alerting.md)；change | platform-governance |
+| V6-1 | 数据治理与规模化：策略阈值、归档恢复/清理、容量探针 | [v6-data-governance-capacity.md](v6-data-governance-capacity.md)；change | quality-gate、memory-service、platform-governance |
+| V6-2 | 高级能力补强与容量探针扩展 | [v6-2-advanced-capabilities.md](v6-2-advanced-capabilities.md)；change | quality-gate、memory-service、platform-governance |
+| V7-1 | 真实 AI 节点适配器（caption/summary/embedding） | [v7-real-ai-adapters.md](v7-real-ai-adapters.md)；change | video-decompose |
+| 历史审计 | 交付审计、上线检查表、已知限制 | [final-delivery-audit.md](final-delivery-audit.md) | 见 openspec/specs 与 [engineering-standards.md](../../docs/engineering-standards.md) |
 
 - 配置变量与默认值的唯一现状清单见 [.env.example](../.env.example) 与 `app/core/config/settings.py`；历史设计文档中的示例若与 `.env.example` 冲突，以现行配置与规格为准。
-- 跨项目文档：[aid-studio 接入说明](../../../aid-studio/doc/heart-integration.md)、[aid-studio specs](../../openspec/specs/aid-studio/)；新变更流程见 [engineering-standards.md](../../docs/engineering-standards.md) 第 7 节。
-- 更完整的 V3-2/3-3/3-4 与 V4-1/4-2/4-3/4-4 落地说明保留在 [v3-design.md](v3-design.md)、[v4-design.md](v4-design.md) 的对应章节；V5-1 变更件保存于 [openspec/changes/v5-1-task-idempotency-cancel/](../../openspec/changes/v5-1-task-idempotency-cancel/)。
+- 更完整的 V3-2/3-3/3-4 与 V4-1/4-2/4-3/4-4 落地说明保留在 [v3-design.md](v3-design.md)、[v4-design.md](v4-design.md) 的对应章节；V5-1 变更件保存于 openspec/changes/v5-1-task-idempotency-cancel/。

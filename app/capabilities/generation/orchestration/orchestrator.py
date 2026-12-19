@@ -1247,7 +1247,7 @@ class GenerationOrchestrator:
                                 harness_version=getattr(profile, "version", None),
                                 canvas_id=getattr(request, "canvas_id", None),
                                 currency=str(
-                                    getattr(self.settings, "billing_currency", "USD")
+                                    "USD"
                                     or "USD"
                                 ),
                             )
@@ -1459,7 +1459,7 @@ class GenerationOrchestrator:
                         harness_version=getattr(profile, "version", None),
                         canvas_id=getattr(request, "canvas_id", None),
                         currency=str(
-                            getattr(self.settings, "billing_currency", "USD")
+                            "USD"
                             or "USD"
                         ),
                     )

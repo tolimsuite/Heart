@@ -216,19 +216,6 @@ def evaluate_alerts(
                 {"window_seconds": _int(quota.get("window_seconds"))},
             )
 
-    cost_threshold = thresholds["cost_placeholder"]
-    billing = metrics_payload.get("billing_usage") or {}
-    cost = _number(billing.get("cost_placeholder"))
-    if cost_threshold > 0 and cost >= cost_threshold:
-        add(
-            "model_cost_high",
-            "warning",
-            f"model cost placeholder {cost:.4f} reached configured threshold",
-            round(cost, 6),
-            cost_threshold,
-            {"tokens": _int(billing.get("tokens")), "calls": _int(billing.get("calls"))},
-        )
-
     active.sort(key=lambda item: (0 if item["severity"] == "critical" else 1, item["code"]))
     critical_count = sum(1 for item in active if item["severity"] == "critical")
     warning_count = sum(1 for item in active if item["severity"] == "warning")

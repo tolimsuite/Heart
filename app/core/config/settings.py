@@ -160,17 +160,20 @@ class Settings:
     offline_eval_api_key: str | None = None
     offline_eval_base_url: str | None = None
     offline_eval_model: str | None = None
-    # V4-1 tenant security / RBAC / API keys / rate limit / billing.
+    # Single-admin backoffice auth: BrainID OIDC session or machine service token.
     auth_enabled: bool = False
-    rbac_enabled: bool = False
-    api_key_auth_enabled: bool = False
     service_token: str | None = None
+    brainid_oidc_issuer: str | None = None
+    brainid_oidc_client_id: str | None = None
+    brainid_oidc_client_secret: str | None = None
+    brainid_oidc_redirect_uri: str | None = None
+    brainid_oidc_success_redirect_uri: str = "/"
+    brainid_oidc_scopes: str = "openid profile email"
+    brainid_oidc_state_ttl_seconds: int = 300
+    admin_session_secret: str | None = None
+    admin_session_ttl_seconds: int = 28800
     rate_limit_enabled: bool = False
     rate_limit_rpm: int = 600
-    billing_enabled: bool = False
-    billing_currency: str = "USD"
-    billing_price_table_path: str | None = None
-    tenant_enforcement_enabled: bool = True
     kms_backend: str = "local"
     kms_vault_url: str | None = None
     kms_vault_token: str | None = None
@@ -447,24 +450,21 @@ def get_settings() -> Settings:
         offline_eval_base_url=os.getenv("OFFLINE_EVAL_BASE_URL"),
         offline_eval_model=os.getenv("OFFLINE_EVAL_MODEL"),
         auth_enabled=_env_bool("MEMORY_GATEWAY_AUTH_ENABLED", False),
-        rbac_enabled=_env_bool("MEMORY_GATEWAY_RBAC_ENABLED", False),
-        api_key_auth_enabled=_env_bool(
-            "MEMORY_GATEWAY_API_KEY_AUTH_ENABLED", False
-        ),
         service_token=(os.getenv("MEMORY_GATEWAY_SERVICE_TOKEN") or "").strip()
         or None,
+        brainid_oidc_issuer=(os.getenv("BRAINID_OIDC_ISSUER") or "").strip() or None,
+        brainid_oidc_client_id=(os.getenv("BRAINID_OIDC_CLIENT_ID") or "").strip() or None,
+        brainid_oidc_client_secret=(os.getenv("BRAINID_OIDC_CLIENT_SECRET") or "").strip() or None,
+        brainid_oidc_redirect_uri=(os.getenv("BRAINID_OIDC_REDIRECT_URI") or "").strip() or None,
+        brainid_oidc_success_redirect_uri=os.getenv("HEART_OIDC_SUCCESS_REDIRECT_URI", "/"),
+        brainid_oidc_scopes=os.getenv("BRAINID_OIDC_SCOPES", "openid profile email"),
+        brainid_oidc_state_ttl_seconds=max(30, _env_int("BRAINID_OIDC_STATE_TTL_SECONDS", 300)),
+        admin_session_secret=(os.getenv("HEART_ADMIN_SESSION_SECRET") or os.getenv("BRAINID_OIDC_CLIENT_SECRET") or "").strip() or None,
+        admin_session_ttl_seconds=max(60, _env_int("HEART_ADMIN_SESSION_TTL_SECONDS", 28800)),
         rate_limit_enabled=_env_bool(
             "MEMORY_GATEWAY_RATE_LIMIT_ENABLED", False
         ),
         rate_limit_rpm=max(1, _env_int("MEMORY_GATEWAY_RATE_LIMIT_RPM", 600)),
-        billing_enabled=_env_bool("MEMORY_GATEWAY_BILLING_ENABLED", False),
-        billing_currency=os.getenv("MEMORY_GATEWAY_BILLING_CURRENCY", "USD"),
-        billing_price_table_path=os.getenv(
-            "MEMORY_GATEWAY_BILLING_PRICE_TABLE_PATH"
-        ),
-        tenant_enforcement_enabled=_env_bool(
-            "MEMORY_GATEWAY_TENANT_ENFORCEMENT_ENABLED", True
-        ),
         kms_backend=os.getenv("MEMORY_GATEWAY_KMS_BACKEND", "local"),
         kms_vault_url=os.getenv("KMS_VAULT_URL"),
         kms_vault_token=os.getenv("KMS_VAULT_TOKEN"),

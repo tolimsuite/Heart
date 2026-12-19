@@ -1,7 +1,9 @@
 # V6-2 高级能力补强与容量探针扩展验收记录
 
+> **2026-12-19 说明**：Heart 现为单管理员后台，管理员通过 BrainID OIDC 登录（仅 usertype=admin），内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
+
 > 日期：2026-12-18。接续 V6-1，用于补齐用户要求的第七/第八项；未引入真实模型 API Key。
-> 变更件：[v6-2-advanced-capabilities-scale](../../openspec/changes/v6-2-advanced-capabilities-scale/)。
+> 变更件：v6-2-advanced-capabilities-scale。
 
 ## 1. 本轮继续完成
 

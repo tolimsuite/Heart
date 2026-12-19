@@ -1,6 +1,8 @@
 # V6-1 数据治理与规模化基线验收记录（第七、第八项首阶段）
 
-> 日期：2026-12-18。变更件：[v6-data-governance-capacity](../../openspec/changes/v6-data-governance-capacity/)。
+> **2026-12-19 说明**：Heart 现为单管理员后台，管理员通过 BrainID OIDC 登录（仅 usertype=admin），内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
+
+> 日期：2026-12-18。变更件：v6-data-governance-capacity。
 > 范围：第七项（数据治理）和第八项（规模化与高可用）中不依赖真实模型 Key、可在本地复现的首阶段。第六项真实 AI 能力接入需要真实 API Key，本轮未执行。
 
 ## 1. 本轮完成

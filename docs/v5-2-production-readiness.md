@@ -1,8 +1,10 @@
 # V5-2 生产就绪基线验收记录
 
+> **2026-12-19 说明**：Heart 现为单管理员后台，管理员通过 BrainID OIDC 登录（仅 usertype=admin），内部服务使用 service token。V4-1 的 billing、租户 RBAC、API Key 管理及旧规划已移除；本文中相关描述属于历史设计，当前以 README 与 engineering-standards.md 为准。
+
 > 日期：2026-12-18。范围：第一批生产就绪工作的第 1、2 项（真实 PostgreSQL/pgvector 与迁移验收、生产安全与发布基线）。原第 3 项 aid-studio 最小接入按用户要求**暂缓（不是剔除）**，且仅为规划占位、没有具体实现，本次未修改 aid-studio。
 > 后续说明：本文件是 V5-2 当次验收快照，当时最新迁移为 011；V5-3 已追加 `012_v5_3_durable_task_queue.sql`（见 [v5-3-durable-task-queue.md](v5-3-durable-task-queue.md)）。
-> 变更件：[v5-2-production-readiness](../../openspec/changes/v5-2-production-readiness/)。
+> 变更件：v5-2-production-readiness。
 
 ## 1. 环境与前置
 

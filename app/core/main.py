@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
 from app.api.security_middleware import SecurityContextMiddleware
-from app.api.v1 import admin, compliance, eval, events, generation, knowledge_graph, memory, models, policies, provider_callbacks, quality, storage, tasks, upstream, versions, video
+from app.api.v1 import auth, compliance, eval, events, generation, knowledge_graph, memory, models, policies, provider_callbacks, quality, storage, tasks, upstream, versions, video
 from app.core.container import build_container
 from app.core.config.settings import Settings, get_settings
 from app.core.config.preflight import evaluate_production_preflight, is_production_profile
@@ -100,6 +100,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return build_metrics_payload(container).get("alerts", {})
 
 
+    app.include_router(auth.router)
+
     prefix = "/api/v1"
     app.include_router(generation.router, prefix=prefix)
     app.include_router(video.router, prefix=prefix)
@@ -111,7 +113,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(upstream.router, prefix=prefix)
     app.include_router(versions.router, prefix=prefix)
     app.include_router(eval.router, prefix=prefix)
-    app.include_router(admin.router, prefix=prefix)
     app.include_router(events.router, prefix=prefix)
     app.include_router(compliance.router, prefix=prefix)
     app.include_router(policies.router, prefix=prefix)
