@@ -762,6 +762,49 @@ class GenerationOrchestrator:
                 grayscale_enabled=self.settings.harness_grayscale_enabled,
             )
             profile = selection.profile
+            # For an explicit model route, the model registry is the single
+            # authority for capability limits (duration/aspect/resolution/...).
+            # Harness profiles only contribute prompt template and mapping;
+            # stale values in a Harness profile must not override the route.
+            if str(getattr(request, "route_key", "") or "").strip() and self.model_registry is not None:
+                entries = self.model_registry.by_route_key(str(request.route_key).strip())
+                active = [
+                    entry
+                    for entry in entries
+                    if str(getattr(entry, "status", "") or "").strip().casefold() == "active"
+                ]
+                if active:
+                    entry = max(active, key=lambda item: int(getattr(item, "priority", 0) or 0))
+                    registry_caps = entry.capabilities.model_dump()
+                    merged = dict(getattr(profile, "capabilities", {}) or {})
+                    max_duration = registry_caps.get("max_duration_ms")
+                    has_duration = isinstance(max_duration, (int, float)) and max_duration > 0
+                    if has_duration:
+                        # Harness JSONs may carry multiple legacy aliases for the
+                        # same range. Remove all of them before applying the
+                        # registry authority, otherwise the first alias wins.
+                        for alias in (
+                            "duration_ms", "duration", "duration_range", "duration_range_ms",
+                            "duration_bounds", "duration_limits", "minimum_duration_ms",
+                            "duration_min_ms", "min_duration", "minimum_duration",
+                            "maximum_duration_ms", "duration_max_ms", "max_duration",
+                            "maximum_duration",
+                        ):
+                            merged.pop(alias, None)
+                    for key in ("min_duration_ms", "max_duration_ms"):
+                        value = registry_caps.get(key)
+                        if isinstance(value, (int, float)) and value >= 0 and not (
+                            key == "max_duration_ms" and value <= 0
+                        ):
+                            merged[key] = int(value)
+                    for key in ("resolutions", "aspect_ratios"):
+                        value = registry_caps.get(key)
+                        if isinstance(value, list) and value:
+                            merged[key] = list(value)
+                    for key, value in registry_caps.items():
+                        if key.startswith("supports_") and isinstance(value, bool):
+                            merged[key] = value
+                    profile = profile.model_copy(update={"capabilities": merged})
             selection_summary = selection.summary()
             if selection.degraded:
                 self.audit.log(

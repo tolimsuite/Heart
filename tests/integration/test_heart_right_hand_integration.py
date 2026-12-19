@@ -171,6 +171,25 @@ def test_text_generation_via_full_orchestration_without_video_capabilities(tmp_p
         assert body["harness"]["version"]
 
 
+def test_route_key_registry_capability_overrides_stale_harness_limit(tmp_path: Path) -> None:
+    app = create_app(_settings(tmp_path, model_routing_enabled=True))
+    with TestClient(app) as client:
+        container = app.state.container
+        for item in container.model_registry.models:
+            if item.route_key == "right-hand.video.mock":
+                item.capabilities.max_duration_ms = 30000
+        response = client.post(
+            "/api/v1/generation/tasks",
+            json={
+                "raw_prompt": PROMPT,
+                "route_key": "right-hand.video.mock",
+                "duration_ms": 30000,
+            },
+        )
+        assert response.status_code == 200, response.text
+        assert response.json()["status"].startswith("succeeded")
+
+
 def test_route_key_does_not_fall_back_to_mock_outside_group(tmp_path: Path) -> None:
     app = create_app(
         _settings(
