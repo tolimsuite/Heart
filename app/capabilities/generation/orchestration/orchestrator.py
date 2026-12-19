@@ -905,11 +905,14 @@ class GenerationOrchestrator:
                 task_id=task_id,
                 trace_id=context.trace_id,
             )
-            routing_enabled = bool(
-                self.settings.model_routing_enabled
-                and self.model_router is not None
-            )
             preferred_route_key = routing_context.preferred_route_key
+            # An explicit route_key is an absolute route instruction: full
+            # orchestration must work without requiring the global default-on
+            # routing flag. With no route_key the legacy setting still applies.
+            routing_enabled = bool(
+                self.model_router is not None
+                and (self.settings.model_routing_enabled or bool(preferred_route_key))
+            )
             if preferred_route_key and not routing_enabled:
                 self.tasks.update(
                     task_id,

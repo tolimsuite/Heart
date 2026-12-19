@@ -105,16 +105,16 @@ def test_model_registry_api_exposes_and_filters_route_key(client) -> None:
 
 
 def test_generation_route_key_matching_case_unknown_and_disabled(tmp_path: Path) -> None:
+    # An explicit route_key enables that route-specific selection even when
+    # the legacy global routing default is off.
     disabled_app = create_app(_settings(tmp_path / "disabled"))
     with TestClient(disabled_app) as client:
-        disabled = client.post(
+        explicit = client.post(
             "/api/v1/generation/tasks",
             json={"raw_prompt": PROMPT, "route_key": "right-hand.video.mock"},
         )
-        assert disabled.status_code == 409
-        error = disabled.json()["error"]
-        assert error["code"] == "model_routing_disabled"
-        assert "routing" in error["message"].lower()
+        assert explicit.status_code == 200, explicit.text
+        assert explicit.json()["routing"]["preferred_route_key"] == "right-hand.video.mock"
 
     enabled_app = create_app(_settings(tmp_path / "enabled", model_routing_enabled=True))
     with TestClient(enabled_app) as client:

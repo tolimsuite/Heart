@@ -56,12 +56,15 @@ class PromptValidator:
             duration_values.append(("params", params["duration_ms"]))
         duration_bounds = self._duration_bounds(profile.capabilities)
         if duration_bounds is None:
+            # Text/image/audio harnesses legitimately have no duration range.
+            # Keep the check recorded as not-applicable instead of failing.
             self._record(
                 checks,
                 errors,
                 name="duration_within_capabilities",
-                passed=False,
-                message="harness capabilities must define a duration range",
+                passed=True,
+                message="not applicable: harness has no duration range",
+                details={"not_applicable": True},
             )
         else:
             minimum, maximum = duration_bounds
@@ -104,9 +107,13 @@ class PromptValidator:
         normalized_allowed_ratios = {
             self._normalize_ratio(ratio) for ratio in allowed_ratios
         }
-        ratio_supported = all(
-            self._normalize_ratio(str(aspect_value)) in normalized_allowed_ratios
-            for aspect_value in aspect_values.values()
+        ratio_supported = (
+            all(
+                self._normalize_ratio(str(aspect_value)) in normalized_allowed_ratios
+                for aspect_value in aspect_values.values()
+            )
+            if allowed_ratios
+            else True
         )
         self._record(
             checks,
@@ -114,8 +121,9 @@ class PromptValidator:
             name="aspect_ratio_supported",
             passed=ratio_supported,
             message=(
-                f"aspect_ratio {aspect_values!r} is not supported by capabilities "
-                f"{allowed_ratios!r}"
+                "not applicable: harness has no aspect-ratio capability"
+                if not allowed_ratios
+                else f"aspect_ratio {aspect_values!r} is not supported by capabilities {allowed_ratios!r}"
             ),
             details={"aspect_ratio": aspect_values, "allowed": allowed_ratios},
         )
@@ -125,17 +133,20 @@ class PromptValidator:
             profile.capabilities,
             ("resolutions", "resolution", "video_resolutions"),
         )
-        resolution_supported = resolution in {
-            self._normalize_resolution(value) for value in allowed_resolutions
-        }
+        resolution_supported = (
+            resolution in {self._normalize_resolution(value) for value in allowed_resolutions}
+            if allowed_resolutions
+            else True
+        )
         self._record(
             checks,
             errors,
             name="resolution_supported",
             passed=resolution_supported,
             message=(
-                f"resolution {resolution!r} is not supported by capabilities "
-                f"{allowed_resolutions!r}"
+                "not applicable: harness has no resolution capability"
+                if not allowed_resolutions
+                else f"resolution {resolution!r} is not supported by capabilities {allowed_resolutions!r}"
             ),
             details={"resolution": resolution, "allowed": allowed_resolutions},
         )
