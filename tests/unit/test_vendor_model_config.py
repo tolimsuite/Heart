@@ -58,16 +58,12 @@ def test_vendor_harness_files_load_by_product_and_raw_prompt_is_rendered(
 ) -> None:
     app = create_app(_settings(tmp_path))
     expected = {
-        "qwen.video": "qwen",
-        "minimax.video": "minimax",
-        "minimax.image": "minimax",
-        "kling.video": "kling",
-        "seedream.image": "seedream",
-        "tencent.image": "tencent",
-        "deepseek.text": "deepseek",
-        "zhipu.text": "zhipu",
-        "doubao.text": "doubao",
-        "seedance.video": "seedance",
+        "tokenhub.text": "tencent",
+        "tokenhub.image": "tencent",
+        "tokenhub.video": "tencent",
+        "tokenhub.audio": "tencent",
+        "tokenhub.3d": "tencent",
+        "tokenhub.embedding": "tencent",
         "seedance_mock": "mock",
     }
     with TestClient(app) as client:
@@ -77,8 +73,12 @@ def test_vendor_harness_files_load_by_product_and_raw_prompt_is_rendered(
             assert profile.product == product
             assert profile.provider == provider
 
+        registry = client.app.state.container.model_registry
+        assert len(registry.models) == 171
+        assert all(entry.harness_product in expected for entry in registry.models)
+        assert {entry.harness_product for entry in registry.models} == set(expected) - {"seedance_mock"}
         schema = PromptParser().parse("请用一句话介绍右手 AI")
-        rendered = engine.render(schema, engine.load_profile("deepseek.text"))
+        rendered = engine.render(schema, engine.load_profile("tokenhub.text"))
         assert "请用一句话介绍右手 AI" in rendered.rendered_prompt
         assert rendered.rendered_prompt != schema.raw_prompt
 

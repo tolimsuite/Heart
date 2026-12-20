@@ -187,7 +187,7 @@ def test_text_generation_via_full_orchestration_without_video_capabilities(tmp_p
             "/api/v1/generation/tasks",
             json={
                 "raw_prompt": "请用一句话问候",
-                "product": "deepseek.text",
+                "product": "tokenhub.text",
                 "route_key": route_key,
             },
         )

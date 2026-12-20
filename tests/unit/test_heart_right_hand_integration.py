@@ -109,8 +109,8 @@ def test_config_registry_is_tokenhub_only_and_builtin_fallback_is_stable(
         for entry in builtin_model_registry().models
     }
     assert builtin == {
-        ("seedance", "doubao-seedance-2-5-260628"): "volcengine:doubao-seedance-2-5-260628",
-        ("seedance", "doubao-seedance-2-0-260128"): "volcengine:doubao-seedance-2-0-260128",
+        ("tencent", "minimax-video-h3-lite"): "tencent:minimax-video-h3-lite",
+        ("tencent", "kling-video-v4-flash"): "tencent:kling-video-v4-flash",
     }
 
 def test_router_route_key_filters_candidates_case_insensitively() -> None:

@@ -343,7 +343,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.audio"
     },
     {
       "provider": "tencent",
@@ -508,7 +509,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.audio"
     }
   ]
 }

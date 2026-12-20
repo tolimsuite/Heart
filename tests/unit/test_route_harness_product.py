@@ -14,7 +14,7 @@ def _orchestrator() -> GenerationOrchestrator:
                 vendor="volcengine",
                 model_name="doubao-seedance-2-5-260628",
                 route_key="volcengine:doubao-seedance-2-5-260628",
-                harness_product="seedance.video",
+                harness_product="tokenhub.video",
                 status="active",
                 capabilities=ModelCapabilities(),
             )
@@ -31,20 +31,20 @@ def test_explicit_route_uses_its_harness_product_instead_of_legacy_mock_name() -
         product="seedance_mock",
     )
 
-    assert orchestrator._harness_product_for_route(request) == "seedance.video"
+    assert orchestrator._harness_product_for_route(request) == "tokenhub.video"
 
 
 def test_route_without_harness_product_keeps_requested_product() -> None:
     orchestrator = _orchestrator()
-    request = GenerationTaskRequest(raw_prompt="hello", product="deepseek.text")
+    request = GenerationTaskRequest(raw_prompt="hello", product="tokenhub.text")
 
-    assert orchestrator._harness_product_for_route(request) == "deepseek.text"
+    assert orchestrator._harness_product_for_route(request) == "tokenhub.text"
 
 
 def test_unknown_route_keeps_requested_product_for_normal_not_found_handling() -> None:
     orchestrator = _orchestrator()
     request = GenerationTaskRequest(
-        raw_prompt="hello", route_key="volcengine:unknown", product="deepseek.text"
+        raw_prompt="hello", route_key="volcengine:unknown", product="tokenhub.text"
     )
 
-    assert orchestrator._harness_product_for_route(request) == "deepseek.text"
+    assert orchestrator._harness_product_for_route(request) == "tokenhub.text"

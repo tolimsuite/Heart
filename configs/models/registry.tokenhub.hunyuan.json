@@ -188,7 +188,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -371,7 +372,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -509,7 +511,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -647,7 +650,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -785,7 +789,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -923,7 +928,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -1066,7 +1072,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.image"
     },
     {
       "provider": "tencent",
@@ -1316,7 +1323,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.image"
     },
     {
       "provider": "tencent",
@@ -1500,7 +1508,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -1684,7 +1693,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -1868,7 +1878,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -2044,7 +2055,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -2222,7 +2234,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -2399,7 +2412,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -2573,7 +2587,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -2711,7 +2726,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -2849,7 +2865,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -2987,7 +3004,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -3125,7 +3143,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -3265,7 +3284,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -3405,7 +3425,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -3545,7 +3566,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -3685,7 +3707,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -3823,7 +3846,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -3961,7 +3985,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -4099,7 +4124,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -4237,7 +4263,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -4527,7 +4554,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -4817,7 +4845,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -5106,7 +5135,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -5244,7 +5274,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -5404,7 +5435,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -5558,7 +5590,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -5712,7 +5745,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     },
     {
       "provider": "tencent",
@@ -5887,7 +5921,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -6069,7 +6104,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -6371,7 +6407,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.video"
     },
     {
       "provider": "tencent",
@@ -6504,7 +6541,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.audio"
     },
     {
       "provider": "tencent",
@@ -6630,7 +6668,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.audio"
     },
     {
       "provider": "tencent",
@@ -6792,7 +6831,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.audio"
     },
     {
       "provider": "tencent",
@@ -7075,7 +7115,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.audio"
     },
     {
       "provider": "tencent",
@@ -7213,7 +7254,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     }
   ]
 }

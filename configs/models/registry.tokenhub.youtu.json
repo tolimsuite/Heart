@@ -158,7 +158,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.video"
     }
   ]
 }

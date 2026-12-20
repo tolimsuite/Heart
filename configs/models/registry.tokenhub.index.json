@@ -210,7 +210,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.audio"
     }
   ]
 }

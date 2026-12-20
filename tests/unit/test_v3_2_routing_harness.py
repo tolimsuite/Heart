@@ -103,7 +103,7 @@ def test_default_registry_covers_all_tokenhub_model_capabilities(
             assert field in dumped
 
     assert builtin_model_registry().models
-    assert {entry.provider for entry in builtin_model_registry().models} == {"seedance"}
+    assert {entry.provider for entry in builtin_model_registry().models} == {"tencent"}
 
 
 def test_registry_falls_back_to_builtin_and_marks_degraded(tmp_path: Path) -> None:

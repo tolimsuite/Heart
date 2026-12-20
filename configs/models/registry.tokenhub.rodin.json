@@ -134,7 +134,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.3d"
     }
   ]
 }

@@ -755,7 +755,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.video"
     },
     {
       "provider": "tencent",
@@ -1509,7 +1510,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.video"
     },
     {
       "provider": "tencent",
@@ -2263,7 +2265,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.video"
     },
     {
       "provider": "tencent",
@@ -2728,7 +2731,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.video"
     },
     {
       "provider": "tencent",
@@ -2897,7 +2901,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.video"
     }
   ]
 }

@@ -211,14 +211,14 @@ A model entry's `upstream` can set `base_url` or `base_url_env` (an environment 
 
 ```json
 {
-  "provider": "seedance",
-  "vendor": "volcengine",
-  "model_name": "doubao-seedance-2-5-260628",
-  "route_key": "volcengine:doubao-seedance-2-5-260628",
-  "harness_product": "seedance.video",
+  "provider": "tencent",
+  "vendor": "hunyuan",
+  "model_name": "hy4-flash",
+  "route_key": "tencent:hy4-flash",
+  "harness_product": "tokenhub.text",
   "upstream": {
-    "base_url": "https://ark.cn-beijing.volces.com/api/v3",
-    "api_key_env": "SEEDANCE_API_KEY",
+    "base_url": "https://tokenhub.tencentmaas.com/v1",
+    "api_key_env": "TENCENT_API_KEY",
     "auth_header": "Authorization",
     "auth_prefix": "Bearer "
   }

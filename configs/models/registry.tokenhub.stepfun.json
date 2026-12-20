@@ -180,7 +180,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     },
     {
       "provider": "tencent",
@@ -361,7 +362,8 @@
             }
           ]
         }
-      ]
+      ],
+      "harness_product": "tokenhub.text"
     }
   ]
 }
