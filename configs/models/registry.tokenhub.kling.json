@@ -1,0 +1,4222 @@
+{
+  "version": "v1",
+  "provider": "tencent",
+  "vendor": "kling",
+  "models": [
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-v4",
+      "route_key": "tencent:kling-video-v4",
+      "display_name": "Kling-Video-v4",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": true,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-v4"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Reference video available - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Reference video available – 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - 4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Reference video available - 4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 34,
+      "tokenhub_release_at": "2026-10-15T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_text_to_video",
+          "label": "Video API: wand/kling/text-to-video",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (v4 series: English only ≤26,000 / Non-English only ≤11,000, mixed: English ÷ 26,000 + Non-English ÷ 11,000 ≤ 1; V3 ≤3,072 and supports multi-shot syntax; V3-Turbo / V2.6 / V2.5-Turbo ≤2,500)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (v4 Series / V3-Turbo / V2.5-Turbo Only Resolution / Aspect_Ratio / Duration)",
+              "usage": "--settings '{\"resolution\":…,\"aspect_ratio\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v4",
+              "apiSuffix": "/wand/kling/text-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/text-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_kling_image_to_video",
+          "label": "Video API: wand/kling/image-to-video",
+          "generateMode": "image_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Reference material collection (must include prompt and first_frame; v4 supports middle_frame, and the last frame is optional (except for V3-Turbo); v4-flash only supports prompt / first_frame; element is only supported in V3 with ≤3; voice is only supported in V2.6 with ≤2; the image URL can be a local file, and v4 supports a single image ≤30MB)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"voice_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (No aspect_ratio for image generation; frame size follows the first frame)",
+              "usage": "--settings '{\"resolution\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v4",
+              "apiSuffix": "/wand/kling/image-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/image-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_kling_omni_video",
+          "label": "Video API: wand/kling/omni-video",
+          "generateMode": "omni_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Multimodal reference material collection (V3-Omni / O1: Image / video URLs can be local files; images: jpg/jpeg/png ≤50MB; videos: mp4/mov ≤75MB; v4 / v4-flash: video URL ≤300MB / local mp4/mov ≤75MB; images ≤30MB, ≤10 images; reference videos ≤5 videos; subjects ≤7; voices ≤3 (v4-flash does not support middle_frame / last_frame / voice); total materials ≤15; can be referenced in the prompt using @image_1 / @video_1 / @element_1)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"voice_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "media"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output configuration (aspect_ratio is required when V3-Omni / O1 does not have a first frame, including reference video scenes; v4 / v4-flash also supports audio (native / original), but does not support multi_shot)",
+              "usage": "--settings '{\"resolution\":…,\"aspect_ratio\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v4",
+              "apiSuffix": "/wand/kling/omni-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/omni-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-v3",
+      "route_key": "tencent:kling-video-v3",
+      "display_name": "Kling-Video-V3",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-V3"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With sound - No specific tone - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - No Specific Tone - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Audio - Unspecified Tone - 4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Silent - 4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 103,
+      "tokenhub_release_at": "2026-02-05T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_text_to_video",
+          "label": "Video API: wand/kling/text-to-video",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (v4 series: English only ≤26,000 / Non-English only ≤11,000, mixed: English ÷ 26,000 + Non-English ÷ 11,000 ≤ 1; V3 ≤3,072 and supports multi-shot syntax; V3-Turbo / V2.6 / V2.5-Turbo ≤2,500)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (v4 Series / V3-Turbo / V2.5-Turbo Only Resolution / Aspect_Ratio / Duration)",
+              "usage": "--settings '{\"resolution\":…,\"aspect_ratio\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v3",
+              "apiSuffix": "/wand/kling/text-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/text-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_kling_image_to_video",
+          "label": "Video API: wand/kling/image-to-video",
+          "generateMode": "image_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Reference material collection (must include prompt and first_frame; v4 supports middle_frame, and the last frame is optional (except for V3-Turbo); v4-flash only supports prompt / first_frame; element is only supported in V3 with ≤3; voice is only supported in V2.6 with ≤2; the image URL can be a local file, and v4 supports a single image ≤30MB)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"voice_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (No aspect_ratio for image generation; frame size follows the first frame)",
+              "usage": "--settings '{\"resolution\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v3",
+              "apiSuffix": "/wand/kling/image-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/image-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-v3-turbo",
+      "route_key": "tencent:kling-video-v3-turbo",
+      "display_name": "Kling-Video-V3-turbo",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-V3-turbo"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 105,
+      "tokenhub_release_at": "2025-04-15T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_text_to_video",
+          "label": "Video API: wand/kling/text-to-video",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (v4 series: English only ≤26,000 / Non-English only ≤11,000, mixed: English ÷ 26,000 + Non-English ÷ 11,000 ≤ 1; V3 ≤3,072 and supports multi-shot syntax; V3-Turbo / V2.6 / V2.5-Turbo ≤2,500)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (v4 Series / V3-Turbo / V2.5-Turbo Only Resolution / Aspect_Ratio / Duration)",
+              "usage": "--settings '{\"resolution\":…,\"aspect_ratio\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v3-turbo",
+              "apiSuffix": "/wand/kling/text-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/text-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_kling_image_to_video",
+          "label": "Video API: wand/kling/image-to-video",
+          "generateMode": "image_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Reference material collection (must include prompt and first_frame; v4 supports middle_frame, and the last frame is optional (except for V3-Turbo); v4-flash only supports prompt / first_frame; element is only supported in V3 with ≤3; voice is only supported in V2.6 with ≤2; the image URL can be a local file, and v4 supports a single image ≤30MB)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"voice_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (No aspect_ratio for image generation; frame size follows the first frame)",
+              "usage": "--settings '{\"resolution\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v3-turbo",
+              "apiSuffix": "/wand/kling/image-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/image-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-v3-omni",
+      "route_key": "tencent:kling-video-v3-omni",
+      "display_name": "Kling-Video-V3-omni",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-V3-omni"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - With Audio - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - With Audio - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - With Audio - 4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Reference Video Available - No Sound - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Reference Video Available - No Sound - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Reference Video Available - No Sound - 4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - No Sound - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - No Sound - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - No Sound - 4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 122,
+      "tokenhub_release_at": "2026-02-05T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_omni_video",
+          "label": "Video API: wand/kling/omni-video",
+          "generateMode": "omni_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Multimodal reference material collection (V3-Omni / O1: Image / video URLs can be local files; images: jpg/jpeg/png ≤50MB; videos: mp4/mov ≤75MB; v4 / v4-flash: video URL ≤300MB / local mp4/mov ≤75MB; images ≤30MB, ≤10 images; reference videos ≤5 videos; subjects ≤7; voices ≤3 (v4-flash does not support middle_frame / last_frame / voice); total materials ≤15; can be referenced in the prompt using @image_1 / @video_1 / @element_1)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"voice_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "media"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output configuration (aspect_ratio is required when V3-Omni / O1 does not have a first frame, including reference video scenes; v4 / v4-flash also supports audio (native / original), but does not support multi_shot)",
+              "usage": "--settings '{\"resolution\":…,\"aspect_ratio\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v3-omni",
+              "apiSuffix": "/wand/kling/omni-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/omni-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-o1",
+      "route_key": "tencent:kling-video-o1",
+      "display_name": "Kling-Video-O1",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-O1"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Reference video available - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Reference video available – 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 123,
+      "tokenhub_release_at": "2025-12-01T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_omni_video",
+          "label": "Video API: wand/kling/omni-video",
+          "generateMode": "omni_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Multimodal reference material collection (V3-Omni / O1: Image / video URLs can be local files; images: jpg/jpeg/png ≤50MB; videos: mp4/mov ≤75MB; v4 / v4-flash: video URL ≤300MB / local mp4/mov ≤75MB; images ≤30MB, ≤10 images; reference videos ≤5 videos; subjects ≤7; voices ≤3 (v4-flash does not support middle_frame / last_frame / voice); total materials ≤15; can be referenced in the prompt using @image_1 / @video_1 / @element_1)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"voice_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "media"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output configuration (aspect_ratio is required when V3-Omni / O1 does not have a first frame, including reference video scenes; v4 / v4-flash also supports audio (native / original), but does not support multi_shot)",
+              "usage": "--settings '{\"resolution\":…,\"aspect_ratio\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-o1",
+              "apiSuffix": "/wand/kling/omni-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/omni-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-v2.6",
+      "route_key": "tencent:kling-video-v2.6",
+      "display_name": "Kling-Video-V2.6",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-V2.6"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With sound - With specified tone - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - No Specific Tone - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 124,
+      "tokenhub_release_at": "2025-12-03T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_text_to_video",
+          "label": "Video API: wand/kling/text-to-video",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (v4 series: English only ≤26,000 / Non-English only ≤11,000, mixed: English ÷ 26,000 + Non-English ÷ 11,000 ≤ 1; V3 ≤3,072 and supports multi-shot syntax; V3-Turbo / V2.6 / V2.5-Turbo ≤2,500)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (v4 Series / V3-Turbo / V2.5-Turbo Only Resolution / Aspect_Ratio / Duration)",
+              "usage": "--settings '{\"resolution\":…,\"aspect_ratio\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v2.6",
+              "apiSuffix": "/wand/kling/text-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/text-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_kling_image_to_video",
+          "label": "Video API: wand/kling/image-to-video",
+          "generateMode": "image_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Reference material collection (must include prompt and first_frame; v4 supports middle_frame, and the last frame is optional (except for V3-Turbo); v4-flash only supports prompt / first_frame; element is only supported in V3 with ≤3; voice is only supported in V2.6 with ≤2; the image URL can be a local file, and v4 supports a single image ≤30MB)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"voice_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (No aspect_ratio for image generation; frame size follows the first frame)",
+              "usage": "--settings '{\"resolution\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v2.6",
+              "apiSuffix": "/wand/kling/image-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/image-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-v2.5-turbo",
+      "route_key": "tencent:kling-video-v2.5-turbo",
+      "display_name": "Kling-Video-V2.5-turbo",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-V2.5-turbo"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 132,
+      "tokenhub_release_at": "2025-09-26T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_text_to_video",
+          "label": "Video API: wand/kling/text-to-video",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (v4 series: English only ≤26,000 / Non-English only ≤11,000, mixed: English ÷ 26,000 + Non-English ÷ 11,000 ≤ 1; V3 ≤3,072 and supports multi-shot syntax; V3-Turbo / V2.6 / V2.5-Turbo ≤2,500)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (v4 Series / V3-Turbo / V2.5-Turbo Only Resolution / Aspect_Ratio / Duration)",
+              "usage": "--settings '{\"resolution\":…,\"aspect_ratio\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v2.5-turbo",
+              "apiSuffix": "/wand/kling/text-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/text-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_kling_image_to_video",
+          "label": "Video API: wand/kling/image-to-video",
+          "generateMode": "image_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Reference material collection (must include prompt and first_frame; v4 supports middle_frame, and the last frame is optional (except for V3-Turbo); v4-flash only supports prompt / first_frame; element is only supported in V3 with ≤3; voice is only supported in V2.6 with ≤2; the image URL can be a local file, and v4 supports a single image ≤30MB)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"voice_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (No aspect_ratio for image generation; frame size follows the first frame)",
+              "usage": "--settings '{\"resolution\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v2.5-turbo",
+              "apiSuffix": "/wand/kling/image-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/image-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-image-o1",
+      "route_key": "tencent:kling-image-o1",
+      "display_name": "Kling-Image-o1",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "Kling-Image-o1"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Text-to-Image",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 148,
+      "tokenhub_release_at": "2025-12-01T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742",
+        "https://cloud.tencent.com/document/product/1823/138803"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_image_generation",
+          "label": "Image API: wand/kling-image/generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/138803"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Positive prompt (≤2500 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "negative_prompt",
+              "label": "Negative prompt",
+              "type": "string",
+              "required": false,
+              "description": "Negative prompt (≤2500 characters, text-to-image only)",
+              "usage": "--negative-prompt <string>"
+            },
+            {
+              "name": "image",
+              "label": "Image",
+              "type": "string",
+              "required": false,
+              "description": "Reference image (single image, URL, or local file; image generation will start upon upload)",
+              "usage": "--image <string>",
+              "widget": "image"
+            },
+            {
+              "name": "image_list",
+              "label": "Image list",
+              "type": "array",
+              "required": false,
+              "description": "List of Reference Images (up to 10, URLs or local files)",
+              "usage": "--image-list '[\"…\",\"…\"]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "element_list",
+              "label": "Element list",
+              "type": "array",
+              "required": false,
+              "description": "Main Reference List (Images + Main Items ≤ 10)",
+              "usage": "--element-list '[{\"element_id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect ratio (auto only for o1 / v3-omni and image_list is provided)",
+              "usage": "--aspect-ratio <16:9|9:16|1:1|4:3|3:4|3:2|2:3|21:9|auto>",
+              "choices": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "21:9",
+                "auto"
+              ]
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "description": "Resolution (default 1k; 4k only for v3-omni)",
+              "usage": "--resolution <1k|2k|4k>",
+              "choices": [
+                "1k",
+                "2k",
+                "4k"
+              ]
+            },
+            {
+              "name": "n",
+              "label": "N",
+              "type": "number",
+              "required": false,
+              "description": "Number of generations [1, 9] (default 1; invalid when result_type=series)",
+              "usage": "--n <number>"
+            },
+            {
+              "name": "watermark_info",
+              "label": "Watermark info",
+              "type": "object",
+              "required": false,
+              "description": "Watermark Result Switch",
+              "usage": "--watermark-info '{\"enabled\":…}'"
+            },
+            {
+              "name": "result_type",
+              "label": "Result type",
+              "type": "string",
+              "required": false,
+              "description": "Single Image / Image Series (default: single; series only for v3-omni)",
+              "usage": "--result-type <single|series>",
+              "choices": [
+                "single",
+                "series"
+              ]
+            },
+            {
+              "name": "series_amount",
+              "label": "Series amount",
+              "type": "string",
+              "required": false,
+              "description": "Number of images in a group: 2–9 or auto (default 4; only applies to result_type=series)",
+              "usage": "--series-amount <2|3|4|5|6|7|8|9|auto>",
+              "choices": [
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "auto"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "kling-image-o1",
+              "apiSuffix": "/wand/kling-image/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling-image/generation",
+                "kind": "image",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "negative_prompt",
+                  "target": "negative_prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "image",
+                  "target": "image",
+                  "type": "string"
+                },
+                {
+                  "source": "image_list",
+                  "target": "image_list",
+                  "type": "array"
+                },
+                {
+                  "source": "element_list",
+                  "target": "element_list",
+                  "type": "array"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "resolution",
+                  "target": "resolution",
+                  "type": "string"
+                },
+                {
+                  "source": "n",
+                  "target": "n",
+                  "type": "number"
+                },
+                {
+                  "source": "watermark_info",
+                  "target": "watermark_info",
+                  "type": "object"
+                },
+                {
+                  "source": "result_type",
+                  "target": "result_type",
+                  "type": "string"
+                },
+                {
+                  "source": "series_amount",
+                  "target": "series_amount",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-motion-control-v2.6",
+      "route_key": "tencent:kling-video-motion-control-v2.6",
+      "display_name": "Kling-Video-motion-control-v2.6",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-motion-control-v2.6"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 149,
+      "tokenhub_release_at": "2025-12-17T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_motion_control",
+          "label": "Video API: wand/kling/motion-control",
+          "generateMode": "motion_control",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Reference Material Collection (Must include type=image image and type=video action video. The image/video URLs can be local files. Video mp4/mov ≤75MB; element only v3.0 and maximum 1, must also provide id; prompt ≤2500)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "media"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": true,
+              "description": "Output Configuration (No duration; output duration follows the action video)",
+              "usage": "--settings '{\"character_orientation\":…,\"audio\":…,\"resolution\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-motion-control-v2.6",
+              "apiSuffix": "/wand/kling/motion-control",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/motion-control",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-image-v3",
+      "route_key": "tencent:kling-image-v3",
+      "display_name": "Kling-Image-v3",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "Kling-Image-v3"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Text-to-Image",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 153,
+      "tokenhub_release_at": "2026-02-05T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742",
+        "https://cloud.tencent.com/document/product/1823/138803"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_image_generation",
+          "label": "Image API: wand/kling-image/generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/138803"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Positive prompt (≤2500 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "negative_prompt",
+              "label": "Negative prompt",
+              "type": "string",
+              "required": false,
+              "description": "Negative prompt (≤2500 characters, text-to-image only)",
+              "usage": "--negative-prompt <string>"
+            },
+            {
+              "name": "image",
+              "label": "Image",
+              "type": "string",
+              "required": false,
+              "description": "Reference image (single image, URL, or local file; image generation will start upon upload)",
+              "usage": "--image <string>",
+              "widget": "image"
+            },
+            {
+              "name": "image_list",
+              "label": "Image list",
+              "type": "array",
+              "required": false,
+              "description": "List of Reference Images (up to 10, URLs or local files)",
+              "usage": "--image-list '[\"…\",\"…\"]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "element_list",
+              "label": "Element list",
+              "type": "array",
+              "required": false,
+              "description": "Main Reference List (Images + Main Items ≤ 10)",
+              "usage": "--element-list '[{\"element_id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect ratio (auto only for o1 / v3-omni and image_list is provided)",
+              "usage": "--aspect-ratio <16:9|9:16|1:1|4:3|3:4|3:2|2:3|21:9|auto>",
+              "choices": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "21:9",
+                "auto"
+              ]
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "description": "Resolution (default 1k; 4k only for v3-omni)",
+              "usage": "--resolution <1k|2k|4k>",
+              "choices": [
+                "1k",
+                "2k",
+                "4k"
+              ]
+            },
+            {
+              "name": "n",
+              "label": "N",
+              "type": "number",
+              "required": false,
+              "description": "Number of generations [1, 9] (default 1; invalid when result_type=series)",
+              "usage": "--n <number>"
+            },
+            {
+              "name": "watermark_info",
+              "label": "Watermark info",
+              "type": "object",
+              "required": false,
+              "description": "Watermark Result Switch",
+              "usage": "--watermark-info '{\"enabled\":…}'"
+            },
+            {
+              "name": "result_type",
+              "label": "Result type",
+              "type": "string",
+              "required": false,
+              "description": "Single Image / Image Series (default: single; series only for v3-omni)",
+              "usage": "--result-type <single|series>",
+              "choices": [
+                "single",
+                "series"
+              ]
+            },
+            {
+              "name": "series_amount",
+              "label": "Series amount",
+              "type": "string",
+              "required": false,
+              "description": "Number of images in a group: 2–9 or auto (default 4; only applies to result_type=series)",
+              "usage": "--series-amount <2|3|4|5|6|7|8|9|auto>",
+              "choices": [
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "auto"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "kling-image-v3",
+              "apiSuffix": "/wand/kling-image/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling-image/generation",
+                "kind": "image",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "negative_prompt",
+                  "target": "negative_prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "image",
+                  "target": "image",
+                  "type": "string"
+                },
+                {
+                  "source": "image_list",
+                  "target": "image_list",
+                  "type": "array"
+                },
+                {
+                  "source": "element_list",
+                  "target": "element_list",
+                  "type": "array"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "resolution",
+                  "target": "resolution",
+                  "type": "string"
+                },
+                {
+                  "source": "n",
+                  "target": "n",
+                  "type": "number"
+                },
+                {
+                  "source": "watermark_info",
+                  "target": "watermark_info",
+                  "type": "object"
+                },
+                {
+                  "source": "result_type",
+                  "target": "result_type",
+                  "type": "string"
+                },
+                {
+                  "source": "series_amount",
+                  "target": "series_amount",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-image-v3-omni",
+      "route_key": "tencent:kling-image-v3-omni",
+      "display_name": "Kling-Image-v3-omni",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "Kling-Image-v3-omni"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Text-to-Image",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Text-to-Image",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 155,
+      "tokenhub_release_at": "2026-02-05T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742",
+        "https://cloud.tencent.com/document/product/1823/138803"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_image_generation",
+          "label": "Image API: wand/kling-image/generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/138803"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Positive prompt (≤2500 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "negative_prompt",
+              "label": "Negative prompt",
+              "type": "string",
+              "required": false,
+              "description": "Negative prompt (≤2500 characters, text-to-image only)",
+              "usage": "--negative-prompt <string>"
+            },
+            {
+              "name": "image",
+              "label": "Image",
+              "type": "string",
+              "required": false,
+              "description": "Reference image (single image, URL, or local file; image generation will start upon upload)",
+              "usage": "--image <string>",
+              "widget": "image"
+            },
+            {
+              "name": "image_list",
+              "label": "Image list",
+              "type": "array",
+              "required": false,
+              "description": "List of Reference Images (up to 10, URLs or local files)",
+              "usage": "--image-list '[\"…\",\"…\"]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "element_list",
+              "label": "Element list",
+              "type": "array",
+              "required": false,
+              "description": "Main Reference List (Images + Main Items ≤ 10)",
+              "usage": "--element-list '[{\"element_id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect ratio (auto only for o1 / v3-omni and image_list is provided)",
+              "usage": "--aspect-ratio <16:9|9:16|1:1|4:3|3:4|3:2|2:3|21:9|auto>",
+              "choices": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "21:9",
+                "auto"
+              ]
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "description": "Resolution (default 1k; 4k only for v3-omni)",
+              "usage": "--resolution <1k|2k|4k>",
+              "choices": [
+                "1k",
+                "2k",
+                "4k"
+              ]
+            },
+            {
+              "name": "n",
+              "label": "N",
+              "type": "number",
+              "required": false,
+              "description": "Number of generations [1, 9] (default 1; invalid when result_type=series)",
+              "usage": "--n <number>"
+            },
+            {
+              "name": "watermark_info",
+              "label": "Watermark info",
+              "type": "object",
+              "required": false,
+              "description": "Watermark Result Switch",
+              "usage": "--watermark-info '{\"enabled\":…}'"
+            },
+            {
+              "name": "result_type",
+              "label": "Result type",
+              "type": "string",
+              "required": false,
+              "description": "Single Image / Image Series (default: single; series only for v3-omni)",
+              "usage": "--result-type <single|series>",
+              "choices": [
+                "single",
+                "series"
+              ]
+            },
+            {
+              "name": "series_amount",
+              "label": "Series amount",
+              "type": "string",
+              "required": false,
+              "description": "Number of images in a group: 2–9 or auto (default 4; only applies to result_type=series)",
+              "usage": "--series-amount <2|3|4|5|6|7|8|9|auto>",
+              "choices": [
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "auto"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "kling-image-v3-omni",
+              "apiSuffix": "/wand/kling-image/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling-image/generation",
+                "kind": "image",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "negative_prompt",
+                  "target": "negative_prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "image",
+                  "target": "image",
+                  "type": "string"
+                },
+                {
+                  "source": "image_list",
+                  "target": "image_list",
+                  "type": "array"
+                },
+                {
+                  "source": "element_list",
+                  "target": "element_list",
+                  "type": "array"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "resolution",
+                  "target": "resolution",
+                  "type": "string"
+                },
+                {
+                  "source": "n",
+                  "target": "n",
+                  "type": "number"
+                },
+                {
+                  "source": "watermark_info",
+                  "target": "watermark_info",
+                  "type": "object"
+                },
+                {
+                  "source": "result_type",
+                  "target": "result_type",
+                  "type": "string"
+                },
+                {
+                  "source": "series_amount",
+                  "target": "series_amount",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-motion-control-v3.0",
+      "route_key": "tencent:kling-video-motion-control-v3.0",
+      "display_name": "Kling-Video-motion-control-v3.0",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-motion-control-v3.0"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 167,
+      "tokenhub_release_at": "2026-03-05T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_motion_control",
+          "label": "Video API: wand/kling/motion-control",
+          "generateMode": "motion_control",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Reference Material Collection (Must include type=image image and type=video action video. The image/video URLs can be local files. Video mp4/mov ≤75MB; element only v3.0 and maximum 1, must also provide id; prompt ≤2500)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "media"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": true,
+              "description": "Output Configuration (No duration; output duration follows the action video)",
+              "usage": "--settings '{\"character_orientation\":…,\"audio\":…,\"resolution\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-motion-control-v3.0",
+              "apiSuffix": "/wand/kling/motion-control",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/motion-control",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-v4-flash",
+      "route_key": "tencent:kling-video-v4-flash",
+      "display_name": "Kling-Video-v4-flash",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 60000,
+        "min_duration_ms": 1000,
+        "resolutions": [
+          "720p",
+          "1080p"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": true,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-v4-flash"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "No Reference Video - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Reference video available - 720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 232,
+      "tokenhub_release_at": "2026-11-04T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_text_to_video",
+          "label": "Video API: wand/kling/text-to-video",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (v4 series: English only ≤26,000 / Non-English only ≤11,000, mixed: English ÷ 26,000 + Non-English ÷ 11,000 ≤ 1; V3 ≤3,072 and supports multi-shot syntax; V3-Turbo / V2.6 / V2.5-Turbo ≤2,500)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (v4 Series / V3-Turbo / V2.5-Turbo Only Resolution / Aspect_Ratio / Duration)",
+              "usage": "--settings '{\"resolution\":…,\"aspect_ratio\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v4-flash",
+              "apiSuffix": "/wand/kling/text-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/text-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_kling_image_to_video",
+          "label": "Video API: wand/kling/image-to-video",
+          "generateMode": "image_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Reference material collection (must include prompt and first_frame; v4 supports middle_frame, and the last frame is optional (except for V3-Turbo); v4-flash only supports prompt / first_frame; element is only supported in V3 with ≤3; voice is only supported in V2.6 with ≤2; the image URL can be a local file, and v4 supports a single image ≤30MB)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"voice_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output Configuration (No aspect_ratio for image generation; frame size follows the first frame)",
+              "usage": "--settings '{\"resolution\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v4-flash",
+              "apiSuffix": "/wand/kling/image-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/image-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_kling_omni_video",
+          "label": "Video API: wand/kling/omni-video",
+          "generateMode": "omni_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Multimodal reference material collection (V3-Omni / O1: Image / video URLs can be local files; images: jpg/jpeg/png ≤50MB; videos: mp4/mov ≤75MB; v4 / v4-flash: video URL ≤300MB / local mp4/mov ≤75MB; images ≤30MB, ≤10 images; reference videos ≤5 videos; subjects ≤7; voices ≤3 (v4-flash does not support middle_frame / last_frame / voice); total materials ≤15; can be referenced in the prompt using @image_1 / @video_1 / @element_1)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"voice_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "media"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output configuration (aspect_ratio is required when V3-Omni / O1 does not have a first frame, including reference video scenes; v4 / v4-flash also supports audio (native / original), but does not support multi_shot)",
+              "usage": "--settings '{\"resolution\":…,\"aspect_ratio\":…,\"duration\":…,\"multi_shot\":…,\"audio\":…,\"dynamic_range\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Configure for Universal",
+              "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v4-flash",
+              "apiSuffix": "/wand/kling/omni-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling/omni-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-image-v4",
+      "route_key": "tencent:kling-image-v4",
+      "display_name": "Kling-Image-v4",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "Kling-Image-v4"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Single Graphic",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Single Graphic",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Single Graphic",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 255,
+      "tokenhub_release_at": "2026-11-17T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/138803"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_image_image_generation",
+          "label": "Image API: wand/kling-image/image-generation",
+          "generateMode": "image_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/138803"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Collection of reference materials (must contain at least one type=prompt element; the total number of refer_image images and element bodies must be ≤10; url supports public network URLs or local files (jpg/jpeg/png ≤30MB, width and height ≥300px, aspect ratio 2:5~5:2, local files converted to Base64); once an ID is assigned to the material, it can be referenced in the prompt using @id)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"element_id\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Output settings (default: single / 2k / auto)",
+              "usage": "--settings '{\"result_type\":…,\"n\":…,\"series_amount\":…,\"resolution\":…,\"aspect_ratio\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "General Configuration (callback_url / external_task_id are not supported yet. Please do not pass them.)",
+              "usage": "--options '{\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "kling-image-v4",
+              "apiSuffix": "/wand/kling/image-generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling-image/image-generation",
+                "kind": "image",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-image-v4-long",
+      "route_key": "tencent:kling-image-v4-long",
+      "display_name": "Kling-Image-v4-long",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "Kling-Image-v4-long"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Long Image • Web Design - 1K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Long Image • Web Design - 2K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Long Image • E-commerce Details Page – Short – 1K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Long Image • E-commerce Details Page – Short – 2K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Long Image – E-commerce Details Page – Medium – 1K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Long Image • E-commerce Details Page - Medium - 2K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Long Image – E-commerce Details Page – Long – 1K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Long Image – E-commerce Product Detail Page – Long – 2K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 270,
+      "tokenhub_release_at": "2026-11-17T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/138803"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_kling_image_long_image_generation",
+          "label": "Image API: wand/kling-image/long-image-generation",
+          "generateMode": "image_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/138803"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Reference asset collection (not empty, and must contain at least one type=prompt element; element is not supported; for ecommerce, use refer_image to upload 1–3 product images; for webpage, use style_refer_image for style images and subject_refer_image for subject images; URL supports public network URLs or local files (jpg/jpeg/png ≤30MB, width and height ≥300px, aspect ratio 2:5–5:2); after setting an ID for the asset, it can be referenced in the prompt using @id)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"id\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": true,
+              "description": "Output settings (Select \"E-commerce Product Page\" or \"Web Design\" for the skill)",
+              "usage": "--settings '{\"skill\":…,\"length\":…,\"resolution\":…}'"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "General Configuration (callback_url / external_task_id are not supported yet. Please do not pass them.)",
+              "usage": "--options '{\"watermark_info\":{\"enabled\":…}}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "kling-image-v4-long",
+              "apiSuffix": "/wand/kling/long-image-generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/kling-image/long-image-generation",
+                "kind": "image",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-effects",
+      "route_key": "tencent:kling-video-effects",
+      "display_name": "Kling-Video-effects",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-effects"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 286,
+      "tokenhub_release_at": "2025-03-05T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-effects",
+              "apiSuffix": "/video/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kling",
+      "model_name": "kling-video-v4.5-preview",
+      "route_key": "tencent:kling-video-v4.5-preview",
+      "display_name": "Kling-Video-v4.5-preview",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 60000,
+        "min_duration_ms": 1000,
+        "resolutions": [
+          "720p",
+          "1080p"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3"
+        ],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": true,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Kling-Video-v4.5-preview"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "480P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 288,
+      "tokenhub_release_at": "2026-12-14T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135742"
+      ],
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135742"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 1,
+              "maximum": 60
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3"
+              ]
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "kling-video-v4.5-preview",
+              "apiSuffix": "/video/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

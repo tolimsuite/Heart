@@ -1,0 +1,1612 @@
+{
+  "version": "v1",
+  "provider": "tencent",
+  "vendor": "tripo",
+  "models": [
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-p2",
+      "route_key": "tencent:tripo-3d-p2",
+      "display_name": "Tripo-3D-P2",
+      "modality": "3d",
+      "task": "3d_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_generation"
+        ],
+        "display_name_old": "Tripo-3D-P2"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "100-130",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 72,
+      "tokenhub_release_at": "2026-10-15T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/137074"
+      ],
+      "capability_definitions": [
+        {
+          "code": "3d_generation",
+          "label": "3D Generation",
+          "generateMode": "3d_generation",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/137074"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-p2",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-3.5",
+      "route_key": "tencent:tripo-3d-3.5",
+      "display_name": "Tripo-3D-3.5",
+      "modality": "3d",
+      "task": "3d_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_generation"
+        ],
+        "display_name_old": "Tripo-3D-3.5"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "30-40",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 73,
+      "tokenhub_release_at": "2026-12-04T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/130055"
+      ],
+      "capability_definitions": [
+        {
+          "code": "3d_generation",
+          "label": "3D Generation",
+          "generateMode": "3d_generation",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/130055"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-3.5",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-3.1",
+      "route_key": "tencent:tripo-3d-3.1",
+      "display_name": "Tripo-3D-3.1",
+      "modality": "3d",
+      "task": "3d_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_generation"
+        ],
+        "display_name_old": "Tripo-3D-3.1"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "10～95",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 74,
+      "tokenhub_release_at": "2026-07-13T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/137074"
+      ],
+      "capability_definitions": [
+        {
+          "code": "3d_generation",
+          "label": "3D Generation",
+          "generateMode": "3d_generation",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/137074"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-3.1",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-smartsegment",
+      "route_key": "tencent:tripo-3d-smartsegment",
+      "display_name": "Tripo-3D-SmartSegment",
+      "modality": "3d",
+      "task": "3d_edit",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_editing"
+        ],
+        "display_name_old": "Tripo-3D-SmartSegment"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "55-85",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 75,
+      "tokenhub_release_at": "2026-11-30T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/141624"
+      ],
+      "capability_definitions": [
+        {
+          "code": "3d_edit",
+          "label": "3D Edit",
+          "generateMode": "3d_edit",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/141624"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-smartsegment",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-uv",
+      "route_key": "tencent:tripo-3d-uv",
+      "display_name": "Tripo-3D-UV",
+      "modality": "3d",
+      "task": "3d_texture",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_texture_uv"
+        ],
+        "display_name_old": "Tripo-3D-UV"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "20",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 76,
+      "tokenhub_release_at": "2026-11-30T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [],
+      "capability_definitions": [
+        {
+          "code": "3d_texture",
+          "label": "3D Texture",
+          "generateMode": "3d_texture",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-uv",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-texture",
+      "route_key": "tencent:tripo-3d-texture",
+      "display_name": "Tripo-3D-Texture",
+      "modality": "3d",
+      "task": "3d_texture",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_texture_uv"
+        ],
+        "display_name_old": "Tripo-3D-Texture"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "10-30",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 77,
+      "tokenhub_release_at": "2026-11-25T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/141533"
+      ],
+      "capability_definitions": [
+        {
+          "code": "3d_texture",
+          "label": "3D Texture",
+          "generateMode": "3d_texture",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/141533"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-texture",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-retopology",
+      "route_key": "tencent:tripo-3d-retopology",
+      "display_name": "Tripo-3D-Retopology",
+      "modality": "3d",
+      "task": "3d_edit",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_editing"
+        ],
+        "display_name_old": "Tripo-3D-Retopology"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "10-40",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 78,
+      "tokenhub_release_at": "2026-11-20T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/141213"
+      ],
+      "capability_definitions": [
+        {
+          "code": "3d_edit",
+          "label": "3D Edit",
+          "generateMode": "3d_edit",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/141213"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-retopology",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-rigging-check",
+      "route_key": "tencent:tripo-3d-rigging-check",
+      "display_name": "Tripo-3D-Rigging-Check",
+      "modality": "3d",
+      "task": "3d_animation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_animation"
+        ],
+        "display_name_old": "Tripo-3D-Rigging-Check"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "0",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 79,
+      "tokenhub_release_at": "2026-08-25T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/137073"
+      ],
+      "capability_definitions": [
+        {
+          "code": "3d_animation",
+          "label": "3D Animation",
+          "generateMode": "3d_animation",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/137073"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-rigging-check",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-rigging",
+      "route_key": "tencent:tripo-3d-rigging",
+      "display_name": "Tripo-3D-Rigging",
+      "modality": "3d",
+      "task": "3d_animation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_animation"
+        ],
+        "display_name_old": "Tripo-3D-Rigging"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "25",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 80,
+      "tokenhub_release_at": "2026-08-25T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/137072"
+      ],
+      "capability_definitions": [
+        {
+          "code": "3d_animation",
+          "label": "3D Animation",
+          "generateMode": "3d_animation",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/137072"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-rigging",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-animation",
+      "route_key": "tencent:tripo-3d-animation",
+      "display_name": "Tripo-3D-Animation",
+      "modality": "3d",
+      "task": "3d_animation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_animation"
+        ],
+        "display_name_old": "Tripo-3D-Animation"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "10",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 81,
+      "tokenhub_release_at": "2026-08-25T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/137071"
+      ],
+      "capability_definitions": [
+        {
+          "code": "3d_animation",
+          "label": "3D Animation",
+          "generateMode": "3d_animation",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/137071"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-animation",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-format",
+      "route_key": "tencent:tripo-3d-format",
+      "display_name": "Tripo-3D-Format",
+      "modality": "3d",
+      "task": "3d_edit",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_editing"
+        ],
+        "display_name_old": "Tripo-3D-Format"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Tiered",
+            "name": "Basic",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "5",
+                "price_unit": "credits per call"
+              }
+            ]
+          },
+          {
+            "type": "Tiered",
+            "name": "Premium",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "10",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 82,
+      "tokenhub_release_at": "2026-08-25T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/137070"
+      ],
+      "capability_definitions": [
+        {
+          "code": "3d_edit",
+          "label": "3D Edit",
+          "generateMode": "3d_edit",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/137070"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-format",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "tripo",
+      "model_name": "tripo-3d-p1",
+      "route_key": "tencent:tripo-3d-p1",
+      "display_name": "Tripo-3D-P1",
+      "modality": "3d",
+      "task": "3d_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "3d"
+        ],
+        "concurrency": 3,
+        "tokenhub_features": [
+          "3d_generation"
+        ],
+        "display_name_old": "Tripo-3D-P1"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "CREDIT",
+            "items": [
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "30～70",
+                "price_unit": "credits per call"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 3
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 83,
+      "tokenhub_release_at": "2026-07-13T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/137074"
+      ],
+      "capability_definitions": [
+        {
+          "code": "3d_generation",
+          "label": "3D Generation",
+          "generateMode": "3d_generation",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/137074"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-3d",
+              "upstreamModel": "tripo-3d-p1",
+              "apiSuffix": "/3d/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

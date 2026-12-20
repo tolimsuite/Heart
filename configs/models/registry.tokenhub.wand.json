@@ -1,0 +1,3089 @@
+{
+  "version": "v1",
+  "provider": "tencent",
+  "vendor": "wand",
+  "models": [
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-previs-1.0-pro",
+      "route_key": "tencent:wand-vega-previs-1.0-pro",
+      "display_name": "WAND-Vega-Previs-1.0-pro",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "concurrency": 10,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "WAND-Vega-Previs-1.0-pro"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "70",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "7",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "350",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Write Cache (1h)",
+                "price_name": "WriteCache1Hour",
+                "price": "87.5",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Prompt Understanding and Plan Execution",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Cloud-based White Model Rendering",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 10
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 16,
+      "tokenhub_release_at": "2026-11-23T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/141292"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_videos_previs",
+          "label": "Video API: wand/videos/previs",
+          "generateMode": "previs_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/141292"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Multimodal input (at least 1 type=text element; asset address is only a public network URL, Base64 inline is not supported for now)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"image_url\":…,\"blender_url\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Generate Settings",
+              "usage": "--settings '{\"aspect_ratio\":…,\"previous_task_id\":…}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "wand-vega-previs-1.0-pro",
+              "apiSuffix": "/wand/videos/previs",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/videos/previs",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-previs-1.0-flash",
+      "route_key": "tencent:wand-vega-previs-1.0-flash",
+      "display_name": "WAND-Vega-Previs-1.0-flash",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "concurrency": 10,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "WAND-Vega-Previs-1.0-flash"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "14",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Write Cache (1h)",
+                "price_name": "WriteCache1Hour",
+                "price": "28",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.7",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "70",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Prompt Understanding and Plan Execution",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Cloud-based White Model Rendering",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 10
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 17,
+      "tokenhub_release_at": "2026-11-23T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/141292"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_videos_previs",
+          "label": "Video API: wand/videos/previs",
+          "generateMode": "previs_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/141292"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Multimodal input (at least 1 type=text element; asset address is only a public network URL, Base64 inline is not supported for now)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"image_url\":…,\"blender_url\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Generate Settings",
+              "usage": "--settings '{\"aspect_ratio\":…,\"previous_task_id\":…}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "wand-vega-previs-1.0-flash",
+              "apiSuffix": "/wand/videos/previs",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/videos/previs",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-asr-v1",
+      "route_key": "tencent:wand-asr-v1",
+      "display_name": "WAND-ASR-V1",
+      "modality": "audio",
+      "task": "speech_recognition",
+      "availability": "always_on",
+      "status": "active",
+      "priority": 100,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "audio",
+          "video"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "supports_timestamps": true,
+        "supports_sync": true,
+        "supports_async": true,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "speech_recognition"
+        ],
+        "display_name_old": "WAND-ASR-V1"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "-",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#voice-generation-price-section"
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 116,
+      "tokenhub_release_at": "2025-01-01T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135791",
+        "https://cloud.tencent.com/document/product/1823/135792",
+        "https://cloud.tencent.com/document/product/1823/135793",
+        "https://cloud.tencent.com/document/product/1823/135794"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_asrproxy_sync_transcribe",
+          "label": "Audio API: wand/asrproxy/sync_transcribe",
+          "generateMode": "speech_to_text",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135791",
+            "https://cloud.tencent.com/document/product/1823/135792",
+            "https://cloud.tencent.com/document/product/1823/135793",
+            "https://cloud.tencent.com/document/product/1823/135794"
+          ],
+          "parameters": [
+            {
+              "name": "input_url",
+              "label": "Input url",
+              "type": "string",
+              "required": false,
+              "description": "Public network URL for audio and video files (≤100MB / ≤30 minutes; at least one of them must be transmitted with data; when both are transmitted simultaneously, data takes precedence, and this field will not be sent)",
+              "usage": "--input-url <string>",
+              "widget": "media"
+            },
+            {
+              "name": "data",
+              "label": "Data",
+              "type": "string",
+              "required": false,
+              "description": "Audio Base64 (local files can be sent, ≤75MB; at least one of input_url must be sent; when both are sent, this field takes precedence, and input_url will not be sent)",
+              "usage": "--data <string>",
+              "widget": "media"
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "type": "string",
+              "required": false,
+              "description": "Language identification (e.g., zh/en; auto-detect if not specified)",
+              "usage": "--source <string>"
+            },
+            {
+              "name": "voice_encode_format",
+              "label": "Voice encode format",
+              "type": "string",
+              "required": false,
+              "description": "Audio encoding (default: auto; the drop-down list shows the values listed in the document; for other encodings, please use --body for direct upload)",
+              "usage": "--voice-encode-format <auto|pcm|wav|ogg|mp3>",
+              "choices": [
+                "auto",
+                "pcm",
+                "wav",
+                "ogg",
+                "mp3"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-audio",
+              "upstreamModel": "wand-asr-v1",
+              "apiSuffix": "/wand/asrproxy/sync_transcribe",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/asrproxy/sync_transcribe",
+                "kind": "audio",
+                "sync": true
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "input_url",
+                  "target": "input_url",
+                  "type": "string"
+                },
+                {
+                  "source": "data",
+                  "target": "data",
+                  "type": "string"
+                },
+                {
+                  "source": "source",
+                  "target": "source",
+                  "type": "string"
+                },
+                {
+                  "source": "voice_encode_format",
+                  "target": "voice_encode_format",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_asrproxy_async_create",
+          "label": "Audio API: wand/asrproxy/async_create",
+          "generateMode": "speech_to_text",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135791",
+            "https://cloud.tencent.com/document/product/1823/135792",
+            "https://cloud.tencent.com/document/product/1823/135793",
+            "https://cloud.tencent.com/document/product/1823/135794"
+          ],
+          "parameters": [
+            {
+              "name": "input_url",
+              "label": "Input url",
+              "type": "string",
+              "required": true,
+              "description": "Public network URL for audio and video files (≤10 hours / 10GB)",
+              "usage": "--input-url <string>",
+              "widget": "media"
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "type": "string",
+              "required": false,
+              "description": "Language identification (e.g., zh/en; auto-detect if not specified)",
+              "usage": "--source <string>"
+            },
+            {
+              "name": "subtitle_format",
+              "label": "Subtitle format",
+              "type": "string",
+              "required": false,
+              "description": "Subtitle format (default srt)",
+              "usage": "--subtitle-format <srt|vtt>",
+              "choices": [
+                "srt",
+                "vtt"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-audio",
+              "upstreamModel": "wand-asr-v1",
+              "apiSuffix": "/wand/asrproxy/async_create",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/asrproxy/async_create",
+                "kind": "audio",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "input_url",
+                  "target": "input_url",
+                  "type": "string"
+                },
+                {
+                  "source": "source",
+                  "target": "source",
+                  "type": "string"
+                },
+                {
+                  "source": "subtitle_format",
+                  "target": "subtitle_format",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-dubbing-clone-v2",
+      "route_key": "tencent:wand-dubbing-clone-v2",
+      "display_name": "WAND-Dubbing-Clone-v2",
+      "modality": "audio",
+      "task": "dubbing",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "audio"
+        ],
+        "output_modalities": [
+          "audio"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "dubbing"
+        ],
+        "display_name_old": "WAND-Dubbing-Clone-v2"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "720P and below",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "2K and above",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#voice-generation-price-section"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 117,
+      "tokenhub_release_at": "2026-07-30T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135800"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_dubbing_async_generation",
+          "label": "Audio API: wand/dubbing/async_generation",
+          "generateMode": "dubbing",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135800"
+          ],
+          "parameters": [
+            {
+              "name": "input_url",
+              "label": "Input url",
+              "type": "string",
+              "required": true,
+              "description": "Video to be dubbed (URL or local file; mp4/mov/m4v, ≤45 minutes; local file ≤75MB, URL ≤1GB)",
+              "usage": "--input-url <string>",
+              "widget": "media"
+            },
+            {
+              "name": "src_language",
+              "label": "Src language",
+              "type": "string",
+              "required": false,
+              "description": "Source language (default zh; see the appendix of the document for 33 languages, Hungarian is hun)",
+              "usage": "--src-language <zh|en|ja|de|fr|ko|ru|uk|pt|it|es|id|nl|tr|fil|ms|el|fi|hr|sk|pl|sv|hi|bg|ro|ar|cs|da|ta|hun|vi|th|yue>",
+              "choices": [
+                "zh",
+                "en",
+                "ja",
+                "de",
+                "fr",
+                "ko",
+                "ru",
+                "uk",
+                "pt",
+                "it",
+                "es",
+                "id",
+                "nl",
+                "tr",
+                "fil",
+                "ms",
+                "el",
+                "fi",
+                "hr",
+                "sk",
+                "pl",
+                "sv",
+                "hi",
+                "bg",
+                "ro",
+                "ar",
+                "cs",
+                "da",
+                "ta",
+                "hun",
+                "vi",
+                "th",
+                "yue"
+              ]
+            },
+            {
+              "name": "dst_language",
+              "label": "Dst language",
+              "type": "string",
+              "required": false,
+              "description": "Target language (default en; 33 languages are listed in the appendix of the document, Hungarian is hun)",
+              "usage": "--dst-language <zh|en|ja|de|fr|ko|ru|uk|pt|it|es|id|nl|tr|fil|ms|el|fi|hr|sk|pl|sv|hi|bg|ro|ar|cs|da|ta|hun|vi|th|yue>",
+              "choices": [
+                "zh",
+                "en",
+                "ja",
+                "de",
+                "fr",
+                "ko",
+                "ru",
+                "uk",
+                "pt",
+                "it",
+                "es",
+                "id",
+                "nl",
+                "tr",
+                "fil",
+                "ms",
+                "el",
+                "fi",
+                "hr",
+                "sk",
+                "pl",
+                "sv",
+                "hi",
+                "bg",
+                "ro",
+                "ar",
+                "cs",
+                "da",
+                "ta",
+                "hun",
+                "vi",
+                "th",
+                "yue"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-audio",
+              "upstreamModel": "wand-dubbing-clone-v2",
+              "apiSuffix": "/wand/dubbing/async_generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/dubbing/async_generation",
+                "kind": "audio",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "input_url",
+                  "target": "input_url",
+                  "type": "string"
+                },
+                {
+                  "source": "src_language",
+                  "target": "src_language",
+                  "type": "string"
+                },
+                {
+                  "source": "dst_language",
+                  "target": "dst_language",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-dubbing-clone-v1",
+      "route_key": "tencent:wand-dubbing-clone-v1",
+      "display_name": "WAND-Dubbing-Clone-v1",
+      "modality": "audio",
+      "task": "dubbing",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "audio"
+        ],
+        "output_modalities": [
+          "audio"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "dubbing"
+        ],
+        "display_name_old": "WAND-Dubbing-Clone-v1"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "720P and below",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "2K and above",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#voice-generation-price-section"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 125,
+      "tokenhub_release_at": "2025-09-16T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135800"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_dubbing_async_generation",
+          "label": "Audio API: wand/dubbing/async_generation",
+          "generateMode": "dubbing",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135800"
+          ],
+          "parameters": [
+            {
+              "name": "input_url",
+              "label": "Input url",
+              "type": "string",
+              "required": true,
+              "description": "Video to be dubbed (URL or local file; mp4/mov/m4v, ≤45 minutes; local file ≤75MB, URL ≤1GB)",
+              "usage": "--input-url <string>",
+              "widget": "media"
+            },
+            {
+              "name": "src_language",
+              "label": "Src language",
+              "type": "string",
+              "required": false,
+              "description": "Source language (default zh; see the appendix of the document for 33 languages, Hungarian is hun)",
+              "usage": "--src-language <zh|en|ja|de|fr|ko|ru|uk|pt|it|es|id|nl|tr|fil|ms|el|fi|hr|sk|pl|sv|hi|bg|ro|ar|cs|da|ta|hun|vi|th|yue>",
+              "choices": [
+                "zh",
+                "en",
+                "ja",
+                "de",
+                "fr",
+                "ko",
+                "ru",
+                "uk",
+                "pt",
+                "it",
+                "es",
+                "id",
+                "nl",
+                "tr",
+                "fil",
+                "ms",
+                "el",
+                "fi",
+                "hr",
+                "sk",
+                "pl",
+                "sv",
+                "hi",
+                "bg",
+                "ro",
+                "ar",
+                "cs",
+                "da",
+                "ta",
+                "hun",
+                "vi",
+                "th",
+                "yue"
+              ]
+            },
+            {
+              "name": "dst_language",
+              "label": "Dst language",
+              "type": "string",
+              "required": false,
+              "description": "Target language (default en; 33 languages are listed in the appendix of the document, Hungarian is hun)",
+              "usage": "--dst-language <zh|en|ja|de|fr|ko|ru|uk|pt|it|es|id|nl|tr|fil|ms|el|fi|hr|sk|pl|sv|hi|bg|ro|ar|cs|da|ta|hun|vi|th|yue>",
+              "choices": [
+                "zh",
+                "en",
+                "ja",
+                "de",
+                "fr",
+                "ko",
+                "ru",
+                "uk",
+                "pt",
+                "it",
+                "es",
+                "id",
+                "nl",
+                "tr",
+                "fil",
+                "ms",
+                "el",
+                "fi",
+                "hr",
+                "sk",
+                "pl",
+                "sv",
+                "hi",
+                "bg",
+                "ro",
+                "ar",
+                "cs",
+                "da",
+                "ta",
+                "hun",
+                "vi",
+                "th",
+                "yue"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-audio",
+              "upstreamModel": "wand-dubbing-clone-v1",
+              "apiSuffix": "/wand/dubbing/async_generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/dubbing/async_generation",
+                "kind": "audio",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "input_url",
+                  "target": "input_url",
+                  "type": "string"
+                },
+                {
+                  "source": "src_language",
+                  "target": "src_language",
+                  "type": "string"
+                },
+                {
+                  "source": "dst_language",
+                  "target": "dst_language",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-image-lite",
+      "route_key": "tencent:wand-vega-image-lite",
+      "display_name": "WAND-Vega-Image-1.0-Lite",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "WAND-Vega-Image-1.0-Lite"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "2K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 140,
+      "tokenhub_release_at": "2026-08-28T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/137203"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_vega_images_generations",
+          "label": "Image API: wand/vega-images/generations",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/137203"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Text prompt (≤8192 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "array",
+              "required": false,
+              "description": "Multimodal input (image-to-image/reference image, 0–10 images, URL or local file, single image ≤20 MB)",
+              "usage": "--input '[{\"content\":[{\"type\":…,\"image_url\":…}]}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false,
+              "description": "Output size, width x height",
+              "usage": "--size <string>"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "wand-vega-image-lite",
+              "apiSuffix": "/wand/vega-images/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/vega-images/generations",
+                "kind": "image",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "input",
+                  "target": "input",
+                  "type": "array"
+                },
+                {
+                  "source": "size",
+                  "target": "size",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-image-flash",
+      "route_key": "tencent:wand-vega-image-flash",
+      "display_name": "WAND-Vega-Image-1.0-Flash",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "WAND-Vega-Image-1.0-Flash"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "2K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 141,
+      "tokenhub_release_at": "2026-08-28T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/137203"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_vega_images_generations",
+          "label": "Image API: wand/vega-images/generations",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/137203"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Text prompt (≤8192 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "array",
+              "required": false,
+              "description": "Multimodal input (image-to-image/reference image, 0–10 images, URL or local file, single image ≤20 MB)",
+              "usage": "--input '[{\"content\":[{\"type\":…,\"image_url\":…}]}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false,
+              "description": "Output size, width x height",
+              "usage": "--size <string>"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "wand-vega-image-flash",
+              "apiSuffix": "/wand/vega-images/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/vega-images/generations",
+                "kind": "image",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "input",
+                  "target": "input",
+                  "type": "array"
+                },
+                {
+                  "source": "size",
+                  "target": "size",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-image-pro",
+      "route_key": "tencent:wand-vega-image-pro",
+      "display_name": "WAND-Vega-Image-1.0-Pro",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "WAND-Vega-Image-1.0-Pro"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "2K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 142,
+      "tokenhub_release_at": "2026-08-28T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/137203"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_vega_images_generations",
+          "label": "Image API: wand/vega-images/generations",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/137203"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Text prompt (≤8192 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "array",
+              "required": false,
+              "description": "Multimodal input (image-to-image/reference image, 0–10 images, URL or local file, single image ≤20 MB)",
+              "usage": "--input '[{\"content\":[{\"type\":…,\"image_url\":…}]}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false,
+              "description": "Output size, width x height",
+              "usage": "--size <string>"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "wand-vega-image-pro",
+              "apiSuffix": "/wand/vega-images/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/vega-images/generations",
+                "kind": "image",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "input",
+                  "target": "input",
+                  "type": "array"
+                },
+                {
+                  "source": "size",
+                  "target": "size",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-video-1.0-lite",
+      "route_key": "tencent:wand-vega-video-1.0-lite",
+      "display_name": "WAND-Vega-Video-1.0-Lite",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "WAND-Vega-Video-1.0-Lite"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "768P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "2K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "480P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 146,
+      "tokenhub_release_at": "2026-09-16T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/138195"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_vega_videos_tasks",
+          "label": "Video API: wand/vega-videos/tasks",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/138195"
+          ],
+          "parameters": [
+            {
+              "name": "content",
+              "label": "Content",
+              "type": "array",
+              "required": true,
+              "description": "Multimodal input (at least 1 text block; images and audio can be uploaded as local files and automatically inlined as data URLs (audio must be 2–15 seconds); video assets only as public URLs)",
+              "usage": "--content '[{\"type\":…,\"text\":…,\"image_url\":{\"url\":…},\"video_url\":{\"url\":…},\"audio_url\":{\"url\":…},\"role\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "description": "Sharpness",
+              "usage": "--resolution <768P|1080P|2K|4K>",
+              "choices": [
+                "768P",
+                "1080P",
+                "2K",
+                "4K"
+              ]
+            },
+            {
+              "name": "ratio",
+              "label": "Ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect ratio (default: adaptive, determined by the model or asset)",
+              "usage": "--ratio <21:9|16:9|4:3|1:1|3:4|9:16|adaptive>",
+              "choices": [
+                "21:9",
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16",
+                "adaptive"
+              ]
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": false,
+              "description": "Duration: 4–15 seconds (default: 5)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "options",
+              "label": "Options",
+              "type": "object",
+              "required": false,
+              "description": "Advanced Extended Parameters",
+              "usage": "--options '{\"return_last_frame\":…}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "wand-vega-video-1.0-lite",
+              "apiSuffix": "/wand/vega-videos/tasks",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/vega-videos/tasks",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "content",
+                  "target": "content",
+                  "type": "array"
+                },
+                {
+                  "source": "resolution",
+                  "target": "resolution",
+                  "type": "string"
+                },
+                {
+                  "source": "ratio",
+                  "target": "ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "options",
+                  "target": "options",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-dubbing-sts-v1",
+      "route_key": "tencent:wand-dubbing-sts-v1",
+      "display_name": "WAND-Dubbing-STS-v1",
+      "modality": "audio",
+      "task": "dubbing",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "audio"
+        ],
+        "output_modalities": [
+          "audio"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "dubbing"
+        ],
+        "display_name_old": "WAND-Dubbing-STS-v1"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "-",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#voice-generation-price-section"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 183,
+      "tokenhub_release_at": "2026-08-27T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [],
+      "capability_definitions": [
+        {
+          "code": "dubbing",
+          "label": "Audio dubbing",
+          "generateMode": "dubbing",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "audioUrl",
+              "label": "Audio URL",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "targetLanguage",
+              "label": "Target language",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-audio",
+              "upstreamModel": "wand-dubbing-sts-v1",
+              "apiSuffix": "/audio/dubbing",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-image-1.5-pro",
+      "route_key": "tencent:wand-vega-image-1.5-pro",
+      "display_name": "WAND-Vega-Image-1.5-Pro",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "WAND-Vega-Image-1.5-Pro"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "2K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 201,
+      "tokenhub_release_at": "2026-09-23T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/137203"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_vega_images_generations",
+          "label": "Image API: wand/vega-images/generations",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/137203"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Text prompt (≤8192 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "array",
+              "required": false,
+              "description": "Multimodal input (image-to-image/reference image, 0–10 images, URL or local file, single image ≤20 MB)",
+              "usage": "--input '[{\"content\":[{\"type\":…,\"image_url\":…}]}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false,
+              "description": "Output size, width x height",
+              "usage": "--size <string>"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "wand-vega-image-1.5-pro",
+              "apiSuffix": "/wand/vega-images/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/vega-images/generations",
+                "kind": "image",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "input",
+                  "target": "input",
+                  "type": "array"
+                },
+                {
+                  "source": "size",
+                  "target": "size",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-video-1.5-lite",
+      "route_key": "tencent:wand-vega-video-1.5-lite",
+      "display_name": "WAND-Vega-Video-1.5-Lite",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "WAND-Vega-Video-1.5-Lite"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "480P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "2K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "4K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 227,
+      "tokenhub_release_at": "2026-10-26T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/138195"
+      ],
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/138195"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "wand-vega-video-1.5-lite",
+              "apiSuffix": "/video/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-previs-1.0-lite",
+      "route_key": "tencent:wand-vega-previs-1.0-lite",
+      "display_name": "WAND-Vega-Previs-1.0-lite",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "concurrency": 10,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "WAND-Vega-Previs-1.0-lite"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "0.7",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Write Cache (1h)",
+                "price_name": "WriteCache1Hour",
+                "price": "1.4",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.07",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "3.5",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Prompt Understanding and Plan Execution",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Cloud-based White Model Rendering",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 10
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 251,
+      "tokenhub_release_at": "2026-11-23T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/141292"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_videos_previs",
+          "label": "Video API: wand/videos/previs",
+          "generateMode": "previs_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/141292"
+          ],
+          "parameters": [
+            {
+              "name": "contents",
+              "label": "Contents",
+              "type": "array",
+              "required": true,
+              "description": "Multimodal input (at least 1 type=text element; asset address is only a public network URL, Base64 inline is not supported for now)",
+              "usage": "--contents '[{\"type\":…,\"text\":…,\"url\":…,\"image_url\":…,\"blender_url\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "settings",
+              "label": "Settings",
+              "type": "object",
+              "required": false,
+              "description": "Generate Settings",
+              "usage": "--settings '{\"aspect_ratio\":…,\"previous_task_id\":…}'"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "wand-vega-previs-1.0-lite",
+              "apiSuffix": "/wand/videos/previs",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/videos/previs",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "contents",
+                  "target": "contents",
+                  "type": "array"
+                },
+                {
+                  "source": "settings",
+                  "target": "settings",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-motion-1.0-lite",
+      "route_key": "tencent:wand-vega-motion-1.0-lite",
+      "display_name": "WAND-Vega-Motion-1.0-Lite",
+      "modality": "video",
+      "task": "motion_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "concurrency": 5,
+        "tokenhub_features": [
+          "motion_generation"
+        ],
+        "display_name_old": "WAND-Vega-Motion-1.0-Lite"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 278,
+      "tokenhub_release_at": "2026-12-03T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/142059"
+      ],
+      "capability_definitions": [
+        {
+          "code": "motion_generation",
+          "label": "Motion Generation",
+          "generateMode": "motion_generation",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/142059"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "imageUrl",
+              "label": "Image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "wand-vega-motion-1.0-lite",
+              "apiSuffix": "/video/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-music-1.0",
+      "route_key": "tencent:wand-vega-music-1.0",
+      "display_name": "WAND-Vega-Music-1.0",
+      "modality": "audio",
+      "task": "music_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "audio"
+        ],
+        "concurrency": 5,
+        "tokenhub_features": [
+          "music_generation"
+        ],
+        "display_name_old": "WAND-Vega-Music-1.0"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Lyrics and Melody",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Prompt-to-Music",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Instrumental music",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Sound",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Cover song",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Video Soundtrack",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Fixed-length music",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#voice-generation-price-section"
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 280,
+      "tokenhub_release_at": "2026-12-13T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [],
+      "capability_definitions": [
+        {
+          "code": "music_generation",
+          "label": "Music generation",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Style prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea",
+              "description": "Describe the style, mood and theme of the music."
+            },
+            {
+              "name": "lyrics",
+              "label": "Lyrics",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-audio",
+              "upstreamModel": "wand-vega-music-1.0",
+              "apiSuffix": "/music/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "wand",
+      "model_name": "wand-vega-video-1.0-rtc",
+      "route_key": "tencent:wand-vega-video-1.0-rtc",
+      "display_name": "WAND-Vega-Video-1.0-RTC",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "concurrency": 5,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "WAND-Vega-Video-1.0-RTC"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "480P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 289,
+      "tokenhub_release_at": "2026-11-30T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [],
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "wand-vega-video-1.0-rtc",
+              "apiSuffix": "/video/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

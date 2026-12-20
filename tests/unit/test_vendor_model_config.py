@@ -46,14 +46,17 @@ ALWAYS_ON = {
     "qwen3.7-text-rerank",
     "wand-asr-v1",
     "kinfra-text-embedding-0.6b",
+    "kinfra-text-embedding-4b",
     "kinfra-vl-embedding-2b",
+    "kinfra-vl-embedding-8b",
     "hy-asr-3.0",
+    "hy-asr-3.0-preview",
+    "tenlai-asr-v1.0",
 }
 VENDOR_FILES = {
     "registry.qwen.json",
     "registry.minimax.json",
     "registry.kling.json",
-    "registry.tencent.json",
     "registry.deepseek.json",
     "registry.zhipu.json",
     "registry.volcengine.json",
@@ -75,6 +78,8 @@ def test_vendor_registry_files_replace_single_registry() -> None:
     files = {path.name for path in (ROOT / "configs" / "models").glob("registry*.json")}
     assert VENDOR_FILES <= files
     assert "registry.json" not in files
+    assert "registry.tencent.json" not in files
+    assert len([f for f in files if f.startswith("registry.tokenhub.")]) == 22
 
 
 def test_requested_models_are_adapted_with_vendor_modality_and_availability(
@@ -84,8 +89,14 @@ def test_requested_models_are_adapted_with_vendor_modality_and_availability(
     assert registry.degraded is False
     assert registry.source == "config"
     entries = {}
-    for entry in registry.models:
-        entries.setdefault(entry.model_name, entry)
+    for model_name, provider in REQUESTED_MODELS.items():
+        matches = [
+            entry
+            for entry in registry.models
+            if entry.model_name == model_name and entry.provider == provider
+        ]
+        assert matches, (model_name, provider)
+        entries[model_name] = matches[0]
     for model_name, provider in REQUESTED_MODELS.items():
         assert model_name in entries, model_name
         assert entries[model_name].provider == provider

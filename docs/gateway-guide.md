@@ -759,9 +759,7 @@ RightHand 的主调用路径是 `POST /api/v1/generation/tasks` 的 Heart 完整
 | deepseek | `https://api.deepseek.com` |
 | zhipu | `https://open.bigmodel.cn/api/paas/v4` |
 
-2026-12-19 追加了 9 个腾讯 TokenHub 低价模型（`hy4-flash`、`minimax-m3`、`seedream-image-v5.0-flash`、`minimax-video-h3-lite`、`kinfra-text-embedding-0.6b`、`kinfra-vl-embedding-2b`、`minimax-speech-2.8-turbo`、`hy-asr-3.0`、`mureka-music-v9`）。`base_url` 当前使用 TokenHub 官方地址（可自行覆盖）；原 `doubao-seed-1-6` 与 `doubao-seed-audio-1-5-261128` 已按反馈删除。所有 active 模型均已补齐英文 `capability_definitions` 与参数，详情见 `docs/tokenhub-model-selection.md`。
-
-2026-12-19 追加了 9 个腾讯 TokenHub 低价模型（`hy4-flash`、`minimax-m3`、`seedream-image-v5.0-flash`、`minimax-video-h3-lite`、`kinfra-text-embedding-0.6b`、`kinfra-vl-embedding-2b`、`minimax-speech-2.8-turbo`、`hy-asr-3.0`、`mureka-music-v9`）；原有厂商模型及其状态保持原样，详情见 `docs/tokenhub-model-selection.md`。
+2026-12-20 通过 `thcli` 导入腾讯 TokenHub 全部 171 个模型，按 22 个厂商拆分为 `configs/models/registry.tokenhub.<vendor>.json`（旧 `registry.tencent.json` 已移除）。156 个 active、15 个 discontinued disabled；全部模型均有英文 `capability_definitions` 与参数（71 个模型的参数来自 `thcli +gen apis` 的真实接口，其余来自 ModelType/Tags 模板）。`base_url` 默认使用 TokenHub 官方地址（可自行覆盖）。详情见 `docs/tokenhub-model-selection.md`。
 
 ## 七、Demo 与测试
 

@@ -1,0 +1,2057 @@
+{
+  "version": "v1",
+  "provider": "tencent",
+  "vendor": "deepseek",
+  "models": [
+    {
+      "provider": "tencent",
+      "vendor": "deepseek",
+      "model_name": "deepseek-v4.1-flash-1214",
+      "route_key": "tencent:deepseek-v4.1-flash-1214",
+      "display_name": "DeepSeek-V4.1-Flash-1214",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 10000000,
+        "qpm": 600,
+        "context_length": 1024000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 384000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation",
+          "visual_understanding"
+        ],
+        "supports_thinking": true,
+        "supports_vision": true,
+        "display_name_old": "DeepSeek-V4.1-Flash-1214"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "1",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "2"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "4",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "8"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.02",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "0.04"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 10000000,
+        "qpm": 600
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 3,
+      "tokenhub_release_at": "2026-12-15T08:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 365
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/132248"
+      ],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/132248"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "deepseek-v4.1-flash-1214",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "deepseek",
+      "model_name": "deepseek/deepseek-flash",
+      "route_key": "tencent:deepseek/deepseek-flash",
+      "display_name": "DeepSeek-V4.1-Flash-1214",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 10000000,
+        "qpm": 600,
+        "context_length": 1024000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 384000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation",
+          "visual_understanding"
+        ],
+        "supports_thinking": true,
+        "supports_vision": true,
+        "display_name_old": "DeepSeek-V4.1-Flash-1214"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "1",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "2"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "4",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "8"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.02",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "0.04"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 10000000,
+        "qpm": 600
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 18,
+      "tokenhub_release_at": "2026-12-14T08:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 365
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/132248"
+      ],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/132248"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "deepseek/deepseek-flash",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "deepseek",
+      "model_name": "deepseek-v4-pro-0813",
+      "route_key": "tencent:deepseek-v4-pro-0813",
+      "display_name": "DeepSeek-V4-Pro 0813 Official",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 10000000,
+        "qpm": 600,
+        "context_length": 1024000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 384000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation"
+        ],
+        "supports_thinking": true,
+        "display_name_old": "DeepSeek-V4-Pro 0813 Official"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "4.5",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "9"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "13.5",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "27"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.15",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "0.3"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 10000000,
+        "qpm": 600
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 20,
+      "tokenhub_release_at": "2026-08-13T08:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 90
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "deepseek-v4-pro-0813",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "deepseek",
+      "model_name": "deepseek-v4-pro-202606",
+      "route_key": "tencent:deepseek-v4-pro-202606",
+      "display_name": "DeepSeek-V4-Pro 0813 Official",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 10000000,
+        "qpm": 600,
+        "context_length": 1024000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 384000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation"
+        ],
+        "supports_thinking": true,
+        "display_name_old": "DeepSeek-V4-Pro 0813 Official"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "4.5",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "9"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "13.5",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "27"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.15",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "0.3"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 10000000,
+        "qpm": 600
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 25,
+      "tokenhub_release_at": "2026-08-13T08:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 90
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/132248"
+      ],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/132248"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "deepseek-v4-pro-202606",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "deepseek",
+      "model_name": "deepseek-v4.1-flash-economy",
+      "route_key": "tencent:deepseek-v4.1-flash-economy",
+      "display_name": "DeepSeek V4.1 Flash Economy",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 10000000,
+        "qpm": 600,
+        "context_length": 1024000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 384000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation",
+          "visual_understanding"
+        ],
+        "supports_thinking": true,
+        "supports_vision": true,
+        "display_name_old": "DeepSeek V4.1 Flash Economy"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "0.8",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "1.6"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "3.2",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "6.4"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.016",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "0.032"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 10000000,
+        "qpm": 600
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 30,
+      "tokenhub_release_at": "2026-11-09T08:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 365
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/132248"
+      ],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/132248"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "deepseek-v4.1-flash-economy",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "deepseek",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "route_key": "tencent:deepseek-v4.1-flash-1017",
+      "display_name": "DeepSeek-V4.1-Flash-1017",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 10000000,
+        "qpm": 600,
+        "context_length": 1024000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 384000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation",
+          "visual_understanding"
+        ],
+        "supports_thinking": true,
+        "supports_vision": true,
+        "display_name_old": "DeepSeek-V4.1-Flash-1017"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "1",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "2"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "4",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "8"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.02",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "0.04"
+              },
+              {
+                "condition": "Input (Global)",
+                "price_name": "InputGlobal",
+                "price": "1",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "2"
+              },
+              {
+                "condition": "Output (Global)",
+                "price_name": "OutputGlobal",
+                "price": "4",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "8"
+              },
+              {
+                "condition": "Cache Hits (Global)",
+                "price_name": "CacheGlobal",
+                "price": "0.02",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "0.04"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 10000000,
+        "qpm": 600
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 41,
+      "tokenhub_release_at": "2026-10-20T08:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 180
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/132248"
+      ],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/132248"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "deepseek-v4.1-flash-1017",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "deepseek",
+      "model_name": "deepseek-v4.1-flash",
+      "route_key": "tencent:deepseek-v4.1-flash",
+      "display_name": "DeepSeek-V4.1-Flash",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 10000000,
+        "qpm": 600,
+        "context_length": 1024000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 348000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation",
+          "visual_understanding"
+        ],
+        "supports_thinking": true,
+        "supports_vision": true,
+        "display_name_old": "DeepSeek-V4.1-Flash"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "1",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "2"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "4",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "8"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.02",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "0.04"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 10000000,
+        "qpm": 600
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 202,
+      "tokenhub_release_at": "2026-09-24T08:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 90
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/132248"
+      ],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/132248"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "deepseek-v4.1-flash",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "deepseek",
+      "model_name": "deepseek-v4-flash-0731",
+      "route_key": "tencent:deepseek-v4-flash-0731",
+      "display_name": "DeepSeek-V4-Flash 0731 Official",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "disabled",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 1000000,
+        "qpm": 60,
+        "context_length": 1024000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 384000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation"
+        ],
+        "supports_thinking": true,
+        "display_name_old": "DeepSeek-V4-Flash 0731 Official"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "1.5",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "3"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "4.5",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "9"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.05",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "0.1"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 1000000,
+        "qpm": 60
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "discontinued",
+      "tokenhub_recommend_weight": 239,
+      "tokenhub_release_at": "2026-07-31T08:00:00+08:00",
+      "tokenhub_offline_at": "2026-10-31T00:00:00+08:00",
+      "tokenhub_discontinued_at": "2026-10-15T00:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 90
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/132248"
+      ],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/132248"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "deepseek-v4-flash-0731",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "deepseek",
+      "model_name": "deepseek-v4-flash-202605",
+      "route_key": "tencent:deepseek-v4-flash-202605",
+      "display_name": "DeepSeek-V4-Flash 0731 Official",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "disabled",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 1000000,
+        "qpm": 60,
+        "context_length": 1024000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 384000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation"
+        ],
+        "supports_thinking": true,
+        "display_name_old": "DeepSeek-V4-Flash 0731 Official"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "1",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "2"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "4",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "8"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.02",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "0.04"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 1000000,
+        "qpm": 60
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "discontinued",
+      "tokenhub_recommend_weight": 240,
+      "tokenhub_release_at": "2026-07-31T08:00:00+08:00",
+      "tokenhub_offline_at": "2026-12-10T00:00:00+08:00",
+      "tokenhub_discontinued_at": "2026-11-23T00:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 90
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/132248"
+      ],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/132248"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "deepseek-v4-flash-202605",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "deepseek",
+      "model_name": "deepseek/deepseek-v4-flash-vision-exp",
+      "route_key": "tencent:deepseek/deepseek-v4-flash-vision-exp",
+      "display_name": "DeepSeek-V4-Flash-Vision-Exp",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "disabled",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 1000000,
+        "qpm": 60,
+        "context_length": 1024000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 384000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation",
+          "visual_understanding"
+        ],
+        "supports_thinking": true,
+        "supports_vision": true,
+        "display_name_old": "DeepSeek-V4-Flash-Vision-Exp"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "1",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "2"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "4",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "8"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.02",
+                "price_unit": "CNY per million tokens",
+                "PeakPrice": "0.04"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 1000000,
+        "qpm": 60
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "discontinued",
+      "tokenhub_recommend_weight": 242,
+      "tokenhub_release_at": "2026-08-21T08:00:00+08:00",
+      "tokenhub_offline_at": "2026-12-10T00:00:00+08:00",
+      "tokenhub_discontinued_at": "2026-11-23T00:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 365
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/132248"
+      ],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/132248"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "deepseek/deepseek-v4-flash-vision-exp",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "deepseek",
+      "model_name": "deepseek-v4-pro",
+      "route_key": "tencent:deepseek-v4-pro",
+      "display_name": "DeepSeek-V4-Pro",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 10000000,
+        "qpm": 600,
+        "context_length": 1000000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 384000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation"
+        ],
+        "supports_thinking": true,
+        "display_name_old": "DeepSeek-V4-Pro"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "12",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "24",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "1",
+                "price_unit": "CNY per million tokens"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 10000000,
+        "qpm": 600
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 243,
+      "tokenhub_release_at": "2026-04-24T08:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 90
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/132248"
+      ],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/132248"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "deepseek-v4-pro",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

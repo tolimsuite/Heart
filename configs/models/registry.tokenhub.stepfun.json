@@ -1,0 +1,367 @@
+{
+  "version": "v1",
+  "provider": "tencent",
+  "vendor": "stepfun",
+  "models": [
+    {
+      "provider": "tencent",
+      "vendor": "stepfun",
+      "model_name": "step-5",
+      "route_key": "tencent:step-5",
+      "display_name": "Step 5",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 10000000,
+        "qpm": 600,
+        "context_length": 1024000,
+        "max_input_tokens": 1024000,
+        "max_output_tokens": 64000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation",
+          "visual_understanding"
+        ],
+        "supports_thinking": true,
+        "supports_vision": true,
+        "display_name_old": "Step 5"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "7",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "20",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.7",
+                "price_unit": "CNY per million tokens"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 10000000,
+        "qpm": 600
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 15,
+      "tokenhub_release_at": "2026-12-01T08:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 180
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "step-5",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "stepfun",
+      "model_name": "step-5-preview",
+      "route_key": "tencent:step-5-preview",
+      "display_name": "Step 5 Preview",
+      "modality": "text",
+      "task": "chat",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ],
+        "tpm": 1000000,
+        "qpm": 60,
+        "context_length": 1000000,
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 64000,
+        "tokenhub_features": [
+          "deep_thinking",
+          "text_generation",
+          "visual_understanding"
+        ],
+        "supports_thinking": true,
+        "supports_vision": true,
+        "display_name_old": "Step 5 Preview"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Masukkan",
+                "price_name": "Input",
+                "price": "7",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Output",
+                "price_name": "Output",
+                "price": "20",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Hits",
+                "price_name": "Cache",
+                "price": "0.7",
+                "price_unit": "CNY per million tokens"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 1000000,
+        "qpm": 60
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "pre-offline",
+      "tokenhub_recommend_weight": 204,
+      "tokenhub_release_at": "2026-09-23T08:00:00+08:00",
+      "tokenhub_offline_at": "2027-01-03T00:00:00+08:00",
+      "tokenhub_discontinued_at": "2026-12-18T00:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 90
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [],
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "step-5-preview",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

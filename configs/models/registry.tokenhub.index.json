@@ -1,0 +1,216 @@
+{
+  "version": "v1",
+  "provider": "tencent",
+  "vendor": "index",
+  "models": [
+    {
+      "provider": "tencent",
+      "vendor": "index",
+      "model_name": "indextts-2",
+      "route_key": "tencent:indextts-2",
+      "display_name": "IndexTTS-2",
+      "modality": "audio",
+      "task": "text_to_speech",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "audio"
+        ],
+        "concurrency": 5,
+        "tokenhub_features": [
+          "text_to_speech"
+        ],
+        "display_name_old": "IndexTTS-2"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "-",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#voice-generation-price-section"
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 185,
+      "tokenhub_release_at": "2025-09-18T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [],
+      "capability_definitions": [
+        {
+          "code": "text_to_speech",
+          "label": "Text to speech",
+          "generateMode": "text_to_speech",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "ttsText",
+              "label": "Text to synthesize",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "voiceCode",
+              "label": "Voice code",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "emotion",
+              "label": "Emotion",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "emotionScale",
+              "label": "Emotion intensity",
+              "type": "integer",
+              "required": false,
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "name": "speechRate",
+              "label": "Speech rate",
+              "type": "integer",
+              "required": false,
+              "minimum": -50,
+              "maximum": 100,
+              "defaultValue": 0
+            },
+            {
+              "name": "loudnessRate",
+              "label": "Loudness rate",
+              "type": "integer",
+              "required": false,
+              "minimum": -50,
+              "maximum": 100,
+              "defaultValue": 0
+            },
+            {
+              "name": "pitch",
+              "label": "Pitch",
+              "type": "integer",
+              "required": false,
+              "minimum": -12,
+              "maximum": 12,
+              "defaultValue": 0
+            },
+            {
+              "name": "audioFormat",
+              "label": "Audio format",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "mp3",
+                "wav",
+                "pcm",
+                "ogg_opus"
+              ]
+            },
+            {
+              "name": "sampleRate",
+              "label": "Sample rate",
+              "type": "integer",
+              "required": false,
+              "choices": [
+                8000,
+                16000,
+                24000,
+                32000,
+                44100,
+                48000
+              ]
+            },
+            {
+              "name": "enableTimestamp",
+              "label": "Enable timestamps",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-audio",
+              "upstreamModel": "indextts-2",
+              "apiSuffix": "/audio/speech",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

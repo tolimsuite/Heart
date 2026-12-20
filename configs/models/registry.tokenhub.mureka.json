@@ -1,0 +1,514 @@
+{
+  "version": "v1",
+  "provider": "tencent",
+  "vendor": "mureka",
+  "models": [
+    {
+      "provider": "tencent",
+      "vendor": "mureka",
+      "model_name": "mureka-music-v9",
+      "route_key": "tencent:mureka-music-v9",
+      "display_name": "Mureka-Music-v9",
+      "modality": "audio",
+      "task": "music_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 500,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "audio"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "music_generation"
+        ],
+        "display_name_old": "Mureka-Music-v9"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Lyrics and Melody",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Prompt-to-Music",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Instrumental music",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ]
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 154,
+      "tokenhub_release_at": "2026-03-08T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/138805"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_mureka_music_generation",
+          "label": "Audio API: wand/mureka-music/generation",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/138805"
+          ],
+          "parameters": [
+            {
+              "name": "lyrics",
+              "label": "Lyrics",
+              "type": "string",
+              "required": true,
+              "description": "Lyrics (≤5000 characters, with optional section tags: [Intro]/[Verse]/[Pre-Chorus]/[Chorus]/[Bridge]/[Outro])",
+              "usage": "--lyrics <string>"
+            },
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": false,
+              "description": "Style prompts (≤1024 characters, e.g., pop, emotional, female vocal)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "gender",
+              "label": "Gender",
+              "type": "string",
+              "required": false,
+              "description": "Voice Gender Tendency",
+              "usage": "--gender <female|male>",
+              "choices": [
+                "female",
+                "male"
+              ]
+            },
+            {
+              "name": "n",
+              "label": "N",
+              "type": "number",
+              "required": false,
+              "description": "Number of generations [1, 3] (default 1, billed based on the number of generations)",
+              "usage": "--n <number>"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-audio",
+              "upstreamModel": "mureka-music-v9",
+              "apiSuffix": "/wand/mureka-music/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/mureka-music/generation",
+                "kind": "audio",
+                "sync": true
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "lyrics",
+                  "target": "lyrics",
+                  "type": "string"
+                },
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "gender",
+                  "target": "gender",
+                  "type": "string"
+                },
+                {
+                  "source": "n",
+                  "target": "n",
+                  "type": "number"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_mureka_music_easy_generation",
+          "label": "Audio API: wand/mureka-music/easy-generation",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/138805"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (describe the content, mood, and visual imagery of the song; the model will automatically write the lyrics, compose the music, and sing it; ≤2000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "styles",
+              "label": "Styles",
+              "type": "array",
+              "required": false,
+              "description": "Genre list (pop/rock/jazz/r&b/edm/ambient/folk/latin/k-pop/j-pop/house/gospel/lo-fi, multiple selections allowed)",
+              "usage": "--styles '[\"…\",\"…\"]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              }
+            },
+            {
+              "name": "n",
+              "label": "N",
+              "type": "number",
+              "required": false,
+              "description": "Number of generations [1, 3] (default 1, billed based on the number of generations)",
+              "usage": "--n <number>"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-audio",
+              "upstreamModel": "mureka-music-v9",
+              "apiSuffix": "/wand/mureka-music/easy-generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/mureka-music/easy-generation",
+                "kind": "audio",
+                "sync": true
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "styles",
+                  "target": "styles",
+                  "type": "array"
+                },
+                {
+                  "source": "n",
+                  "target": "n",
+                  "type": "number"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_mureka_music_instrumental_generation",
+          "label": "Audio API: wand/mureka-music/instrumental-generation",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/138805"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Instrumental music prompt (style and setting, no vocals, ≤1024 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "n",
+              "label": "N",
+              "type": "number",
+              "required": false,
+              "description": "Number of generations [1, 3] (default 1, billed based on the number of generations)",
+              "usage": "--n <number>"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-audio",
+              "upstreamModel": "mureka-music-v9",
+              "apiSuffix": "/wand/mureka-music/instrumental-generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/mureka-music/instrumental-generation",
+                "kind": "audio",
+                "sync": true
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "n",
+                  "target": "n",
+                  "type": "number"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "mureka",
+      "model_name": "mureka-music-v9.5",
+      "route_key": "tencent:mureka-music-v9.5",
+      "display_name": "Mureka-Music-v9.5",
+      "modality": "audio",
+      "task": "music_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "audio"
+        ],
+        "concurrency": 5,
+        "tokenhub_features": [
+          "music_generation"
+        ],
+        "display_name_old": "Mureka-Music-v9.5"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Lyrics and Melody",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Prompt-to-Music",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Instrumental music",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Generate background music",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Song Remix",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#voice-generation-price-section"
+          }
+        ]
+      },
+      "rate_limit": {
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 279,
+      "tokenhub_release_at": "2026-08-18T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/138805"
+      ],
+      "capability_definitions": [
+        {
+          "code": "music_generation",
+          "label": "Music generation",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/138805"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Style prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea",
+              "description": "Describe the style, mood and theme of the music."
+            },
+            {
+              "name": "lyrics",
+              "label": "Lyrics",
+              "type": "string",
+              "required": false,
+              "widget": "textarea"
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-audio",
+              "upstreamModel": "mureka-music-v9.5",
+              "apiSuffix": "/music/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,21 +1,47 @@
-# 腾讯 TokenHub 新增模型
+# 腾讯 TokenHub 171 模型全量目录
 
-2026-12-19 从腾讯云 TokenHub 官方[模型列表](https://cloud.tencent.com/document/product/1823/130051)与[模型价格](https://cloud.tencent.com/document/product/1823/130055)（官方页面更新日期 2026-12-18）中，按同类最低价选出的模型已追加到 `configs/models/registry.tencent.json`。
+数据来源：thcli 1.0.4（腾讯 TokenHub CLI），2026-12-20 执行
 
-除按反馈删除的 `doubao-seed-1-6` 与 `doubao-seed-audio-1-5-261128` 外，原有 DeepSeek、Qwen、MiniMax、Kling、GLM、Volcengine、Tencent 等模型全部保留，原活跃路由继续 active，没有被替换或停用。
+```text
+thcli models list --limit 100 --offset 0 --json
+thcli models list --limit 100 --offset 100 --json
+thcli +gen apis --json
+thcli +gen apis <api> --json
+```
 
-| 能力 | 新增 TokenHub 模型（route_key） | 官方参考价 |
-| --- | --- | --- |
-| 通用文本 / 图片理解 | `tencent:hy4-flash` | 输入 0.5 / 输出 2 元/百万 tokens，缓存命中 0.02 |
-| 多模态理解（含视频） | `tencent:minimax-m3` | ≤512k：输入 2.1 / 输出 8.4 元/百万 tokens |
-| 图片生成 | `tencent:seedream-image-v5.0-flash` | 0.12 元/张，1K/1.5K/2K，最多 10 张参考图 |
-| 视频生成 | `tencent:minimax-video-h3-lite` | 480p 0.16 元/秒，768p 0.26 元/秒 |
-| 文本向量 | `tencent:kinfra-text-embedding-0.6b` | 0.5 元/百万 tokens，1024 维，32k 上下文 |
-| 多模态向量 | `tencent:kinfra-vl-embedding-2b` | 文本 0.5 / 图片 0.7 / 视频 1.5 元/百万 tokens，2048 维 |
-| 语音合成 TTS | `tencent:minimax-speech-2.8-turbo` | 2 元/万字符 |
-| 语音识别 ASR | `tencent:hy-asr-3.0` | 0.00022 元/秒 |
-| 音乐生成 | `tencent:mureka-music-v9` | 歌词生曲 / 纯音乐 0.33 元/首；提示词生曲 2 元/首 |
+两页共 171 个模型（TotalCount=171，ModelId 无重复），分属 22 个模型厂商（CLI 的 Brand 字段）。按厂商拆分到 22 个文件 `configs/models/registry.tokenhub.<vendor>.json`，原 `registry.tencent.json` 已移除。
 
-这些新增条目的 `provider` / `vendor` 为 `tencent`，标记为 active，优先级 450–500；`upstream` 默认使用官方地址 `https://tokenhub.tencentmaas.com/v1` 与 `TENCENT_API_KEY`，`base_url` 可自行替换为其它 TokenHub 地址。
+| 厂商（Brand） | file slug | 模型数 |
+| --- | --- | ---: |
+| 混元 | hunyuan | 42 |
+| MiniMax | minimax | 22 |
+| 可灵 | kling | 17 |
+| WAND | wand | 16 |
+| Tripo | tripo | 12 |
+| DeepSeek | deepseek | 11 |
+| Vidu | vidu | 8 |
+| 月之暗面 | moonshot | 7 |
+| 智谱 AI | zhipu | 5 |
+| PixVerse | pixverse | 5 |
+| kinfra | kinfra | 4 |
+| 天籁 | tenlai | 3 |
+| Miora | miora | 3 |
+| Seedream | seedream | 3 |
+| 阶跃星辰 | stepfun | 2 |
+| Mureka | mureka | 2 |
+| HiDream | hidream | 2 |
+| Hi3D | hi3d | 2 |
+| Xiaomi MIMO | xiaomi-mimo | 2 |
+| Index | index | 1 |
+| Rodin | rodin | 1 |
+| 优图 | youtu | 1 |
 
-全部 active 模型（包括这 9 条 TokenHub 路由）现已补齐英文 `capability_definitions` 与参数定义。原从 RightHand `model/audio` 搬来的参数中的中文标签和说明也已统一翻译为英文。
+状态映射：TokenHub `online` / `pre-offline` → `active`（156 个），TokenHub `discontinued` → `disabled`（15 个，仍保留完整定义和参数便于查询）。原厂商模型仍保留在原文件中。
+
+每个条目从 CLI 写入：ModelId、DisplayName、Brand 对应的 `vendor`、类型/tag 推导的 `modality`/`task`，以及 ModelSpec 的上下文/最大输入/最大输出/TPM/QPM/Concurrency、ModelChargingInfo 的完整分档价格（条件、价格、单位，已英文化）、tokenhub_tags 对应的 features、状态、发布/下线时间、免费额度和 API 文档链接。`price.charging` 保留所有计费档；`rate_limit` 来自 ModelSpec。
+
+能力定义：171 个模型全部有 `capability_definitions` 和 `parameters`（无中文）。其中 **71 个模型**有 `thcli +gen apis` 的 **42 个真实生成接口**，共生成 205 条定义；每条定义使用 CLI 返回的接口 Path（去掉 /v1 前缀存入 `apiSuffix`）、接口文档以及完整参数 Flag/类型/必填/选项/说明。覆盖率=71 的具体原因是 `+gen` 只覆盖图片/视频/3D/语音生成接口；其余 **100 个**（文本、向量、多模态与未列入 +gen 的生成模型）按 ModelType/Tags 生成通用参数模板。
+
+TokenHub 的 `base_url` 默认使用官方地址 `https://tokenhub.tencentmaas.com/v1`，可以自行替换成其它 TokenHub 地址。
+
+文档：模型列表 https://cloud.tencent.com/document/product/1823/130051 ；价格 https://cloud.tencent.com/document/product/1823/130055 ；API 说明 https://cloud.tencent.com/document/product/1823/130078 。

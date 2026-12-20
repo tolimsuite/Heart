@@ -1,0 +1,2903 @@
+{
+  "version": "v1",
+  "provider": "tencent",
+  "vendor": "pixverse",
+  "models": [
+    {
+      "provider": "tencent",
+      "vendor": "pixverse",
+      "model_name": "pixverse-video-c1",
+      "route_key": "tencent:pixverse-video-c1",
+      "display_name": "Pixverse-Video-c1",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": true,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Pixverse-Video-c1"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 360p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 540p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 720p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Audio - 1080p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 360p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 540p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 720p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 1080p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 112,
+      "tokenhub_release_at": "2026-04-07T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135325"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_pixverse_text_to_video",
+          "label": "Video API: wand/pixverse/text-to-video",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect Ratio (v6.0/v6.0-max/c1 Additional support for 2:3/3:2/21:9)",
+              "usage": "--aspect-ratio <string>"
+            },
+            {
+              "name": "camera_movement",
+              "label": "Camera movement",
+              "type": "string",
+              "required": false,
+              "description": "Camera movement (e.g., zoom_in)",
+              "usage": "--camera-movement <string>"
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "generate_multi_clip_switch",
+              "label": "Generate multi clip switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Lenses",
+              "usage": "--generate-multi-clip-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-c1",
+              "apiSuffix": "/wand/pixverse/text-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/text-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "camera_movement",
+                  "target": "camera_movement",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "generate_multi_clip_switch",
+                  "target": "generate_multi_clip_switch",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_image_to_video",
+          "label": "Video API: wand/pixverse/image-to-video",
+          "generateMode": "image_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "img_id",
+              "label": "Img id",
+              "type": "string",
+              "required": true,
+              "description": "First frame image (URL or local file, <20MB)",
+              "usage": "--img-id <string>",
+              "widget": "image"
+            },
+            {
+              "name": "img_ids",
+              "label": "Img ids",
+              "type": "array",
+              "required": false,
+              "description": "Multi-image template image array (public network URL only, 0–7 images)",
+              "usage": "--img-ids '[\"…\",\"…\"]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "camera_movement",
+              "label": "Camera movement",
+              "type": "string",
+              "required": false,
+              "description": "Camera movement (e.g., zoom_in)",
+              "usage": "--camera-movement <string>"
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "generate_multi_clip_switch",
+              "label": "Generate multi clip switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Lenses",
+              "usage": "--generate-multi-clip-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-c1",
+              "apiSuffix": "/wand/pixverse/image-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/image-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "img_id",
+                  "target": "img_id",
+                  "type": "string"
+                },
+                {
+                  "source": "img_ids",
+                  "target": "img_ids",
+                  "type": "array"
+                },
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "camera_movement",
+                  "target": "camera_movement",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "generate_multi_clip_switch",
+                  "target": "generate_multi_clip_switch",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_start_end_to_video",
+          "label": "Video API: wand/pixverse/start-end-to-video",
+          "generateMode": "first_last_frame_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "first_frame_img",
+              "label": "First frame img",
+              "type": "string",
+              "required": true,
+              "description": "First frame image (URL or local file, <20MB)",
+              "usage": "--first-frame-img <string>",
+              "widget": "image"
+            },
+            {
+              "name": "last_frame_img",
+              "label": "Last frame img",
+              "type": "string",
+              "required": true,
+              "description": "End Frame Image (URL or local file, <20MB)",
+              "usage": "--last-frame-img <string>",
+              "widget": "image"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-c1",
+              "apiSuffix": "/wand/pixverse/start-end-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/start-end-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "first_frame_img",
+                  "target": "first_frame_img",
+                  "type": "string"
+                },
+                {
+                  "source": "last_frame_img",
+                  "target": "last_frame_img",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_reference_to_video",
+          "label": "Video API: wand/pixverse/reference-to-video",
+          "generateMode": "reference_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "image_references",
+              "label": "Image references",
+              "type": "array",
+              "required": true,
+              "description": "Reference Image Array (up to 7 items; @ref_name reference in prompt)",
+              "usage": "--image-references '[{\"img_id\":…,\"type\":…,\"ref_name\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect Ratio (v6.0/v6.0-max/c1 Additional support for 2:3/3:2/21:9)",
+              "usage": "--aspect-ratio <string>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-c1",
+              "apiSuffix": "/wand/pixverse/reference-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/reference-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "image_references",
+                  "target": "image_references",
+                  "type": "array"
+                },
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "pixverse",
+      "model_name": "pixverse-video-v6.0",
+      "route_key": "tencent:pixverse-video-v6.0",
+      "display_name": "Pixverse-Video-v6",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Pixverse-Video-v6"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 360p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 540p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 720p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Audio - 1080p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 360p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 540p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 720p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 1080p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 118,
+      "tokenhub_release_at": "2026-03-30T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135325"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_pixverse_text_to_video",
+          "label": "Video API: wand/pixverse/text-to-video",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect Ratio (v6.0/v6.0-max/c1 Additional support for 2:3/3:2/21:9)",
+              "usage": "--aspect-ratio <string>"
+            },
+            {
+              "name": "camera_movement",
+              "label": "Camera movement",
+              "type": "string",
+              "required": false,
+              "description": "Camera movement (e.g., zoom_in)",
+              "usage": "--camera-movement <string>"
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "generate_multi_clip_switch",
+              "label": "Generate multi clip switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Lenses",
+              "usage": "--generate-multi-clip-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v6.0",
+              "apiSuffix": "/wand/pixverse/text-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/text-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "camera_movement",
+                  "target": "camera_movement",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "generate_multi_clip_switch",
+                  "target": "generate_multi_clip_switch",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_image_to_video",
+          "label": "Video API: wand/pixverse/image-to-video",
+          "generateMode": "image_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "img_id",
+              "label": "Img id",
+              "type": "string",
+              "required": true,
+              "description": "First frame image (URL or local file, <20MB)",
+              "usage": "--img-id <string>",
+              "widget": "image"
+            },
+            {
+              "name": "img_ids",
+              "label": "Img ids",
+              "type": "array",
+              "required": false,
+              "description": "Multi-image template image array (public network URL only, 0–7 images)",
+              "usage": "--img-ids '[\"…\",\"…\"]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "camera_movement",
+              "label": "Camera movement",
+              "type": "string",
+              "required": false,
+              "description": "Camera movement (e.g., zoom_in)",
+              "usage": "--camera-movement <string>"
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "generate_multi_clip_switch",
+              "label": "Generate multi clip switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Lenses",
+              "usage": "--generate-multi-clip-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v6.0",
+              "apiSuffix": "/wand/pixverse/image-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/image-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "img_id",
+                  "target": "img_id",
+                  "type": "string"
+                },
+                {
+                  "source": "img_ids",
+                  "target": "img_ids",
+                  "type": "array"
+                },
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "camera_movement",
+                  "target": "camera_movement",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "generate_multi_clip_switch",
+                  "target": "generate_multi_clip_switch",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_start_end_to_video",
+          "label": "Video API: wand/pixverse/start-end-to-video",
+          "generateMode": "first_last_frame_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "first_frame_img",
+              "label": "First frame img",
+              "type": "string",
+              "required": true,
+              "description": "First frame image (URL or local file, <20MB)",
+              "usage": "--first-frame-img <string>",
+              "widget": "image"
+            },
+            {
+              "name": "last_frame_img",
+              "label": "Last frame img",
+              "type": "string",
+              "required": true,
+              "description": "End Frame Image (URL or local file, <20MB)",
+              "usage": "--last-frame-img <string>",
+              "widget": "image"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v6.0",
+              "apiSuffix": "/wand/pixverse/start-end-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/start-end-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "first_frame_img",
+                  "target": "first_frame_img",
+                  "type": "string"
+                },
+                {
+                  "source": "last_frame_img",
+                  "target": "last_frame_img",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_reference_to_video",
+          "label": "Video API: wand/pixverse/reference-to-video",
+          "generateMode": "reference_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "image_references",
+              "label": "Image references",
+              "type": "array",
+              "required": true,
+              "description": "Reference Image Array (up to 7 items; @ref_name reference in prompt)",
+              "usage": "--image-references '[{\"img_id\":…,\"type\":…,\"ref_name\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect Ratio (v6.0/v6.0-max/c1 Additional support for 2:3/3:2/21:9)",
+              "usage": "--aspect-ratio <string>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v6.0",
+              "apiSuffix": "/wand/pixverse/reference-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/reference-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "image_references",
+                  "target": "image_references",
+                  "type": "array"
+                },
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "pixverse",
+      "model_name": "pixverse-video-v5.6",
+      "route_key": "tencent:pixverse-video-v5.6",
+      "display_name": "Pixverse-Video-v5.6",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "Pixverse-Video-v5.6"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 360p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 540p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 720p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Audio - 1080p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 360p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 540p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 720p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 1080p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 119,
+      "tokenhub_release_at": "2026-01-26T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135325"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_pixverse_text_to_video",
+          "label": "Video API: wand/pixverse/text-to-video",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect Ratio (v6.0/v6.0-max/c1 Additional support for 2:3/3:2/21:9)",
+              "usage": "--aspect-ratio <string>"
+            },
+            {
+              "name": "camera_movement",
+              "label": "Camera movement",
+              "type": "string",
+              "required": false,
+              "description": "Camera movement (e.g., zoom_in)",
+              "usage": "--camera-movement <string>"
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "generate_multi_clip_switch",
+              "label": "Generate multi clip switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Lenses",
+              "usage": "--generate-multi-clip-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v5.6",
+              "apiSuffix": "/wand/pixverse/text-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/text-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "camera_movement",
+                  "target": "camera_movement",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "generate_multi_clip_switch",
+                  "target": "generate_multi_clip_switch",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_image_to_video",
+          "label": "Video API: wand/pixverse/image-to-video",
+          "generateMode": "image_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "img_id",
+              "label": "Img id",
+              "type": "string",
+              "required": true,
+              "description": "First frame image (URL or local file, <20MB)",
+              "usage": "--img-id <string>",
+              "widget": "image"
+            },
+            {
+              "name": "img_ids",
+              "label": "Img ids",
+              "type": "array",
+              "required": false,
+              "description": "Multi-image template image array (public network URL only, 0–7 images)",
+              "usage": "--img-ids '[\"…\",\"…\"]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "camera_movement",
+              "label": "Camera movement",
+              "type": "string",
+              "required": false,
+              "description": "Camera movement (e.g., zoom_in)",
+              "usage": "--camera-movement <string>"
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "generate_multi_clip_switch",
+              "label": "Generate multi clip switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Lenses",
+              "usage": "--generate-multi-clip-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v5.6",
+              "apiSuffix": "/wand/pixverse/image-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/image-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "img_id",
+                  "target": "img_id",
+                  "type": "string"
+                },
+                {
+                  "source": "img_ids",
+                  "target": "img_ids",
+                  "type": "array"
+                },
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "camera_movement",
+                  "target": "camera_movement",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "generate_multi_clip_switch",
+                  "target": "generate_multi_clip_switch",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_start_end_to_video",
+          "label": "Video API: wand/pixverse/start-end-to-video",
+          "generateMode": "first_last_frame_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "first_frame_img",
+              "label": "First frame img",
+              "type": "string",
+              "required": true,
+              "description": "First frame image (URL or local file, <20MB)",
+              "usage": "--first-frame-img <string>",
+              "widget": "image"
+            },
+            {
+              "name": "last_frame_img",
+              "label": "Last frame img",
+              "type": "string",
+              "required": true,
+              "description": "End Frame Image (URL or local file, <20MB)",
+              "usage": "--last-frame-img <string>",
+              "widget": "image"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v5.6",
+              "apiSuffix": "/wand/pixverse/start-end-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/start-end-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "first_frame_img",
+                  "target": "first_frame_img",
+                  "type": "string"
+                },
+                {
+                  "source": "last_frame_img",
+                  "target": "last_frame_img",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_reference_to_video",
+          "label": "Video API: wand/pixverse/reference-to-video",
+          "generateMode": "reference_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "image_references",
+              "label": "Image references",
+              "type": "array",
+              "required": true,
+              "description": "Reference Image Array (up to 7 items; @ref_name reference in prompt)",
+              "usage": "--image-references '[{\"img_id\":…,\"type\":…,\"ref_name\":…}]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect Ratio (v6.0/v6.0-max/c1 Additional support for 2:3/3:2/21:9)",
+              "usage": "--aspect-ratio <string>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v5.6",
+              "apiSuffix": "/wand/pixverse/reference-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/reference-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "image_references",
+                  "target": "image_references",
+                  "type": "array"
+                },
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "pixverse",
+      "model_name": "pixverse-video-v6.0-max",
+      "route_key": "tencent:pixverse-video-v6.0-max",
+      "display_name": "PixVerse-Video-v6-max",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "PixVerse-Video-v6-max"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 360p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 540p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Sound - 720p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "With Audio - 1080p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 360p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 540p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 720p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Mute - 1080p",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 269,
+      "tokenhub_release_at": "2026-10-21T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135325"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_pixverse_text_to_video",
+          "label": "Video API: wand/pixverse/text-to-video",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect Ratio (v6.0/v6.0-max/c1 Additional support for 2:3/3:2/21:9)",
+              "usage": "--aspect-ratio <string>"
+            },
+            {
+              "name": "camera_movement",
+              "label": "Camera movement",
+              "type": "string",
+              "required": false,
+              "description": "Camera movement (e.g., zoom_in)",
+              "usage": "--camera-movement <string>"
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "generate_multi_clip_switch",
+              "label": "Generate multi clip switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Lenses",
+              "usage": "--generate-multi-clip-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v6.0-max",
+              "apiSuffix": "/wand/pixverse/text-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/text-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "camera_movement",
+                  "target": "camera_movement",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "generate_multi_clip_switch",
+                  "target": "generate_multi_clip_switch",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_image_to_video",
+          "label": "Video API: wand/pixverse/image-to-video",
+          "generateMode": "image_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "img_id",
+              "label": "Img id",
+              "type": "string",
+              "required": true,
+              "description": "First frame image (URL or local file, <20MB)",
+              "usage": "--img-id <string>",
+              "widget": "image"
+            },
+            {
+              "name": "img_ids",
+              "label": "Img ids",
+              "type": "array",
+              "required": false,
+              "description": "Multi-image template image array (public network URL only, 0–7 images)",
+              "usage": "--img-ids '[\"…\",\"…\"]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Prompt (≤5000 characters)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Duration in seconds (v5.6: 5/8/10; v6.0/v6.0-max/c1: 1~15)",
+              "usage": "--duration <number>"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Sharpness",
+              "usage": "--quality <360p|540p|720p|1080p>",
+              "choices": [
+                "360p",
+                "540p",
+                "720p",
+                "1080p"
+              ]
+            },
+            {
+              "name": "camera_movement",
+              "label": "Camera movement",
+              "type": "string",
+              "required": false,
+              "description": "Camera movement (e.g., zoom_in)",
+              "usage": "--camera-movement <string>"
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed 0~2147483647",
+              "usage": "--seed <number>"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Generate audio (default false)",
+              "usage": "--generate-audio-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "generate_multi_clip_switch",
+              "label": "Generate multi clip switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Lenses",
+              "usage": "--generate-multi-clip-switch <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v6.0-max",
+              "apiSuffix": "/wand/pixverse/image-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/image-to-video",
+                "kind": "video",
+                "sync": false
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "img_id",
+                  "target": "img_id",
+                  "type": "string"
+                },
+                {
+                  "source": "img_ids",
+                  "target": "img_ids",
+                  "type": "array"
+                },
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "camera_movement",
+                  "target": "camera_movement",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "generate_multi_clip_switch",
+                  "target": "generate_multi_clip_switch",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "pixverse",
+      "model_name": "pixverse-video-v7",
+      "route_key": "tencent:pixverse-video-v7",
+      "display_name": "PixVerse-Video-v7",
+      "modality": "video",
+      "task": "video_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": true,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "video"
+        ],
+        "qpm": 100000,
+        "tokenhub_features": [
+          "video_generation"
+        ],
+        "display_name_old": "PixVerse-Video-v7"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "480P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "720P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "1080P",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "2K",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 290,
+      "tokenhub_release_at": "2026-12-15T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135325"
+      ],
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v7",
+              "apiSuffix": "/video/generations",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,648 @@
+{
+  "version": "v1",
+  "provider": "tencent",
+  "vendor": "kinfra",
+  "models": [
+    {
+      "provider": "tencent",
+      "vendor": "kinfra",
+      "model_name": "kinfra-vl-embedding-8b",
+      "route_key": "tencent:kinfra-vl-embedding-8b",
+      "display_name": "Kinfra-Vl-Embedding-8b",
+      "modality": "multimodal",
+      "task": "multimodal_embedding",
+      "availability": "always_on",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "embedding"
+        ],
+        "tpm": 1000000,
+        "qpm": 300,
+        "concurrency": 5,
+        "context_length": 32000,
+        "max_input_tokens": 32000,
+        "tokenhub_features": [
+          "multimodal_embedding"
+        ],
+        "display_name_old": "Kinfra-Vl-Embedding-8b"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Enter text",
+                "price_name": "TextInput",
+                "price": "0.6",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Insert Image",
+                "price_name": "ImageInput",
+                "price": "0.9",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Import Video",
+                "price_name": "VideoInput",
+                "price": "1.8",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "InputPrice": "0.6",
+            "InputOutputUnit": "million tokens"
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 1000000,
+        "qpm": 300,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 47,
+      "tokenhub_release_at": "2026-07-01T00:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 365
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/133515"
+      ],
+      "capability_definitions": [
+        {
+          "code": "multimodal_embedding",
+          "label": "Multimodal embedding",
+          "generateMode": "multimodal_embedding",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/133515"
+          ],
+          "parameters": [
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "string",
+              "required": true,
+              "description": "Text, image or video input to embed."
+            },
+            {
+              "name": "encodingFormat",
+              "label": "Encoding format",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "float",
+                "base64"
+              ],
+              "defaultValue": "float"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "type": "integer",
+              "required": false,
+              "description": "Embedding dimensions; see model capabilities."
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-embedding",
+              "upstreamModel": "kinfra-vl-embedding-8b",
+              "apiSuffix": "/embeddings",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kinfra",
+      "model_name": "kinfra-text-embedding-0.6b",
+      "route_key": "tencent:kinfra-text-embedding-0.6b",
+      "display_name": "Kinfra-Text-Embedding-0.6b",
+      "modality": "text",
+      "task": "text_embedding",
+      "availability": "always_on",
+      "status": "active",
+      "priority": 500,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "embedding"
+        ],
+        "context_length": 32000,
+        "max_input_tokens": 32000,
+        "dimensions": [
+          1024
+        ],
+        "default_dimensions": 1024,
+        "tpm": 1000000,
+        "qpm": 300,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "text_embedding"
+        ],
+        "display_name_old": "Kinfra-Text-Embedding-0.6b"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Enter text",
+                "price_name": "TextInput",
+                "price": "0.5",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "InputPrice": "0.5",
+            "InputOutputUnit": "million tokens"
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 1000000,
+        "qpm": 300,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 48,
+      "tokenhub_release_at": "2026-07-01T00:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 365
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/133515"
+      ],
+      "capability_definitions": [
+        {
+          "code": "text_embedding",
+          "label": "Text embedding",
+          "generateMode": "text_embedding",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/133515"
+          ],
+          "parameters": [
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "string",
+              "required": true,
+              "description": "Text input to embed."
+            },
+            {
+              "name": "encodingFormat",
+              "label": "Encoding format",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "float",
+                "base64"
+              ],
+              "defaultValue": "float"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "type": "integer",
+              "required": false,
+              "description": "Embedding dimensions; see model capabilities."
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-embedding",
+              "upstreamModel": "kinfra-text-embedding-0.6b",
+              "apiSuffix": "/embeddings",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kinfra",
+      "model_name": "kinfra-text-embedding-4b",
+      "route_key": "tencent:kinfra-text-embedding-4b",
+      "display_name": "Kinfra-Text-Embedding-4b",
+      "modality": "text",
+      "task": "text_embedding",
+      "availability": "always_on",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "embedding"
+        ],
+        "tpm": 1000000,
+        "qpm": 300,
+        "concurrency": 5,
+        "context_length": 32000,
+        "max_input_tokens": 32000,
+        "tokenhub_features": [
+          "text_embedding"
+        ],
+        "display_name_old": "Kinfra-Text-Embedding-4b"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Enter text",
+                "price_name": "TextInput",
+                "price": "0.6",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "InputPrice": "0.6",
+            "InputOutputUnit": "million tokens"
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 1000000,
+        "qpm": 300,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 49,
+      "tokenhub_release_at": "2026-07-01T00:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 365
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/133515"
+      ],
+      "capability_definitions": [
+        {
+          "code": "text_embedding",
+          "label": "Text embedding",
+          "generateMode": "text_embedding",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/133515"
+          ],
+          "parameters": [
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "string",
+              "required": true,
+              "description": "Text input to embed."
+            },
+            {
+              "name": "encodingFormat",
+              "label": "Encoding format",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "float",
+                "base64"
+              ],
+              "defaultValue": "float"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "type": "integer",
+              "required": false,
+              "description": "Embedding dimensions; see model capabilities."
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-embedding",
+              "upstreamModel": "kinfra-text-embedding-4b",
+              "apiSuffix": "/embeddings",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "kinfra",
+      "model_name": "kinfra-vl-embedding-2b",
+      "route_key": "tencent:kinfra-vl-embedding-2b",
+      "display_name": "Kinfra-Vl-Embedding-2b",
+      "modality": "multimodal",
+      "task": "multimodal_embedding",
+      "availability": "always_on",
+      "status": "active",
+      "priority": 500,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": false,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "embedding"
+        ],
+        "context_length": 32000,
+        "max_input_tokens": 32000,
+        "dimensions": [
+          2048
+        ],
+        "default_dimensions": 2048,
+        "supports_fusion": true,
+        "tpm": 1000000,
+        "qpm": 300,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "multimodal_embedding"
+        ],
+        "display_name_old": "Kinfra-Vl-Embedding-2b"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Enter text",
+                "price_name": "TextInput",
+                "price": "0.5",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Insert Image",
+                "price_name": "ImageInput",
+                "price": "0.7",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "Import Video",
+                "price_name": "VideoInput",
+                "price": "1.5",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "InputPrice": "0.5",
+            "InputOutputUnit": "million tokens"
+          }
+        ]
+      },
+      "rate_limit": {
+        "tpm": 1000000,
+        "qpm": 300,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 50,
+      "tokenhub_release_at": "2026-07-01T00:00:00+08:00",
+      "tokenhub_free_trial": {
+        "CapacitySize": 1000000,
+        "Unit": "token",
+        "ValidityDays": 365
+      },
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou",
+              "ap-singapore"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/133515"
+      ],
+      "capability_definitions": [
+        {
+          "code": "multimodal_embedding",
+          "label": "Multimodal embedding",
+          "generateMode": "multimodal_embedding",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/133515"
+          ],
+          "parameters": [
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "string",
+              "required": true,
+              "description": "Text, image or video input to embed."
+            },
+            {
+              "name": "encodingFormat",
+              "label": "Encoding format",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "float",
+                "base64"
+              ],
+              "defaultValue": "float"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "type": "integer",
+              "required": false,
+              "description": "Embedding dimensions; see model capabilities."
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-embedding",
+              "upstreamModel": "kinfra-vl-embedding-2b",
+              "apiSuffix": "/embeddings",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

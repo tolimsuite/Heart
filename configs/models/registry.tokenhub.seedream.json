@@ -1,0 +1,837 @@
+{
+  "version": "v1",
+  "provider": "tencent",
+  "vendor": "seedream",
+  "models": [
+    {
+      "provider": "tencent",
+      "vendor": "seedream",
+      "model_name": "seedream-image-v5.0-flash",
+      "route_key": "tencent:seedream-image-v5.0-flash",
+      "display_name": "Seedream-Image-v5.0-flash",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 500,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [
+          "1K",
+          "1.5K",
+          "2K"
+        ],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "max_reference_images": 10,
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "Seedream-Image-v5.0-flash"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "All",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 114,
+      "tokenhub_release_at": "2026-09-15T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/136609"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_si_image_generation",
+          "label": "Image API: wand/si-image/generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/136609"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Text prompt (≤600 characters, ≤300 characters recommended for Chinese)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "images",
+              "label": "Images",
+              "type": "array",
+              "required": false,
+              "description": "Reference Images (≤10 images; URL or local files)",
+              "usage": "--images '[\"…\",\"…\"]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false,
+              "description": "Size (1K/1.5K/2K) or Width x Height",
+              "usage": "--size <string>"
+            },
+            {
+              "name": "layer_decomposition",
+              "label": "Layer decomposition",
+              "type": "boolean",
+              "required": false,
+              "description": "Layer Split",
+              "usage": "--layer-decomposition <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "optimize_prompt_options",
+              "label": "Optimize prompt options",
+              "type": "object",
+              "required": false,
+              "description": "Prompt Optimization Configuration",
+              "usage": "--optimize-prompt-options '{\"mode\":…}'"
+            },
+            {
+              "name": "output_format",
+              "label": "Output format",
+              "type": "string",
+              "required": false,
+              "description": "Output Format",
+              "usage": "--output-format <png|jpeg>",
+              "choices": [
+                "png",
+                "jpeg"
+              ]
+            },
+            {
+              "name": "background",
+              "label": "Background",
+              "type": "string",
+              "required": false,
+              "description": "Transparent background (Image-to-Image editing: The input must be a single PNG image containing transparent pixels, and the output must be in PNG format. This option is mutually exclusive with layer separation. The \"auto\" option is only available in v5.5, where the model automatically determines the format based on the prompt and output_format.)",
+              "usage": "--background <transparent|opaque|auto>",
+              "choices": [
+                "transparent",
+                "opaque",
+                "auto"
+              ]
+            },
+            {
+              "name": "response_format",
+              "label": "Response format",
+              "type": "string",
+              "required": false,
+              "description": "Return Method",
+              "usage": "--response-format <url|b64_json>",
+              "choices": [
+                "url",
+                "b64_json"
+              ]
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "description": "Watermark (\"AI-generated\" in the lower-right corner)",
+              "usage": "--watermark <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "seedream-image-v5.0-flash",
+              "apiSuffix": "/wand/si-image/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/si-image/generation",
+                "kind": "image",
+                "sync": true
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "images",
+                  "target": "images",
+                  "type": "array"
+                },
+                {
+                  "source": "size",
+                  "target": "size",
+                  "type": "string"
+                },
+                {
+                  "source": "layer_decomposition",
+                  "target": "layer_decomposition",
+                  "type": "boolean"
+                },
+                {
+                  "source": "optimize_prompt_options",
+                  "target": "optimize_prompt_options",
+                  "type": "object"
+                },
+                {
+                  "source": "output_format",
+                  "target": "output_format",
+                  "type": "string"
+                },
+                {
+                  "source": "background",
+                  "target": "background",
+                  "type": "string"
+                },
+                {
+                  "source": "response_format",
+                  "target": "response_format",
+                  "type": "string"
+                },
+                {
+                  "source": "watermark",
+                  "target": "watermark",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "seedream",
+      "model_name": "seedream-image-v5.0-pro",
+      "route_key": "tencent:seedream-image-v5.0-pro",
+      "display_name": "Seedream-Image-v5.0-pro",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "Seedream-Image-v5.0-pro"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "≤ 2.61 million pixels (resolution 1.5K and below)",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "> 2.61 million pixels (resolution above 1.5K)",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 115,
+      "tokenhub_release_at": "2026-07-08T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/136609"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_si_image_generation",
+          "label": "Image API: wand/si-image/generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/136609"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Text prompt (≤600 characters, ≤300 characters recommended for Chinese)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "images",
+              "label": "Images",
+              "type": "array",
+              "required": false,
+              "description": "Reference Images (≤10 images; URL or local files)",
+              "usage": "--images '[\"…\",\"…\"]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false,
+              "description": "Size (1K/1.5K/2K) or Width x Height",
+              "usage": "--size <string>"
+            },
+            {
+              "name": "layer_decomposition",
+              "label": "Layer decomposition",
+              "type": "boolean",
+              "required": false,
+              "description": "Layer Split",
+              "usage": "--layer-decomposition <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "optimize_prompt_options",
+              "label": "Optimize prompt options",
+              "type": "object",
+              "required": false,
+              "description": "Prompt Optimization Configuration",
+              "usage": "--optimize-prompt-options '{\"mode\":…}'"
+            },
+            {
+              "name": "output_format",
+              "label": "Output format",
+              "type": "string",
+              "required": false,
+              "description": "Output Format",
+              "usage": "--output-format <png|jpeg>",
+              "choices": [
+                "png",
+                "jpeg"
+              ]
+            },
+            {
+              "name": "background",
+              "label": "Background",
+              "type": "string",
+              "required": false,
+              "description": "Transparent background (Image-to-Image editing: The input must be a single PNG image containing transparent pixels, and the output must be in PNG format. This option is mutually exclusive with layer separation. The \"auto\" option is only available in v5.5, where the model automatically determines the format based on the prompt and output_format.)",
+              "usage": "--background <transparent|opaque|auto>",
+              "choices": [
+                "transparent",
+                "opaque",
+                "auto"
+              ]
+            },
+            {
+              "name": "response_format",
+              "label": "Response format",
+              "type": "string",
+              "required": false,
+              "description": "Return Method",
+              "usage": "--response-format <url|b64_json>",
+              "choices": [
+                "url",
+                "b64_json"
+              ]
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "description": "Watermark (\"AI-generated\" in the lower-right corner)",
+              "usage": "--watermark <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "seedream-image-v5.0-pro",
+              "apiSuffix": "/wand/si-image/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/si-image/generation",
+                "kind": "image",
+                "sync": true
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "images",
+                  "target": "images",
+                  "type": "array"
+                },
+                {
+                  "source": "size",
+                  "target": "size",
+                  "type": "string"
+                },
+                {
+                  "source": "layer_decomposition",
+                  "target": "layer_decomposition",
+                  "type": "boolean"
+                },
+                {
+                  "source": "optimize_prompt_options",
+                  "target": "optimize_prompt_options",
+                  "type": "object"
+                },
+                {
+                  "source": "output_format",
+                  "target": "output_format",
+                  "type": "string"
+                },
+                {
+                  "source": "background",
+                  "target": "background",
+                  "type": "string"
+                },
+                {
+                  "source": "response_format",
+                  "target": "response_format",
+                  "type": "string"
+                },
+                {
+                  "source": "watermark",
+                  "target": "watermark",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "vendor": "seedream",
+      "model_name": "seedream-image-v5.5",
+      "route_key": "tencent:seedream-image-v5.5",
+      "display_name": "Seedream-Image-v5.5",
+      "modality": "image",
+      "task": "image_generation",
+      "availability": "on_demand",
+      "status": "active",
+      "priority": 0,
+      "capabilities": {
+        "max_duration_ms": 0,
+        "min_duration_ms": 0,
+        "resolutions": [],
+        "aspect_ratios": [],
+        "supports_audio": false,
+        "supports_reference_image": true,
+        "supports_first_last_frame": false,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "image"
+        ],
+        "qpm": 100000,
+        "concurrency": 5,
+        "tokenhub_features": [
+          "image_generation"
+        ],
+        "display_name_old": "Seedream-Image-v5.5"
+      },
+      "price": {
+        "currency": "CNY",
+        "source": "tencent_tokenhub_cli_2026-12-20",
+        "charging": [
+          {
+            "type": "Uniform",
+            "name": "",
+            "charge_unit": "TOKEN",
+            "items": [
+              {
+                "condition": "Token Unit Price",
+                "price_name": "Token",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "92.1w ≤ Output Image Resolution ≤ 261w",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              },
+              {
+                "condition": "261w < Output Image Resolution ≤ 463w",
+                "price_name": "",
+                "price": "10",
+                "price_unit": "CNY per million tokens"
+              }
+            ],
+            "Reference": "https://cloud.tencent.com/document/product/1823/130055#4a0c9877-d405-4d32-85d5-84fdce938813"
+          }
+        ]
+      },
+      "rate_limit": {
+        "qpm": 100000,
+        "concurrency": 5
+      },
+      "region": "cn-guangzhou",
+      "version": "v1",
+      "upstream": {
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        "api_key_env": "TENCENT_API_KEY"
+      },
+      "tokenhub_status": "online",
+      "tokenhub_recommend_weight": 248,
+      "tokenhub_release_at": "2026-11-09T08:00:00+08:00",
+      "tokenhub_access": {
+        "ModelSiteRegions": [
+          {
+            "Site": "domestic",
+            "Regions": [
+              "ap-guangzhou"
+            ]
+          }
+        ]
+      },
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/136609"
+      ],
+      "capability_definitions": [
+        {
+          "code": "wand_si_image_generation",
+          "label": "Image API: wand/si-image/generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/136609"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Text prompt (≤600 characters, ≤300 characters recommended for Chinese)",
+              "usage": "--prompt <string>"
+            },
+            {
+              "name": "images",
+              "label": "Images",
+              "type": "array",
+              "required": false,
+              "description": "Reference Images (≤10 images; URL or local files)",
+              "usage": "--images '[\"…\",\"…\"]'",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              },
+              "widget": "image"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false,
+              "description": "Size (1K/1.5K/2K) or Width x Height",
+              "usage": "--size <string>"
+            },
+            {
+              "name": "layer_decomposition",
+              "label": "Layer decomposition",
+              "type": "boolean",
+              "required": false,
+              "description": "Layer Split",
+              "usage": "--layer-decomposition <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "optimize_prompt_options",
+              "label": "Optimize prompt options",
+              "type": "object",
+              "required": false,
+              "description": "Prompt Optimization Configuration",
+              "usage": "--optimize-prompt-options '{\"mode\":…}'"
+            },
+            {
+              "name": "output_format",
+              "label": "Output format",
+              "type": "string",
+              "required": false,
+              "description": "Output Format",
+              "usage": "--output-format <png|jpeg>",
+              "choices": [
+                "png",
+                "jpeg"
+              ]
+            },
+            {
+              "name": "background",
+              "label": "Background",
+              "type": "string",
+              "required": false,
+              "description": "Transparent background (Image-to-Image editing: The input must be a single PNG image containing transparent pixels, and the output must be in PNG format. This option is mutually exclusive with layer separation. The \"auto\" option is only available in v5.5, where the model automatically determines the format based on the prompt and output_format.)",
+              "usage": "--background <transparent|opaque|auto>",
+              "choices": [
+                "transparent",
+                "opaque",
+                "auto"
+              ]
+            },
+            {
+              "name": "response_format",
+              "label": "Response format",
+              "type": "string",
+              "required": false,
+              "description": "Return Method",
+              "usage": "--response-format <url|b64_json>",
+              "choices": [
+                "url",
+                "b64_json"
+              ]
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "description": "Watermark (\"AI-generated\" in the lower-right corner)",
+              "usage": "--watermark <true|false>",
+              "choices": [
+                "true",
+                "false"
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "seedream-image-v5.5",
+              "apiSuffix": "/wand/si-image/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/si-image/generation",
+                "kind": "image",
+                "sync": true
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "images",
+                  "target": "images",
+                  "type": "array"
+                },
+                {
+                  "source": "size",
+                  "target": "size",
+                  "type": "string"
+                },
+                {
+                  "source": "layer_decomposition",
+                  "target": "layer_decomposition",
+                  "type": "boolean"
+                },
+                {
+                  "source": "optimize_prompt_options",
+                  "target": "optimize_prompt_options",
+                  "type": "object"
+                },
+                {
+                  "source": "output_format",
+                  "target": "output_format",
+                  "type": "string"
+                },
+                {
+                  "source": "background",
+                  "target": "background",
+                  "type": "string"
+                },
+                {
+                  "source": "response_format",
+                  "target": "response_format",
+                  "type": "string"
+                },
+                {
+                  "source": "watermark",
+                  "target": "watermark",
+                  "type": "boolean"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
