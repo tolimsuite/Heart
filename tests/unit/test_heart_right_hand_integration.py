@@ -93,7 +93,7 @@ def test_config_registry_is_tokenhub_only_and_builtin_fallback_is_stable(
     registry = load_model_registry(_settings(tmp_path), DegradationTracker())
     assert registry.degraded is False
     assert registry.source == "config"
-    assert len(registry.models) == 171
+    assert len(registry.models) == 175
     assert {entry.provider for entry in registry.models} == {"tencent"}
     for old_route in (
         "volcengine:doubao-seedance-2-5-260628",

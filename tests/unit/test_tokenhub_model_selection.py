@@ -15,7 +15,7 @@ EXPECTED_BRANDS = {
     "deepseek": 11, "vidu": 8, "moonshot": 7, "zhipu": 5, "pixverse": 5,
     "kinfra": 4, "tenlai": 3, "miora": 3, "seedream": 3, "stepfun": 2,
     "mureka": 2, "hidream": 2, "hi3d": 2, "xiaomi-mimo": 2, "index": 1,
-    "rodin": 1, "youtu": 1,
+    "rodin": 1, "youtu": 1, "qwen": 4,
 }
 
 
@@ -30,16 +30,16 @@ def _settings(tmp_path: Path) -> Settings:
     )
 
 
-def test_all_171_tokenhub_models_are_loaded_and_grouped_by_vendor(tmp_path: Path) -> None:
+def test_all_tokenhub_models_are_loaded_and_grouped_by_vendor(tmp_path: Path) -> None:
     registry = load_model_registry(_settings(tmp_path))
     tokenhub = [entry for entry in registry.models if entry.provider == "tencent"]
-    assert len(tokenhub) == 171
-    assert len({entry.route_key for entry in tokenhub}) == 171
+    assert len(tokenhub) == 175
+    assert len({entry.route_key for entry in tokenhub}) == 175
     assert all(entry.route_key == f"tencent:{entry.model_name}" for entry in tokenhub)
     assert Counter(entry.vendor for entry in tokenhub) == Counter(EXPECTED_BRANDS)
-    assert Counter(entry.status for entry in tokenhub) == Counter({"active": 156, "disabled": 15})
+    assert Counter(entry.status for entry in tokenhub) == Counter({"active": 160, "disabled": 15})
     vendor_files = sorted((ROOT / "configs" / "models").glob("registry.tokenhub.*.json"))
-    assert len(vendor_files) == 22
+    assert len(vendor_files) == 23
     assert not (ROOT / "configs" / "models" / "registry.tencent.json").exists()
     assert all(entry.capability_definitions for entry in tokenhub)
     assert all(d.parameters for entry in tokenhub for d in entry.capability_definitions)
@@ -49,7 +49,7 @@ def test_all_171_tokenhub_models_are_loaded_and_grouped_by_vendor(tmp_path: Path
         if any(d.bindings[0].capability.get("tokenhubApi") for d in entry.capability_definitions)
     )
     assert api_models == 71
-    assert sum(len(entry.capability_definitions) for entry in tokenhub) == 205
+    assert sum(len(entry.capability_definitions) for entry in tokenhub) == 209
     by_route = {entry.route_key: entry for entry in tokenhub}
     hy4 = by_route["tencent:hy4-flash"]
     assert hy4.vendor == "hunyuan"
@@ -62,9 +62,39 @@ def test_all_171_tokenhub_models_are_loaded_and_grouped_by_vendor(tmp_path: Path
     assert by_route["tencent:hy3"].status == "disabled"
 
 
+def test_tokenhub_whitelist_models_are_separated(tmp_path: Path) -> None:
+    registry = load_model_registry(_settings(tmp_path))
+    whitelist = [entry for entry in registry.models if entry.route_key.startswith("tencent:custom-model-")]
+    assert {entry.model_name for entry in whitelist} == {
+        "custom-model-happywan",
+        "custom-model-happywan-prime",
+        "custom-model-wan-v3.0",
+        "custom-model-wan-v3.0-prime",
+    }
+    for entry in whitelist:
+        assert entry.provider == "tencent"
+        assert entry.vendor == "qwen"
+        assert entry.task == "video_generation"
+        assert entry.modality == "video"
+        assert entry.status == "active"
+        assert entry.harness_product == "tokenhub.video"
+        assert entry.upstream.base_url == "https://tokenhub.tencentmaas.com/v1"
+        assert entry.capability_definitions
+        blind = entry.capability_definitions[0].bindings[0]
+        assert blind.protocol == "openai-compatible-text"
+        assert blind.api_suffix == "/chat/completions"
+        assert "tokenhubWhitelist" in blind.capability
+        assert entry.price["charging"]
+        assert entry.tokenhub_whitelist["ApiEndpoint"].endswith("/v1/chat/completions")
+        assert entry.tokenhub_whitelist_group in {"wan", "happywan"}
+    payload = json.loads((ROOT / "configs" / "models" / "registry.tokenhub.whitelist.json").read_text())
+    assert payload["whitelist"] is True
+    assert set(payload["whitelist_model_ids"]) == {entry.model_name for entry in whitelist}
+
+
 def test_no_non_tokenhub_models_remain(tmp_path: Path) -> None:
     registry = load_model_registry(_settings(tmp_path))
-    assert len(registry.models) == 171
+    assert len(registry.models) == 175
     assert {entry.provider for entry in registry.models} == {"tencent"}
     by_route = {entry.route_key: entry for entry in registry.models}
     for old_route in (
@@ -77,13 +107,13 @@ def test_no_non_tokenhub_models_remain(tmp_path: Path) -> None:
     ):
         assert old_route not in by_route
     files = sorted(path.name for path in (ROOT / "configs" / "models").glob("registry*.json"))
-    assert len(files) == 22
+    assert len(files) == 23
     assert all(name.startswith("registry.tokenhub.") for name in files)
 
 def test_all_active_models_have_english_parameter_definitions(tmp_path: Path) -> None:
     registry = load_model_registry(_settings(tmp_path))
     active = [entry for entry in registry.models if entry.status == "active"]
-    assert len(active) == 156
+    assert len(active) == 160
     cjk = re.compile(r"[\u4e00-\u9fff]")
     for entry in active:
         assert entry.capability_definitions, entry.route_key

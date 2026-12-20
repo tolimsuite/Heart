@@ -82,7 +82,7 @@ def test_model_registry_api_exposes_and_filters_route_key(client) -> None:
     registry = client.get("/api/v1/models/registry")
     assert registry.status_code == 200
     body = registry.json()
-    assert body["count"] == len(body["models"]) == len(body["items"]) == 171
+    assert body["count"] == len(body["models"]) == len(body["items"]) == 175
     assert all(item.get("route_key") for item in body["items"])
     assert {item["provider"] for item in body["items"]} == {"tencent"}
     route_keys = {item["model_name"]: item["route_key"] for item in body["items"]}
@@ -128,7 +128,7 @@ def test_model_registry_api_exposes_and_filters_route_key(client) -> None:
     ).json()["count"] == 0
     assert client.get(
         "/api/v1/models/registry", params={"provider": "tencent"}
-    ).json()["count"] == 171
+    ).json()["count"] == 175
 
 
 def test_generation_route_key_matching_case_unknown_and_disabled(tmp_path: Path) -> None:

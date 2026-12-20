@@ -71,7 +71,7 @@ def test_models_registry_emits_camel_case_capability_definitions_without_upstrea
                     assert set(mapping) == {"source", "target", "type"}
 
     by_name = {item["model_name"]: item for item in body["models"]}
-    assert len(body["models"]) == 171
+    assert len(body["models"]) == 175
     assert {item["provider"] for item in body["models"]} == {"tencent"}
     definitions = by_name["minimax-video-h3-lite"]["capability_definitions"]
     assert len(definitions) == 1
@@ -109,7 +109,7 @@ def test_models_registry_emits_camel_case_capability_definitions_without_upstrea
     assert filtered["models"][0]["capability_definitions"] == definitions
     assert client.get(
         "/api/v1/models/registry", params={"provider": "tencent"}
-    ).json()["count"] == 171
+    ).json()["count"] == 175
 
 
 def test_registry_to_public_keeps_rich_capability_definitions(client) -> None:
