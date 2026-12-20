@@ -37,7 +37,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "disabled",
+      "status": "active",
       "priority": 0,
       "upstream": {
         "api_key_env": "ZHIPU_API_KEY",

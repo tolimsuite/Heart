@@ -27,7 +27,7 @@ REQUESTED_MODELS = {
     "minimax-video-h3": "minimax",
     "minimax-video-h3-max": "minimax",
     "minimax-video-h3-highspeed": "minimax",
-    "minimax-video-h3-lite": "tencent",
+    "minimax-video-h3-lite": "minimax",
     "minimax-image-h3": "minimax",
     "minimax-image-h3-highspeed": "minimax",
     "kling-video-v4-flash": "kling",
@@ -45,9 +45,6 @@ ALWAYS_ON = {
     "qwen3-vl-embedding",
     "qwen3.7-text-rerank",
     "wand-asr-v1",
-    "kinfra-text-embedding-0.6b",
-    "kinfra-vl-embedding-2b",
-    "hy-asr-3.0",
 }
 VENDOR_FILES = {
     "registry.qwen.json",

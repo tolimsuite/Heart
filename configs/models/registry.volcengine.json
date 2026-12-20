@@ -36,7 +36,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "disabled",
+      "status": "active",
       "priority": 70,
       "upstream": {
         "base_url_env": "DOUBAO_BASE_URL",
@@ -1568,7 +1568,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "disabled",
+      "status": "active",
       "priority": 0,
       "upstream": {
         "api_key_env": "SEEDREAM_API_KEY",
@@ -1610,7 +1610,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "disabled",
+      "status": "active",
       "priority": 0,
       "upstream": {
         "api_key_env": "SEEDREAM_API_KEY",
@@ -1652,7 +1652,7 @@
       },
       "region": "cn-beijing",
       "version": "v1",
-      "status": "disabled",
+      "status": "active",
       "priority": 0,
       "upstream": {
         "api_key_env": "SEEDREAM_API_KEY",
