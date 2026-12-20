@@ -62,30 +62,28 @@ def test_all_171_tokenhub_models_are_loaded_and_grouped_by_vendor(tmp_path: Path
     assert by_route["tencent:hy3"].status == "disabled"
 
 
-def test_original_vendor_models_remain_active_alongside_tokenhub(tmp_path: Path) -> None:
+def test_no_non_tokenhub_models_remain(tmp_path: Path) -> None:
     registry = load_model_registry(_settings(tmp_path))
+    assert len(registry.models) == 171
+    assert {entry.provider for entry in registry.models} == {"tencent"}
     by_route = {entry.route_key: entry for entry in registry.models}
-    for route_key in (
-        "deepseek:deepseek-flash",
+    for old_route in (
         "volcengine:doubao-seedance-2-5-260628",
+        "deepseek:deepseek-flash",
         "qwen:qwen3.7-text-embedding-flash",
         "minimax:minimax-video-h3-lite",
         "kling:kling-video-v4-flash",
         "zhipu:glm-5.3-flash",
-        "tencent:wand-asr-v1",
-        "tencent:hy-image-v3.5-preview",
     ):
-        assert by_route[route_key].status == "active", route_key
-    assert by_route["minimax:minimax-video-h3-lite"].provider == "minimax"
-    assert by_route["tencent:minimax-video-h3-lite"].provider == "tencent"
-    assert "volcengine:doubao-seed-1-6" not in by_route
-    assert "seed-ark:doubao-seed-audio-1-5-261128" not in by_route
-
+        assert old_route not in by_route
+    files = sorted(path.name for path in (ROOT / "configs" / "models").glob("registry*.json"))
+    assert len(files) == 22
+    assert all(name.startswith("registry.tokenhub.") for name in files)
 
 def test_all_active_models_have_english_parameter_definitions(tmp_path: Path) -> None:
     registry = load_model_registry(_settings(tmp_path))
     active = [entry for entry in registry.models if entry.status == "active"]
-    assert len(active) == 182
+    assert len(active) == 156
     cjk = re.compile(r"[\u4e00-\u9fff]")
     for entry in active:
         assert entry.capability_definitions, entry.route_key

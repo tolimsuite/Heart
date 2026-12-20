@@ -71,58 +71,54 @@ def test_models_registry_emits_camel_case_capability_definitions_without_upstrea
                     assert set(mapping) == {"source", "target", "type"}
 
     by_name = {item["model_name"]: item for item in body["models"]}
-    definitions = by_name["doubao-seedance-2-5-260628"]["capability_definitions"]
+    assert len(body["models"]) == 171
+    assert {item["provider"] for item in body["models"]} == {"tencent"}
+    definitions = by_name["minimax-video-h3-lite"]["capability_definitions"]
     assert len(definitions) == 1
     definition = definitions[0]
-    assert definition["code"] == "video_generation"
+    assert definition["code"] == "wand_minimax_video_v2_generation"
     assert definition["generateMode"] == "text_to_video"
     assert definition["defaultCapability"] is True
     assert definition["enabled"] is True
     assert definition["evidenceStatus"] == "VERIFIED"
-    assert "https://docs.volcengine.com/docs/ark/create-video-generation-task-api" in definition["sourceUrls"]
+    assert "https://cloud.tencent.com/document/product/1823/135737" in definition["sourceUrls"]
     assert definition["parameters"]
-    assert definition["rules"]
 
     binding = definition["bindings"][0]
-    assert binding["protocol"] == "seedance-video"
-    assert binding["upstreamModel"] == "doubao-seedance-2-5-260628"
-    assert binding["apiSuffix"] == "/contents/generations/tasks"
-    assert binding["apiVersion"] == "v3"
-    assert binding["taskQuerySuffix"] == "/contents/generations/tasks/{task_id}"
+    assert binding["protocol"] == "tokenhub-video"
+    assert binding["upstreamModel"] == "minimax-video-h3-lite"
+    assert binding["apiSuffix"] == "/wand/minimax-video-v2/generation"
+    assert binding["apiVersion"] == "v1"
     assert binding["defaultBinding"] is True
-    assert binding["capability"]
-    assert binding["fixedParameters"] == {"watermark": False}
-    assert binding["parameterMapping"]["duration"] == "duration"
+    assert binding["capability"]["tokenhubApi"] == "wand/minimax-video-v2/generation"
     assert any(
-        mapping["source"] == "prompt" and mapping["target"] == "content[0].text"
+        mapping["source"] == "content" and mapping["target"] == "content"
         for mapping in binding["mappings"]
     )
 
-    assert by_name["doubao-seedance-2-5-flash-261115"]["capability_definitions"]
-    assert by_name["doubao-seedance-2-0-260128"]["capability_definitions"]
-    assert "doubao-seed-1-6" not in by_name
     assert by_name["hy4-flash"]["capability_definitions"]
     assert by_name["hy4-flash"]["capability_definitions"][0]["parameters"]
-    assert by_name["doubao-seedance-2-5-260628"]["relay_ready"] is True
+    assert by_name["hy4-flash"]["relay_ready"] is True
+    assert by_name["minimax-video-h3-lite"]["relay_ready"] is True
 
     filtered = client.get(
         "/api/v1/models/registry",
-        params={"route_key": "VOLCENGINE:DOUBAO-SEEDANCE-2-5-260628"},
+        params={"route_key": "TENCENT:MINIMAX-VIDEO-H3-LITE"},
     ).json()
     assert filtered["count"] == 1
     assert filtered["models"][0]["capability_definitions"] == definitions
     assert client.get(
-        "/api/v1/models/registry", params={"provider": "seedance"}
-    ).json()["count"] == 5
+        "/api/v1/models/registry", params={"provider": "tencent"}
+    ).json()["count"] == 171
 
 
 def test_registry_to_public_keeps_rich_capability_definitions(client) -> None:
     registry = client.app.state.container.model_registry
     public = registry.to_public()
     items = {item["model_name"]: item for item in public["models"]}
-    definitions = items["doubao-seedance-2-5-260628"]["capability_definitions"]
+    definitions = items["minimax-video-h3-lite"]["capability_definitions"]
     assert definitions
     assert definitions[0]["generateMode"] == "text_to_video"
-    assert definitions[0]["bindings"][0]["upstreamModel"] == "doubao-seedance-2-5-260628"
-    assert "route_key" in items["doubao-seedance-2-5-260628"]
-    assert "routeKey" not in items["doubao-seedance-2-5-260628"]
+    assert definitions[0]["bindings"][0]["upstreamModel"] == "minimax-video-h3-lite"
+    assert "route_key" in items["minimax-video-h3-lite"]
+    assert "routeKey" not in items["minimax-video-h3-lite"]

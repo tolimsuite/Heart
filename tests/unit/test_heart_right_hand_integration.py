@@ -87,27 +87,31 @@ def test_model_entry_route_key_defaults_and_registry_grouping() -> None:
     assert registry.find_provider_model("A", "ONE") is not None
 
 
-def test_config_and_builtin_registries_share_stable_route_keys(tmp_path: Path) -> None:
+def test_config_registry_is_tokenhub_only_and_builtin_fallback_is_stable(
+    tmp_path: Path,
+) -> None:
     registry = load_model_registry(_settings(tmp_path), DegradationTracker())
     assert registry.degraded is False
     assert registry.source == "config"
-    expected = {
-        ("seedance", "doubao-seedance-2-5-260628"): "volcengine:doubao-seedance-2-5-260628",
-        ("seedance", "doubao-seedance-2-0-260128"): "volcengine:doubao-seedance-2-0-260128",
-    }
-    configured = {
-        (entry.provider, entry.model_name): entry.route_key
-        for entry in registry.models
-    }
-    assert expected.items() <= configured.items()
+    assert len(registry.models) == 171
+    assert {entry.provider for entry in registry.models} == {"tencent"}
+    for old_route in (
+        "volcengine:doubao-seedance-2-5-260628",
+        "deepseek:deepseek-flash",
+        "zhipu:glm-5.3-flash",
+        "qwen:qwen3.7-text-embedding-flash",
+    ):
+        assert registry.has_route_key(old_route) is False
+    assert registry.has_route_key("TENCENT:MINIMAX-VIDEO-H3-LITE") is True
+    assert registry.has_route_key("tencent:unknown") is False
     builtin = {
         (entry.provider, entry.model_name): entry.route_key
         for entry in builtin_model_registry().models
     }
-    assert builtin == expected
-    assert registry.has_route_key("VOLCENGINE:DOUBAO-SEEDANCE-2-5-260628") is True
-    assert registry.has_route_key("volcengine:unknown") is False
-
+    assert builtin == {
+        ("seedance", "doubao-seedance-2-5-260628"): "volcengine:doubao-seedance-2-5-260628",
+        ("seedance", "doubao-seedance-2-0-260128"): "volcengine:doubao-seedance-2-0-260128",
+    }
 
 def test_router_route_key_filters_candidates_case_insensitively() -> None:
     registry = ModelRegistry(

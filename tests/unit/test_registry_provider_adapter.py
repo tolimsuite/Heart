@@ -90,5 +90,5 @@ def test_container_registers_generic_adapter_for_every_registry_provider(tmp_pat
             harness_dir=root / "configs/harness",
         )
     )
-    provider = app.state.container.provider_registry.find("deepseek")
+    provider = app.state.container.provider_registry.find("tencent")
     assert isinstance(provider, RPA)

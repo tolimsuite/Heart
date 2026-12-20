@@ -9,7 +9,7 @@ thcli +gen apis --json
 thcli +gen apis <api> --json
 ```
 
-两页共 171 个模型（TotalCount=171，ModelId 无重复），分属 22 个模型厂商（CLI 的 Brand 字段）。按厂商拆分到 22 个文件 `configs/models/registry.tokenhub.<vendor>.json`，原 `registry.tencent.json` 已移除。
+两页共 171 个模型（TotalCount=171，ModelId 无重复），分属 22 个模型厂商（CLI 的 Brand 字段）。按厂商拆分到 22 个文件 `configs/models/registry.tokenhub.<vendor>.json`；原 `registry.tencent.json` 及所有其他非 TokenHub 模型注册表已移除，当前模型目录只有 TokenHub 的 171 个模型。
 
 | 厂商（Brand） | file slug | 模型数 |
 | --- | --- | ---: |
@@ -36,7 +36,7 @@ thcli +gen apis <api> --json
 | Rodin | rodin | 1 |
 | 优图 | youtu | 1 |
 
-状态映射：TokenHub `online` / `pre-offline` → `active`（156 个），TokenHub `discontinued` → `disabled`（15 个，仍保留完整定义和参数便于查询）。原厂商模型仍保留在原文件中。
+状态映射：TokenHub `online` / `pre-offline` → `active`（156 个），TokenHub `discontinued` → `disabled`（15 个，仍保留完整定义和参数便于查询）。原非 TokenHub 模型已全部移除。
 
 每个条目从 CLI 写入：ModelId、DisplayName、Brand 对应的 `vendor`、类型/tag 推导的 `modality`/`task`，以及 ModelSpec 的上下文/最大输入/最大输出/TPM/QPM/Concurrency、ModelChargingInfo 的完整分档价格（条件、价格、单位，已英文化）、tokenhub_tags 对应的 features、状态、发布/下线时间、免费额度和 API 文档链接。`price.charging` 保留所有计费档；`rate_limit` 来自 ModelSpec。
 

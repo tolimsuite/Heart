@@ -58,7 +58,7 @@ def test_v32_management_endpoints_and_default_generation(client) -> None:
     assert registry["degraded"] is False
     assert registry["count"] >= 3
     providers = {item["provider"] for item in registry["models"]}
-    assert "seedance" in providers
+    assert providers == {"tencent"}
     for item in registry["models"]:
         assert {
             "provider",
@@ -196,7 +196,8 @@ def test_model_routing_enabled_default_local_falls_back_mock_degraded(
         }
         assert "mock" not in reasons
         assert "doubao" not in reasons
-        assert reasons["seedance"] in {
+        assert "seedance" not in reasons
+        assert reasons["tencent"] in {
             "provider_unconfigured",
             "capability_mismatch",
         }

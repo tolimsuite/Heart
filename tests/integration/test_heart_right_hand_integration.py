@@ -82,57 +82,53 @@ def test_model_registry_api_exposes_and_filters_route_key(client) -> None:
     registry = client.get("/api/v1/models/registry")
     assert registry.status_code == 200
     body = registry.json()
-    assert body["count"] == len(body["models"]) == len(body["items"])
+    assert body["count"] == len(body["models"]) == len(body["items"]) == 171
     assert all(item.get("route_key") for item in body["items"])
+    assert {item["provider"] for item in body["items"]} == {"tencent"}
     route_keys = {item["model_name"]: item["route_key"] for item in body["items"]}
-    assert "doubao-seed-1-6" not in route_keys
-    assert route_keys["deepseek-flash"] == "deepseek:deepseek-flash"
-    assert route_keys["doubao-seedance-2-5-260628"] == "volcengine:doubao-seedance-2-5-260628"
-    assert route_keys["doubao-seedance-2-5-flash-261115"] == "volcengine:doubao-seedance-2-5-flash-261115"
-    assert route_keys["doubao-seedance-2-0-260128"] == "volcengine:doubao-seedance-2-0-260128"
-    assert route_keys["doubao-seedance-2-0-fast-260128"] == "volcengine:doubao-seedance-2-0-fast-260128"
-    assert route_keys["doubao-seedance-2-0-mini-260615"] == "volcengine:doubao-seedance-2-0-mini-260615"
-    assert route_keys["doubao-seedream-5-5-261028"] == "volcengine:doubao-seedream-5-5-261028"
-    assert "mock" not in {item["provider"] for item in body["items"]}
+    assert route_keys["minimax-video-h3"] == "tencent:minimax-video-h3"
+    assert route_keys["hy4-flash"] == "tencent:hy4-flash"
+    assert "deepseek-flash" not in route_keys
+    assert "doubao-seedance-2-5-260628" not in route_keys
     by_name = {item["model_name"]: item for item in body["items"]}
-    assert by_name["qwen3-vl-embedding"]["modality"] == "multimodal"
-    assert by_name["qwen3-vl-embedding"]["task"] == "multimodal_embedding"
-    assert by_name["qwen3-vl-embedding"]["availability"] == "always_on"
+    assert by_name["kinfra-vl-embedding-2b"]["modality"] == "multimodal"
+    assert by_name["kinfra-vl-embedding-2b"]["task"] == "multimodal_embedding"
+    assert by_name["kinfra-vl-embedding-2b"]["availability"] == "always_on"
     assert by_name["minimax-video-h3"]["availability"] == "on_demand"
     assert by_name["minimax-video-h3"]["capabilities"]["max_duration_ms"] == 15000
     assert by_name["minimax-video-h3"]["capabilities"]["resolutions"] == ["768p", "2k"]
-    assert by_name["qwen3-vl-embedding"]["capabilities"]["dimensions"][0] == 2560
+    assert by_name["kinfra-vl-embedding-2b"]["capabilities"]["dimensions"][0] == 2048
 
     filtered = client.get(
         "/api/v1/models/registry",
-        params={"route_key": "VOLCENGINE:DOUBAO-SEEDANCE-2-5-260628"},
+        params={"route_key": "TENCENT:MINIMAX-VIDEO-H3-LITE"},
     )
     assert filtered.status_code == 200
     filtered_body = filtered.json()
     assert filtered_body["count"] == 1
-    assert filtered_body["models"][0]["model_name"] == "doubao-seedance-2-5-260628"
+    assert filtered_body["models"][0]["model_name"] == "minimax-video-h3-lite"
     assert filtered_body["items"] == filtered_body["models"]
 
     combined = client.get(
         "/api/v1/models/registry",
         params={
-            "route_key": "volcengine:doubao-seedance-2-5-260628",
-            "provider": "seedance",
+            "route_key": "tencent:minimax-video-h3-lite",
+            "provider": "tencent",
             "status": "active",
         },
     ).json()
     assert combined["count"] == 1
     assert client.get(
         "/api/v1/models/registry",
-        params={"route_key": "volcengine:doubao-seedance-2-5-260628", "provider": "doubao"},
+        params={"route_key": "tencent:minimax-video-h3-lite", "provider": "seedance"},
     ).json()["count"] == 0
     assert client.get(
         "/api/v1/models/registry",
-        params={"route_key": "volcengine:unknown"},
+        params={"route_key": "tencent:unknown"},
     ).json()["count"] == 0
     assert client.get(
-        "/api/v1/models/registry", params={"provider": "seedance"}
-    ).json()["count"] == 5
+        "/api/v1/models/registry", params={"provider": "tencent"}
+    ).json()["count"] == 171
 
 
 def test_generation_route_key_matching_case_unknown_and_disabled(tmp_path: Path) -> None:
@@ -166,8 +162,7 @@ def test_generation_route_key_matching_case_unknown_and_disabled(tmp_path: Path)
             for attempt in body["routing"]["selection_attempts"]
         }
         assert attempts["mock"]["reason"] == "eligible"
-        assert "doubao" not in attempts
-        assert attempts["seedance"]["reason"] == "route_key_mismatch"
+        assert attempts["tencent"]["reason"] == "route_key_mismatch"
 
         upper = client.post(
             "/api/v1/generation/tasks",
@@ -234,7 +229,7 @@ def test_route_key_does_not_fall_back_to_mock_outside_group(tmp_path: Path) -> N
     with TestClient(app) as client:
         response = client.post(
             "/api/v1/generation/tasks",
-            json={"raw_prompt": PROMPT, "route_key": "volcengine:doubao-seedance-2-5-260628"},
+            json={"raw_prompt": PROMPT, "route_key": "tencent:kling-video-v4-flash"},
         )
         assert response.status_code == 503, response.text
         error = response.json()["error"]

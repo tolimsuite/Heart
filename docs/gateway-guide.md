@@ -550,7 +550,7 @@ MEMORY_GATEWAY_QUOTA_MAX_CALLS=10000
 MEMORY_GATEWAY_QUOTA_FALLBACK_TO_MOCK=false
 ```
 
-- **多厂商模型注册表**：`configs/models/registry.<vendor>.json` 按厂商拆分并由加载器合并（`registry.qwen.json`、`registry.minimax.json`、`registry.kling.json`、`registry.seedream.json`、`registry.tencent.json`、`registry.deepseek.json`、`registry.zhipu.json` 及既有 mock/doubao/seedance）。条目包含 provider、model_name、route_key、modality（text/image/video/audio/multimodal/embedding/rerank）、task、availability（`always_on`/`on_demand`）、capabilities、price、rate_limit、region、version、status、priority 与 upstream。首批已适配 Qwen/Wan/HappyWan、MiniMax、Kling、Seedream、Tencent Hy/WAND、DeepSeek、Zhipu GLM；配置缺失/损坏回退 builtin 并显式 degraded。
+- **TokenHub 模型注册表**：`configs/models/registry.tokenhub.<vendor>.json` 按 22 个 TokenHub 厂商拆分并由加载器合并（hunyuan、minimax、kling、wand、tripo、deepseek、vidu、moonshot、zhipu、pixverse、kinfra、tenlai、miora、seedream、stepfun、mureka、hidream、hi3d、xiaomi-mimo、index、rodin、youtu）。2026-12-20 通过 `thcli models list` 导入 171 个模型（156 active / 15 disabled）。条目包含 provider=tencent、model_name、route_key、vendor、modality、task、availability、capabilities、price、rate_limit、region、version、status、priority、upstream，以及 ModelSpec 数值（上下文/最大输入输出/TPM/QPM/Concurrency）、完整计费分档和 tokenhub 元数据。原非 TokenHub 模型注册表文件已全部移除。
 - **厂商 Harness**：`configs/harness/harness.<vendor>.json` 可包含 `profiles` 列表，加载器按 `product` 查找；当前提供 `qwen.video`、`minimax.video`、`minimax.image`、`kling.video`、`seedream.image`、`tencent.image`、`deepseek.text`、`doubao.text`、`seedance.video`、`zhipu.text`，以及仅用于本地/测试兼容的 `seedance_mock`。模型条目可用 `harness_product` 指定显式路由对应的 Harness；`raw_prompt` 可作为模板变量使用。
 - **ModelRouter**：`Reranker` 之后、ProviderRequest 调用之前按 quality/cost/availability/balanced 策略选 provider/model，能力不满足的候选跳过并记录原因；支持 `request.model`/`options.provider` 偏好与 fallback 链。
 - **熔断/降级**：连续失败达到阈值进入 open，冷却后 half-open 试探；open 候选跳过并走后续 fallback；全部不可用按配置回退 Mock 或返回 `provider_unavailable`；状态暴露在 `/health.circuit_breaker`、`/health.backends.circuit_breaker` 与审计。
@@ -759,7 +759,7 @@ RightHand 的主调用路径是 `POST /api/v1/generation/tasks` 的 Heart 完整
 | deepseek | `https://api.deepseek.com` |
 | zhipu | `https://open.bigmodel.cn/api/paas/v4` |
 
-2026-12-20 通过 `thcli` 导入腾讯 TokenHub 全部 171 个模型，按 22 个厂商拆分为 `configs/models/registry.tokenhub.<vendor>.json`（旧 `registry.tencent.json` 已移除）。156 个 active、15 个 discontinued disabled；全部模型均有英文 `capability_definitions` 与参数（71 个模型的参数来自 `thcli +gen apis` 的真实接口，其余来自 ModelType/Tags 模板）。`base_url` 默认使用 TokenHub 官方地址（可自行覆盖）。详情见 `docs/tokenhub-model-selection.md`。
+2026-12-20 通过 `thcli` 导入腾讯 TokenHub 全部 171 个模型，按 22 个厂商拆分为 `configs/models/registry.tokenhub.<vendor>.json`（旧 `registry.tencent.json` 及其它非 TokenHub 模型注册表已移除）。156 个 active、15 个 discontinued disabled；全部模型均有英文 `capability_definitions` 与参数（71 个模型的参数来自 `thcli +gen apis` 的真实接口，其余来自 ModelType/Tags 模板）。`base_url` 默认使用 TokenHub 官方地址（可自行覆盖）。详情见 `docs/tokenhub-model-selection.md`。
 
 ## 七、Demo 与测试
 
