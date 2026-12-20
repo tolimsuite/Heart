@@ -959,6 +959,10 @@ class GenerationOrchestrator:
             provider_request = ProviderRequestMapper.to_provider_request(
                 task_id, context.trace_id, harness_result
             )
+            provider_request.metadata["capability_code"] = request.capability_code or ""
+            provider_request.metadata["binding_code"] = request.binding_code or ""
+            if request.parameters:
+                provider_request.metadata["capability_parameters"] = dict(request.parameters)
             if request.model:
                 provider_request.model = request.model
             simulation_mode = request.options.get("simulation_mode")

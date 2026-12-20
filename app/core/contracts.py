@@ -20,6 +20,9 @@ class GenerationTaskRequest(BaseModel):
     subtitles: dict[str, Any] | None = None
     references: list[Any] | None = None
     options: dict[str, Any] = Field(default_factory=dict)
+    capability_code: str | None = None
+    binding_code: str | None = None
+    parameters: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("raw_prompt")
     @classmethod
@@ -280,4 +283,3 @@ class KnowledgeGraphRelationRequest(BaseModel):
     weight: float = 1.0
     properties: dict[str, Any] = Field(default_factory=dict)
     memory_id: str | None = None
-
