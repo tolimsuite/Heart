@@ -71,6 +71,8 @@ class RegistryProviderAdapter(ProviderAdapter):
         params = dict(request.params or {})
         if "response" in proto:
             return {"model": request.model, "input": request.prompt}
+        if "embedding" in proto:
+            return {"model": request.model, "input": request.prompt}
         if "anthropic" in proto or "claude" in proto:
             return {
                 "model": request.model,
