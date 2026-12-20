@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import re
 from pathlib import Path
 
 from app.core.config.settings import Settings
@@ -63,7 +65,6 @@ def test_original_vendor_models_remain_active_alongside_tokenhub(tmp_path: Path)
     by_route = {entry.route_key: entry for entry in registry.models}
     for route_key in (
         "deepseek:deepseek-flash",
-        "volcengine:doubao-seed-1-6",
         "volcengine:doubao-seedance-2-5-260628",
         "qwen:qwen3.7-text-embedding-flash",
         "minimax:minimax-video-h3-lite",
@@ -74,4 +75,19 @@ def test_original_vendor_models_remain_active_alongside_tokenhub(tmp_path: Path)
     ):
         assert by_route[route_key].status == "active", route_key
     assert by_route["minimax:minimax-video-h3-lite"].provider == "minimax"
+    assert "volcengine:doubao-seed-1-6" not in by_route
+    assert "seed-ark:doubao-seed-audio-1-5-261128" not in by_route
     assert by_route["tencent:minimax-video-h3-lite"].provider == "tencent"
+
+def test_all_active_models_have_english_parameter_definitions(tmp_path: Path) -> None:
+    registry = load_model_registry(_settings(tmp_path))
+    active = [entry for entry in registry.models if entry.status == "active"]
+    assert len(active) == 37
+    cjk = re.compile(r"[\u4e00-\u9fff]")
+    for entry in active:
+        assert entry.capability_definitions, entry.route_key
+        for definition in entry.capability_definitions:
+            assert definition.parameters, entry.route_key
+            assert definition.bindings, entry.route_key
+            dumped = definition.model_dump(by_alias=True)
+            assert not cjk.search(json.dumps(dumped, ensure_ascii=False)), entry.route_key

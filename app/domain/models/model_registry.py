@@ -282,31 +282,6 @@ class ModelRegistry(BaseModel):
 def _default_models() -> list[ModelEntry]:
     return [
         ModelEntry(
-            provider="doubao",
-            vendor="volcengine",
-            model_name="doubao-seed-1-6",
-            route_key="volcengine:doubao-seed-1-6",
-            harness_product="doubao.text",
-            capabilities=ModelCapabilities(
-                max_duration_ms=0,
-                min_duration_ms=0,
-                resolutions=[],
-                aspect_ratios=[],
-                supports_audio=False,
-                supports_reference_image=False,
-                supports_first_last_frame=False,
-                input_modalities=["text"],
-                output_modalities=["text"],
-                supports_streaming=True,
-            ),
-            price={"currency": "placeholder"},
-            rate_limit={"requests_per_minute": 60, "tokens_per_minute": 100_000},
-            region="cn-beijing",
-            version="v1",
-            status="active",
-            priority=70,
-        ),
-        ModelEntry(
             provider="seedance",
             vendor="volcengine",
             model_name="doubao-seedance-2-5-260628",

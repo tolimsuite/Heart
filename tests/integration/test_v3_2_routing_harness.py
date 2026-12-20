@@ -58,7 +58,7 @@ def test_v32_management_endpoints_and_default_generation(client) -> None:
     assert registry["degraded"] is False
     assert registry["count"] >= 3
     providers = {item["provider"] for item in registry["models"]}
-    assert {"doubao", "seedance"}.issubset(providers)
+    assert "seedance" in providers
     for item in registry["models"]:
         assert {
             "provider",
@@ -195,7 +195,7 @@ def test_model_routing_enabled_default_local_falls_back_mock_degraded(
             attempt["provider"]: attempt["reason"] for attempt in selection_attempts
         }
         assert "mock" not in reasons
-        assert reasons["doubao"] in {"provider_unconfigured", "capability_mismatch"}
+        assert "doubao" not in reasons
         assert reasons["seedance"] in {
             "provider_unconfigured",
             "capability_mismatch",
@@ -666,7 +666,7 @@ def test_model_registry_missing_config_falls_back_builtin_degraded(
         registry = client.get("/api/v1/models/registry").json()
         assert registry["degraded"] is True
         assert registry["source"] == "builtin"
-        assert registry["count"] >= 3
+        assert registry["count"] >= 2
         generation = client.post(
             "/api/v1/generation/tasks",
             json={"raw_prompt": "雨夜上海街头，红色风衣女孩，5秒，16:9"},

@@ -29,7 +29,7 @@
       "capability_definitions": [
         {
           "code": "post_text_to_dialogue",
-          "label": "文本配音（支持多说话人）",
+          "label": "Text-to-Speech (Supports Multiple Speakers)",
           "generateMode": "audio",
           "enabled": true,
           "defaultCapability": true,
@@ -40,7 +40,7 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
@@ -683,8 +683,8 @@
                 "skus": [
                   {
                     "skuCode": "post_text_to_dialogue",
-                    "skuName": "多人对话",
-                    "remark": "按字符计价，上游用量只退不补",
+                    "skuName": "Group Chat",
+                    "remark": "Priced by character; upstream usage is only refunded, not supplemented",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -745,7 +745,7 @@
       "capability_definitions": [
         {
           "code": "ws_text_to_dialogue_stream_input",
-          "label": "文本配音（Turbo）",
+          "label": "Text-to-Speech (Turbo)",
           "generateMode": "audio",
           "enabled": true,
           "defaultCapability": true,
@@ -756,7 +756,7 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
@@ -3561,8 +3561,8 @@
                 "skus": [
                   {
                     "skuCode": "ws_text_to_dialogue_stream_input",
-                    "skuName": "实时对话",
-                    "remark": "按字符计价，上游用量只退不补",
+                    "skuName": "Live Chat",
+                    "remark": "Priced by character; upstream usage is only refunded, not supplemented",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -3623,7 +3623,7 @@
       "capability_definitions": [
         {
           "code": "post_music",
-          "label": "音乐作曲",
+          "label": "Music Composition",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": true,
@@ -3634,7 +3634,7 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
@@ -4861,8 +4861,8 @@
                 "skus": [
                   {
                     "skuCode": "post_music",
-                    "skuName": "音乐作曲",
-                    "remark": "按秒计价，多版本按总时长计价",
+                    "skuName": "Music Composition",
+                    "remark": "Priced per second; multiple versions are priced based on the total duration",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -4882,7 +4882,7 @@
         },
         {
           "code": "post_music_video_to_music",
-          "label": "视频配乐",
+          "label": "Video Soundtrack",
           "generateMode": "video_to_music",
           "enabled": true,
           "defaultCapability": false,
@@ -4893,7 +4893,7 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
@@ -5161,8 +5161,8 @@
                 "skus": [
                   {
                     "skuCode": "post_music_video_to_music",
-                    "skuName": "视频配乐",
-                    "remark": "按秒计价，多版本按总时长计价",
+                    "skuName": "Video Soundtrack",
+                    "remark": "Priced per second; multiple versions are priced based on the total duration",
                     "enabled": true,
                     "priority": 1,
                     "match": {},

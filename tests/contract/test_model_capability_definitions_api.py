@@ -58,6 +58,9 @@ def test_models_registry_emits_camel_case_capability_definitions_without_upstrea
         assert "route_key" in item and "routeKey" not in item
         assert "max_duration_ms" in item["capabilities"]
         assert "maxDurationMs" not in item["capabilities"]
+        if item["status"] == "active":
+            assert item["capability_definitions"], item["route_key"]
+            assert all(d["parameters"] for d in item["capability_definitions"]), item["route_key"]
         for definition in item["capability_definitions"]:
             assert DEFINITION_CAMEL_FIELDS <= set(definition)
             assert not (DEFINITION_SNAKE_FIELDS & set(definition))
@@ -97,7 +100,9 @@ def test_models_registry_emits_camel_case_capability_definitions_without_upstrea
 
     assert by_name["doubao-seedance-2-5-flash-261115"]["capability_definitions"]
     assert by_name["doubao-seedance-2-0-260128"]["capability_definitions"]
-    assert by_name["doubao-seed-1-6"]["capability_definitions"] == []
+    assert "doubao-seed-1-6" not in by_name
+    assert by_name["hy4-flash"]["capability_definitions"]
+    assert by_name["hy4-flash"]["capability_definitions"][0]["parameters"]
     assert by_name["doubao-seedance-2-5-260628"]["relay_ready"] is True
 
     filtered = client.get(

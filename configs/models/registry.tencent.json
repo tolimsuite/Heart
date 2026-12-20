@@ -42,7 +42,60 @@
       "upstream": {
         "api_key_env": "TENCENT_API_KEY",
         "base_url": "https://tokenhub.tencentmaas.com/v1"
-      }
+      },
+      "capability_definitions": [
+        {
+          "code": "speech_recognition",
+          "label": "Speech recognition",
+          "generateMode": "speech_to_text",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "audioUrl",
+              "label": "Audio URL",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "enableTimestamp",
+              "label": "Enable timestamps",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tencent-asr",
+              "upstreamModel": "wand-asr-v1",
+              "apiSuffix": "/wand/asrproxy/sync_transcribe",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -83,7 +136,77 @@
         "api_key_env": "TENCENT_API_KEY",
         "base_url": "https://tokenhub.tencentmaas.com/v1"
       },
-      "harness_product": "tencent.image"
+      "harness_product": "tencent.image",
+      "capability_definitions": [
+        {
+          "code": "image_generation",
+          "label": "Image generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "negativePrompt",
+              "label": "Negative prompt",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "referenceImageUrl",
+              "label": "Reference image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "expectedImageCount",
+              "label": "Expected image count",
+              "type": "integer",
+              "required": false,
+              "defaultValue": 1,
+              "minimum": 1,
+              "maximum": 4
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tencent-image",
+              "upstreamModel": "hy-image-v3.5-preview",
+              "apiSuffix": "/wand/hunyuan-image/v35-generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -141,7 +264,89 @@
       ],
       "region": "cn-guangzhou",
       "version": "v1",
-      "status": "active"
+      "status": "active",
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/130051",
+            "https://cloud.tencent.com/document/product/1823/130055",
+            "https://cloud.tencent.com/document/product/1823/130078"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsSystemPrompt": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "hy4-flash",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -184,7 +389,7 @@
         "input": 2.1,
         "output": 8.4,
         "cache_hit": 0.42,
-        "note": "输入超过 512k 时输入 4.2 / 输出 16.8"
+        "note": "Input above 512k: input 4.2 / output 16.8"
       },
       "rate_limit": {
         "source": "not_configured"
@@ -200,7 +405,89 @@
       ],
       "region": "cn-guangzhou",
       "version": "v1",
-      "status": "active"
+      "status": "active",
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/130051",
+            "https://cloud.tencent.com/document/product/1823/130055",
+            "https://cloud.tencent.com/document/product/1823/130078"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsSystemPrompt": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "minimax-m3",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -253,7 +540,86 @@
       ],
       "region": "cn-guangzhou",
       "version": "v1",
-      "status": "active"
+      "status": "active",
+      "capability_definitions": [
+        {
+          "code": "image_generation",
+          "label": "Image generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/130051",
+            "https://cloud.tencent.com/document/product/1823/130055",
+            "https://cloud.tencent.com/document/product/1823/130078"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "1K",
+                "1.5K",
+                "2K"
+              ]
+            },
+            {
+              "name": "negativePrompt",
+              "label": "Negative prompt",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "referenceImageUrl",
+              "label": "Reference image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "expectedImageCount",
+              "label": "Expected image count",
+              "type": "integer",
+              "required": false,
+              "defaultValue": 1,
+              "minimum": 1,
+              "maximum": 4
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tencent-tokenhub-image",
+              "upstreamModel": "seedream-image-v5.0-flash",
+              "apiSuffix": "/wand/si-image/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -314,7 +680,119 @@
       ],
       "region": "cn-guangzhou",
       "version": "v1",
-      "status": "active"
+      "status": "active",
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/130051",
+            "https://cloud.tencent.com/document/product/1823/130055",
+            "https://cloud.tencent.com/document/product/1823/130078"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 4,
+              "maximum": 15
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "480p",
+                "768p"
+              ],
+              "defaultValue": "480p"
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "adaptive",
+                "21:9",
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16"
+              ],
+              "defaultValue": "adaptive"
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tencent-tokenhub-video",
+              "upstreamModel": "minimax-video-h3-lite",
+              "apiSuffix": "/wand/minimax-video-v2/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [],
+              "taskQuerySuffix": "/wand/minimax-video-v2/tasks/{task_id}"
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -366,7 +844,74 @@
       ],
       "region": "cn-guangzhou",
       "version": "v1",
-      "status": "active"
+      "status": "active",
+      "capability_definitions": [
+        {
+          "code": "text_embedding",
+          "label": "Text embedding",
+          "generateMode": "text_embedding",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/130051",
+            "https://cloud.tencent.com/document/product/1823/130055",
+            "https://cloud.tencent.com/document/product/1823/130078"
+          ],
+          "parameters": [
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text input to embed."
+            },
+            {
+              "name": "encodingFormat",
+              "label": "Encoding format",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "float",
+                "base64"
+              ],
+              "defaultValue": "float"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "type": "integer",
+              "required": false,
+              "choices": [
+                1024
+              ],
+              "defaultValue": 1024
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-embedding",
+              "upstreamModel": "kinfra-text-embedding-0.6b",
+              "apiSuffix": "/embeddings",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -423,7 +968,74 @@
       ],
       "region": "cn-guangzhou",
       "version": "v1",
-      "status": "active"
+      "status": "active",
+      "capability_definitions": [
+        {
+          "code": "multimodal_embedding",
+          "label": "Multimodal embedding",
+          "generateMode": "multimodal_embedding",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/130051",
+            "https://cloud.tencent.com/document/product/1823/130055",
+            "https://cloud.tencent.com/document/product/1823/130078"
+          ],
+          "parameters": [
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text, image or video input to embed."
+            },
+            {
+              "name": "encodingFormat",
+              "label": "Encoding format",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "float",
+                "base64"
+              ],
+              "defaultValue": "float"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "type": "integer",
+              "required": false,
+              "choices": [
+                2048
+              ],
+              "defaultValue": 2048
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-embedding",
+              "upstreamModel": "kinfra-vl-embedding-2b",
+              "apiSuffix": "/embeddings",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -470,7 +1082,138 @@
       ],
       "region": "cn-guangzhou",
       "version": "v1",
-      "status": "active"
+      "status": "active",
+      "capability_definitions": [
+        {
+          "code": "text_to_speech",
+          "label": "Text to speech",
+          "generateMode": "text_to_speech",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/130051",
+            "https://cloud.tencent.com/document/product/1823/130055",
+            "https://cloud.tencent.com/document/product/1823/130078"
+          ],
+          "parameters": [
+            {
+              "name": "ttsText",
+              "label": "Text to synthesize",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "voiceCode",
+              "label": "Voice code",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "emotion",
+              "label": "Emotion",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "emotionScale",
+              "label": "Emotion intensity",
+              "type": "integer",
+              "required": false,
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "name": "speechRate",
+              "label": "Speech rate",
+              "type": "integer",
+              "required": false,
+              "minimum": -50,
+              "maximum": 100,
+              "defaultValue": 0
+            },
+            {
+              "name": "loudnessRate",
+              "label": "Loudness rate",
+              "type": "integer",
+              "required": false,
+              "minimum": -50,
+              "maximum": 100,
+              "defaultValue": 0
+            },
+            {
+              "name": "pitch",
+              "label": "Pitch",
+              "type": "integer",
+              "required": false,
+              "minimum": -12,
+              "maximum": 12,
+              "defaultValue": 0
+            },
+            {
+              "name": "audioFormat",
+              "label": "Audio format",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "mp3",
+                "wav",
+                "pcm",
+                "ogg_opus"
+              ]
+            },
+            {
+              "name": "sampleRate",
+              "label": "Sample rate",
+              "type": "integer",
+              "required": false,
+              "choices": [
+                8000,
+                16000,
+                24000,
+                32000,
+                44100,
+                48000
+              ]
+            },
+            {
+              "name": "enableTimestamp",
+              "label": "Enable timestamps",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tencent-tokenhub-tts",
+              "upstreamModel": "minimax-speech-2.8-turbo",
+              "apiSuffix": "/wand/minimax-tts/sync_tts",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -517,7 +1260,64 @@
       ],
       "region": "cn-guangzhou",
       "version": "v1",
-      "status": "active"
+      "status": "active",
+      "capability_definitions": [
+        {
+          "code": "speech_recognition",
+          "label": "Speech recognition",
+          "generateMode": "speech_to_text",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/130051",
+            "https://cloud.tencent.com/document/product/1823/130055",
+            "https://cloud.tencent.com/document/product/1823/130078"
+          ],
+          "parameters": [
+            {
+              "name": "audioUrl",
+              "label": "Audio URL",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "enableTimestamp",
+              "label": "Enable timestamps",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tencent-tokenhub-asr",
+              "upstreamModel": "hy-asr-3.0",
+              "apiSuffix": "/tenlai/asrproxy/hy/sentence_recognition",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -565,7 +1365,67 @@
       ],
       "region": "cn-guangzhou",
       "version": "v1",
-      "status": "active"
+      "status": "active",
+      "capability_definitions": [
+        {
+          "code": "text_to_music",
+          "label": "Music generation",
+          "generateMode": "text_to_music",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/130051",
+            "https://cloud.tencent.com/document/product/1823/130055",
+            "https://cloud.tencent.com/document/product/1823/130078"
+          ],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Style prompt",
+              "type": "string",
+              "required": false,
+              "widget": "textarea",
+              "description": "Describe the style, mood and theme of the music."
+            },
+            {
+              "name": "lyrics",
+              "label": "Lyrics",
+              "type": "string",
+              "required": false,
+              "widget": "textarea",
+              "description": "Lyrics for the song; leave empty for instrumental music."
+            },
+            {
+              "name": "options",
+              "label": "Advanced options",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tencent-tokenhub-music",
+              "upstreamModel": "mureka-music-v9",
+              "apiSuffix": "/wand/mureka-music/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     }
   ]
 }

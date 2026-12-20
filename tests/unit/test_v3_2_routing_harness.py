@@ -85,7 +85,7 @@ def test_default_registry_covers_volcengine_doubao_and_seedance_capabilities(
     assert registry.degraded is False
     assert registry.source == "config"
     providers = {entry.provider for entry in registry.models}
-    assert {"doubao", "seedance"}.issubset(providers)
+    assert "seedance" in providers
     for entry in registry.models:
         assert entry.model_name
         assert entry.priority >= 0
@@ -103,10 +103,7 @@ def test_default_registry_covers_volcengine_doubao_and_seedance_capabilities(
             assert field in dumped
 
     assert builtin_model_registry().models
-    assert {entry.provider for entry in builtin_model_registry().models} >= {
-        "doubao",
-        "seedance",
-    }
+    assert {entry.provider for entry in builtin_model_registry().models} == {"seedance"}
 
 
 def test_registry_falls_back_to_builtin_and_marks_degraded(tmp_path: Path) -> None:

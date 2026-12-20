@@ -44,7 +44,114 @@
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
       },
-      "harness_product": "minimax.video"
+      "harness_product": "minimax.video",
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 4,
+              "maximum": 15
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "768p",
+                "2k"
+              ],
+              "defaultValue": "768p"
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "adaptive",
+                "21:9",
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16"
+              ],
+              "defaultValue": "adaptive"
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "minimax-h3-video",
+              "upstreamModel": "minimax-video-h3",
+              "apiSuffix": "/v1/video_generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "minimax",
@@ -88,7 +195,114 @@
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
       },
-      "harness_product": "minimax.video"
+      "harness_product": "minimax.video",
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 5,
+              "maximum": 15
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "480p",
+                "768p"
+              ],
+              "defaultValue": "480p"
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "adaptive",
+                "21:9",
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16"
+              ],
+              "defaultValue": "adaptive"
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "minimax-h3-video",
+              "upstreamModel": "minimax-video-h3-max",
+              "apiSuffix": "/v1/video_generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "minimax",
@@ -132,7 +346,114 @@
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
       },
-      "harness_product": "minimax.video"
+      "harness_product": "minimax.video",
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 4,
+              "maximum": 15
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "480p",
+                "768p"
+              ],
+              "defaultValue": "480p"
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "adaptive",
+                "21:9",
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16"
+              ],
+              "defaultValue": "adaptive"
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "minimax-h3-video",
+              "upstreamModel": "minimax-video-h3-highspeed",
+              "apiSuffix": "/v1/video_generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "minimax",
@@ -176,7 +497,114 @@
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
       },
-      "harness_product": "minimax.video"
+      "harness_product": "minimax.video",
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 4,
+              "maximum": 15
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "480p",
+                "768p"
+              ],
+              "defaultValue": "480p"
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "adaptive",
+                "21:9",
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16"
+              ],
+              "defaultValue": "adaptive"
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "minimax-h3-video",
+              "upstreamModel": "minimax-video-h3-lite",
+              "apiSuffix": "/v1/video_generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "minimax",
@@ -218,7 +646,77 @@
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
       },
-      "harness_product": "minimax.image"
+      "harness_product": "minimax.image",
+      "capability_definitions": [
+        {
+          "code": "image_generation",
+          "label": "Image generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "negativePrompt",
+              "label": "Negative prompt",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "referenceImageUrl",
+              "label": "Reference image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "expectedImageCount",
+              "label": "Expected image count",
+              "type": "integer",
+              "required": false,
+              "defaultValue": 1,
+              "minimum": 1,
+              "maximum": 4
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "minimax-image",
+              "upstreamModel": "minimax-image-h3",
+              "apiSuffix": "/v1/image_generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "minimax",
@@ -260,7 +758,77 @@
         "api_key_env": "MINIMAX_API_KEY",
         "base_url": "https://api.minimaxi.com/v1"
       },
-      "harness_product": "minimax.image"
+      "harness_product": "minimax.image",
+      "capability_definitions": [
+        {
+          "code": "image_generation",
+          "label": "Image generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "negativePrompt",
+              "label": "Negative prompt",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "referenceImageUrl",
+              "label": "Reference image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "expectedImageCount",
+              "label": "Expected image count",
+              "type": "integer",
+              "required": false,
+              "defaultValue": 1,
+              "minimum": 1,
+              "maximum": 4
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "minimax-image",
+              "upstreamModel": "minimax-image-h3-highspeed",
+              "apiSuffix": "/v1/image_generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "minimax",
@@ -289,7 +857,7 @@
       "capability_definitions": [
         {
           "code": "post_music_generation",
-          "label": "音乐生成",
+          "label": "Music Generation",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": true,
@@ -300,14 +868,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "音乐的描述，用于指定风格、情绪和场景。例如\"流行音乐, 难过, 适合在下雨的晚上\"。<br>注意：\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 纯音乐（`is_instrumental: true`）：必填，长度限制 [1, 2000] 个字符\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`（非纯音乐）：可选，长度限制 [0, 2000] 个字符\n- `music-cover` / `music-cover-free`：必填，描述目标翻唱风格，长度限制 [10, 300] 个字符",
+                  "description": "A description of the music to specify its style, mood, and setting. For example, \"Pop music, sad, suitable for a rainy evening.\"<br> Note:&#10;- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` Instrumental music (`is_instrumental: true`): Required, length limit [1, 2000] characters&#10;- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` (not instrumental music): Optional, length limit [0, 2000] characters&#10;- `music-cover` / `music-cover-free`: Required. Describes the target cover style. Length limit: [10, 300] characters.",
                   "required": false,
                   "maximum": 2000,
                   "widget": "textarea"
@@ -316,7 +884,7 @@
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "歌曲歌词，使用 `\\n` 分隔每行。支持结构标签：`[Intro]`, `[Verse]`, `[Pre Chorus]`, `[Chorus]`, `[Interlude]`, `[Bridge]`, `[Outro]`, `[Post Chorus]`, `[Transition]`, `[Break]`, `[Hook]`, `[Build Up]`, `[Inst]`, `[Solo]`。\n<br>\n注意：\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 纯音乐（`is_instrumental: true`）：非必填\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`（非纯音乐）：必填，长度限制 [1, 3500] 个字符\n- `music-cover` / `music-cover-free`：可选，如不传则通过 ASR 自动从参考音频中提取歌词，长度限制 [10, 1000] 个字符\n- 当 `lyrics_optimizer: true` 且 `lyrics` 为空时，系统将根据 `prompt` 自动生成歌词",
+                  "description": "Song lyrics, with each line separated by `\\n`. Supported structure tags: `[Intro]`, `[Verse]`, `[Pre Chorus]`, `[Chorus]`, `[Interlude]`, `[Bridge]`, `[Outro]`, `[Post Chorus]`, `[Transition]`, `[Break]`, `[Hook]`, `[Build Up]`, `[Inst]`, `[Solo]`.&#10;<br> &#10;Note:&#10;- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` instrumental music (`is_instrumental: true`): Optional&#10;- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` (not instrumental): Required, length limit [1, 3500] characters&#10;- `music-cover` / `music-cover-free`: Optional. If not provided, lyrics will be automatically extracted from the reference audio via ASR, with a length limit of [10, 1000] characters.\n- When `lyrics_optimizer: true` and `lyrics` is empty, the system will automatically generate lyrics based on the `prompt`.",
                   "required": false,
                   "minimum": 1,
                   "maximum": 3500,
@@ -326,14 +894,14 @@
                   "name": "stream",
                   "label": "stream",
                   "type": "boolean",
-                  "description": "是否使用流式传输，默认为 `false`",
+                  "description": "Whether to use streaming, default is `false`",
                   "required": false
                 },
                 {
                   "name": "output_format",
                   "label": "output_format",
                   "type": "string",
-                  "description": "音频的返回格式，可选值为 `url` 或 `hex`，默认为 `hex`。当 `stream` 为 `true` 时，仅支持 `hex` 格式。注意：url 的有效期为 24 小时，请及时下载",
+                  "description": "The return format of the audio. The optional values are `url` or `hex`, with the default being `hex`. When `stream` is `true`, only the `hex` format is supported. Note: The URL is valid for 24 hours. Please download promptly.",
                   "required": false,
                   "choices": [
                     "url",
@@ -345,14 +913,14 @@
                   "name": "audio_setting",
                   "label": "audio_setting",
                   "type": "object",
-                  "description": "音频输出配置",
+                  "description": "Audio Output Configuration",
                   "required": false,
                   "properties": [
                     {
                       "name": "sample_rate",
                       "label": "sample_rate",
                       "type": "integer",
-                      "description": "采样率。可选值：`16000`, `24000`, `32000`, `44100`",
+                      "description": "Sampling rate. Optional values: `16000`, `24000`, `32000`, `44100`",
                       "required": false,
                       "choices": [
                         16000,
@@ -365,7 +933,7 @@
                       "name": "bitrate",
                       "label": "bitrate",
                       "type": "integer",
-                      "description": "比特率。可选值：`32000`, `64000`, `128000`, `256000`",
+                      "description": "Bitrate. Optional values: `32000`, `64000`, `128000`, `256000`",
                       "required": false,
                       "choices": [
                         32000,
@@ -378,7 +946,7 @@
                       "name": "format",
                       "label": "format",
                       "type": "string",
-                      "description": "音频编码格式。",
+                      "description": "Audio encoding format.",
                       "required": false,
                       "choices": [
                         "mp3",
@@ -393,28 +961,28 @@
                   "name": "aigc_watermark",
                   "label": "aigc_watermark",
                   "type": "boolean",
-                  "description": "是否在音频末尾添加水印，默认为 `false`。仅在非流式 (`stream: false`) 请求时生效",
+                  "description": "Whether to add a watermark at the end of the audio; the default is `false`. Only applies to non-streaming (`stream: false`) requests.",
                   "required": false
                 },
                 {
                   "name": "lyrics_optimizer",
                   "label": "lyrics_optimizer",
                   "type": "boolean",
-                  "description": "是否根据 `prompt` 描述自动生成歌词。仅 `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 支持。\n\n设为 `true` 且 `lyrics` 为空时，系统会根据 prompt 自动生成歌词。默认为 `false`",
+                  "description": "Whether to automatically generate lyrics based on the `prompt` description. Only supported by `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`.\n\nWhen set to `true` and `lyrics` is empty, the system will automatically generate lyrics based on the prompt. The default is `false`.",
                   "required": false
                 },
                 {
                   "name": "is_instrumental",
                   "label": "is_instrumental",
                   "type": "boolean",
-                  "description": "是否生成纯音乐（无人声）。仅 `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 支持。\n\n设为 `true` 时，`lyrics` 字段非必填。默认为 `false`",
+                  "description": "Whether to generate instrumental music (no vocals). Only supported by `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`.\n\nWhen set to `true`, the `lyrics` field is not required. The default is `false`.",
                   "required": false
                 },
                 {
                   "name": "audio_url",
                   "label": "audio_url",
                   "type": "string",
-                  "description": "参考音频的 URL 地址。仅用于 `music-cover` / `music-cover-free` 模型。`audio_url` 和 `audio_base64` 必须且只能提供其中一个。与 `cover_feature_id` 互斥。\n\n参考音频要求：\n- 时长：6 秒至 6 分钟\n- 大小：最大 50 MB\n- 格式：支持常见音频格式（mp3、wav、flac 等）",
+                  "description": "URL address of the reference audio. Only for the `music-cover` / `music-cover-free` models. Only one of `audio_url` and `audio_base64` must be provided. Mutually exclusive with `cover_feature_id`.\n\nReference audio requirements:\n- Duration: 6 seconds to 6 minutes\n- Size: Up to 50 MB\n- Format: Supports common audio formats (mp3, wav, flac, etc.)",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -422,7 +990,7 @@
                   "name": "audio_base64",
                   "label": "audio_base64",
                   "type": "string",
-                  "description": "Base64 编码的参考音频。仅用于 `music-cover` / `music-cover-free` 模型。`audio_url` 和 `audio_base64` 必须且只能提供其中一个。与 `cover_feature_id` 互斥。\n\n参考音频要求：\n- 时长：6 秒至 6 分钟\n- 大小：最大 50 MB\n- 格式：支持常见音频格式（mp3、wav、flac 等）",
+                  "description": "Base64-encoded reference audio. Only for the `music-cover` / `music-cover-free` models. Either `audio_url` or `audio_base64` must be provided, but not both. Mutually exclusive with `cover_feature_id`.\n\nReference audio requirements:\n- Duration: 6 seconds to 6 minutes\n- Size: Up to 50 MB\n- Format: Supports common audio formats (mp3, wav, flac, etc.)",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -430,7 +998,7 @@
                   "name": "cover_feature_id",
                   "label": "cover_feature_id",
                   "type": "string",
-                  "description": "[翻唱前处理](/api-reference/music-cover-preprocess) 接口返回的特征 ID，用于**两步翻唱流程**，支持修改歌词后生成翻唱。\n\n仅用于 `music-cover` / `music-cover-free` 模型。与 `audio_url` 和 `audio_base64` 互斥。\n\n- 传入时 `lyrics` 为必填（长度限制 [10, 1000] 个字符）\n- `cover_feature_id` 有效期为 24 小时\n- 相同音频内容返回相同的 `cover_feature_id`",
+                  "description": "The feature ID returned by the [Cover Preprocessing](/api-reference/music-cover-preprocess) interface, used for the **two-step cover process**, supports generating a cover after modifying the lyrics.\n\nOnly for the `music-cover` / `music-cover-free` models. Mutually exclusive with `audio_url` and `audio_base64`.\n\n- `lyrics` is required when passed in (length limit: [10, 1000] characters)\n- `cover_feature_id` is valid for 24 hours\n- The same audio content returns the same `cover_feature_id`",
                   "required": false,
                   "widget": "textarea"
                 }
@@ -465,7 +1033,7 @@
                   "properties": {
                     "model": {
                       "type": "string",
-                      "description": "使用的模型名称。可选值：\n\n- `music-3.0`（推荐）：文本生成音乐，RPM 为 120\n- `music-2.6`：上一代文本生成音乐模型，RPM 为 120\n- `music-cover`：基于参考音频生成翻唱版本，RPM 为 120\n- `music-3.0-free`：`music-3.0` 的限免版本，RPM 为 3\n- `music-2.6-free`：`music-2.6` 的限免版本，RPM 为 3\n- `music-cover-free`：`music-cover` 的限免版本，RPM 为 3",
+                      "description": "Name of the model used. Optional values:\n\n- `music-3.0` (recommended): Text-to-music generation, RPM is 120\n- `music-2.6`: Previous-generation text-to-music model, RPM is 120\n- `music-cover`: Generates a cover version based on the reference audio, with an RPM of 120\n- `music-3.0-free`: Limited free version of `music-3.0`, with an RPM of 3\n- `music-2.6-free`: Limited free version of `music-2.6`, with an RPM of 3\n- `music-cover-free`: Free version of `music-cover`, with an RPM of 3",
                       "enum": [
                         "music-3.0",
                         "music-2.6",
@@ -477,23 +1045,23 @@
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "音乐的描述，用于指定风格、情绪和场景。例如\"流行音乐, 难过, 适合在下雨的晚上\"。<br>注意：\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 纯音乐（`is_instrumental: true`）：必填，长度限制 [1, 2000] 个字符\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`（非纯音乐）：可选，长度限制 [0, 2000] 个字符\n- `music-cover` / `music-cover-free`：必填，描述目标翻唱风格，长度限制 [10, 300] 个字符",
+                      "description": "A description of the music to specify its style, mood, and setting. For example, \"Pop music, sad, suitable for a rainy evening.\"<br> Note:&#10;- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` Instrumental music (`is_instrumental: true`): Required, length limit [1, 2000] characters&#10;- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` (not instrumental music): Optional, length limit [0, 2000] characters&#10;- `music-cover` / `music-cover-free`: Required. Describes the target cover style. Length limit: [10, 300] characters.",
                       "maxLength": 2000
                     },
                     "lyrics": {
                       "type": "string",
-                      "description": "歌曲歌词，使用 `\\n` 分隔每行。支持结构标签：`[Intro]`, `[Verse]`, `[Pre Chorus]`, `[Chorus]`, `[Interlude]`, `[Bridge]`, `[Outro]`, `[Post Chorus]`, `[Transition]`, `[Break]`, `[Hook]`, `[Build Up]`, `[Inst]`, `[Solo]`。\n<br>\n注意：\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 纯音乐（`is_instrumental: true`）：非必填\n- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`（非纯音乐）：必填，长度限制 [1, 3500] 个字符\n- `music-cover` / `music-cover-free`：可选，如不传则通过 ASR 自动从参考音频中提取歌词，长度限制 [10, 1000] 个字符\n- 当 `lyrics_optimizer: true` 且 `lyrics` 为空时，系统将根据 `prompt` 自动生成歌词",
+                      "description": "Song lyrics, with each line separated by `\\n`. Supported structure tags: `[Intro]`, `[Verse]`, `[Pre Chorus]`, `[Chorus]`, `[Interlude]`, `[Bridge]`, `[Outro]`, `[Post Chorus]`, `[Transition]`, `[Break]`, `[Hook]`, `[Build Up]`, `[Inst]`, `[Solo]`.&#10;<br> &#10;Note:&#10;- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` instrumental music (`is_instrumental: true`): Optional&#10;- `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` (not instrumental): Required, length limit [1, 3500] characters&#10;- `music-cover` / `music-cover-free`: Optional. If not provided, lyrics will be automatically extracted from the reference audio via ASR, with a length limit of [10, 1000] characters.\n- When `lyrics_optimizer: true` and `lyrics` is empty, the system will automatically generate lyrics based on the `prompt`.",
                       "minLength": 1,
                       "maxLength": 3500
                     },
                     "stream": {
                       "type": "boolean",
-                      "description": "是否使用流式传输，默认为 `false`",
+                      "description": "Whether to use streaming, default is `false`",
                       "default": false
                     },
                     "output_format": {
                       "type": "string",
-                      "description": "音频的返回格式，可选值为 `url` 或 `hex`，默认为 `hex`。当 `stream` 为 `true` 时，仅支持 `hex` 格式。注意：url 的有效期为 24 小时，请及时下载",
+                      "description": "The return format of the audio. The optional values are `url` or `hex`, with the default being `hex`. When `stream` is `true`, only the `hex` format is supported. Note: The URL is valid for 24 hours. Please download promptly.",
                       "enum": [
                         "url",
                         "hex"
@@ -505,40 +1073,40 @@
                     },
                     "aigc_watermark": {
                       "type": "boolean",
-                      "description": "是否在音频末尾添加水印，默认为 `false`。仅在非流式 (`stream: false`) 请求时生效"
+                      "description": "Whether to add a watermark at the end of the audio; the default is `false`. Only applies to non-streaming (`stream: false`) requests."
                     },
                     "lyrics_optimizer": {
                       "type": "boolean",
-                      "description": "是否根据 `prompt` 描述自动生成歌词。仅 `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 支持。\n\n设为 `true` 且 `lyrics` 为空时，系统会根据 prompt 自动生成歌词。默认为 `false`",
+                      "description": "Whether to automatically generate lyrics based on the `prompt` description. Only supported by `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`.\n\nWhen set to `true` and `lyrics` is empty, the system will automatically generate lyrics based on the prompt. The default is `false`.",
                       "default": false
                     },
                     "is_instrumental": {
                       "type": "boolean",
-                      "description": "是否生成纯音乐（无人声）。仅 `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free` 支持。\n\n设为 `true` 时，`lyrics` 字段非必填。默认为 `false`",
+                      "description": "Whether to generate instrumental music (no vocals). Only supported by `music-3.0` / `music-3.0-free` / `music-2.6` / `music-2.6-free`.\n\nWhen set to `true`, the `lyrics` field is not required. The default is `false`.",
                       "default": false
                     },
                     "audio_url": {
                       "type": "string",
-                      "description": "参考音频的 URL 地址。仅用于 `music-cover` / `music-cover-free` 模型。`audio_url` 和 `audio_base64` 必须且只能提供其中一个。与 `cover_feature_id` 互斥。\n\n参考音频要求：\n- 时长：6 秒至 6 分钟\n- 大小：最大 50 MB\n- 格式：支持常见音频格式（mp3、wav、flac 等）"
+                      "description": "URL address of the reference audio. Only for the `music-cover` / `music-cover-free` models. Only one of `audio_url` and `audio_base64` must be provided. Mutually exclusive with `cover_feature_id`.\n\nReference audio requirements:\n- Duration: 6 seconds to 6 minutes\n- Size: Up to 50 MB\n- Format: Supports common audio formats (mp3, wav, flac, etc.)"
                     },
                     "audio_base64": {
                       "type": "string",
-                      "description": "Base64 编码的参考音频。仅用于 `music-cover` / `music-cover-free` 模型。`audio_url` 和 `audio_base64` 必须且只能提供其中一个。与 `cover_feature_id` 互斥。\n\n参考音频要求：\n- 时长：6 秒至 6 分钟\n- 大小：最大 50 MB\n- 格式：支持常见音频格式（mp3、wav、flac 等）"
+                      "description": "Base64-encoded reference audio. Only for the `music-cover` / `music-cover-free` models. Either `audio_url` or `audio_base64` must be provided, but not both. Mutually exclusive with `cover_feature_id`.\n\nReference audio requirements:\n- Duration: 6 seconds to 6 minutes\n- Size: Up to 50 MB\n- Format: Supports common audio formats (mp3, wav, flac, etc.)"
                     },
                     "cover_feature_id": {
                       "type": "string",
-                      "description": "[翻唱前处理](/api-reference/music-cover-preprocess) 接口返回的特征 ID，用于**两步翻唱流程**，支持修改歌词后生成翻唱。\n\n仅用于 `music-cover` / `music-cover-free` 模型。与 `audio_url` 和 `audio_base64` 互斥。\n\n- 传入时 `lyrics` 为必填（长度限制 [10, 1000] 个字符）\n- `cover_feature_id` 有效期为 24 小时\n- 相同音频内容返回相同的 `cover_feature_id`"
+                      "description": "The feature ID returned by the [Cover Preprocessing](/api-reference/music-cover-preprocess) interface, used for the **two-step cover process**, supports generating a cover after modifying the lyrics.\n\nOnly for the `music-cover` / `music-cover-free` models. Mutually exclusive with `audio_url` and `audio_base64`.\n\n- `lyrics` is required when passed in (length limit: [10, 1000] characters)\n- `cover_feature_id` is valid for 24 hours\n- The same audio content returns the same `cover_feature_id`"
                     }
                   },
                   "additionalProperties": false,
                   "$defs": {
                     "AudioSetting": {
                       "type": "object",
-                      "description": "音频输出配置",
+                      "description": "Audio Output Configuration",
                       "properties": {
                         "sample_rate": {
                           "type": "integer",
-                          "description": "采样率。可选值：`16000`, `24000`, `32000`, `44100`",
+                          "description": "Sampling rate. Optional values: `16000`, `24000`, `32000`, `44100`",
                           "enum": [
                             16000,
                             24000,
@@ -548,7 +1116,7 @@
                         },
                         "bitrate": {
                           "type": "integer",
-                          "description": "比特率。可选值：`32000`, `64000`, `128000`, `256000`",
+                          "description": "Bitrate. Optional values: `32000`, `64000`, `128000`, `256000`",
                           "enum": [
                             32000,
                             64000,
@@ -558,7 +1126,7 @@
                         },
                         "format": {
                           "type": "string",
-                          "description": "音频编码格式。",
+                          "description": "Audio encoding format.",
                           "enum": [
                             "mp3",
                             "wav",
@@ -585,8 +1153,8 @@
                 "skus": [
                   {
                     "skuCode": "post_music_generation",
-                    "skuName": "音乐生成",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Music Generation",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -606,7 +1174,7 @@
         },
         {
           "code": "post_lyrics_generation",
-          "label": "歌词生成或编辑",
+          "label": "Lyrics generation or editing",
           "generateMode": "lyrics",
           "enabled": false,
           "defaultCapability": false,
@@ -617,14 +1185,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "mode",
                   "label": "mode",
                   "type": "string",
-                  "description": "生成模式。<br>`write_full_song`：写完整歌曲<br>`edit`：编辑/续写歌词",
+                  "description": "Generation mode.<br> `write_full_song`: Write a full song<br>`edit`: Edit/continue writing lyrics",
                   "required": true,
                   "choices": [
                     "write_full_song",
@@ -636,7 +1204,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "提示词/指令，用于描述歌曲主题、风格或编辑方向。为空时随机生成。",
+                  "description": "Prompts/instructions used to describe the song's theme, style, or editing direction. Generated randomly when left blank.",
                   "required": false,
                   "maximum": 2000,
                   "widget": "textarea"
@@ -645,7 +1213,7 @@
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "现有歌词内容，仅在 `edit` 模式下有效。可用于续写或修改已有歌词。",
+                  "description": "Existing lyrics content is only valid in `edit` mode. Can be used to continue writing or modify existing lyrics.",
                   "required": false,
                   "maximum": 3500,
                   "widget": "textarea"
@@ -654,7 +1222,7 @@
                   "name": "title",
                   "label": "title",
                   "type": "string",
-                  "description": "歌曲标题。传入后输出将保持该标题不变。",
+                  "description": "Song title. After input, the output will keep the title unchanged.",
                   "required": false,
                   "widget": "textarea"
                 }
@@ -689,7 +1257,7 @@
                   "properties": {
                     "mode": {
                       "type": "string",
-                      "description": "生成模式。<br>`write_full_song`：写完整歌曲<br>`edit`：编辑/续写歌词",
+                      "description": "Generation mode.<br> `write_full_song`: Write a full song<br>`edit`: Edit/continue writing lyrics",
                       "enum": [
                         "write_full_song",
                         "edit"
@@ -697,17 +1265,17 @@
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "提示词/指令，用于描述歌曲主题、风格或编辑方向。为空时随机生成。",
+                      "description": "Prompts/instructions used to describe the song's theme, style, or editing direction. Generated randomly when left blank.",
                       "maxLength": 2000
                     },
                     "lyrics": {
                       "type": "string",
-                      "description": "现有歌词内容，仅在 `edit` 模式下有效。可用于续写或修改已有歌词。",
+                      "description": "Existing lyrics content is only valid in `edit` mode. Can be used to continue writing or modify existing lyrics.",
                       "maxLength": 3500
                     },
                     "title": {
                       "type": "string",
-                      "description": "歌曲标题。传入后输出将保持该标题不变。"
+                      "description": "Song title. After input, the output will keep the title unchanged."
                     }
                   },
                   "additionalProperties": false,
@@ -728,8 +1296,8 @@
                 "skus": [
                   {
                     "skuCode": "post_lyrics_generation",
-                    "skuName": "歌词生成或编辑",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Lyrics generation or editing",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": false,
                     "priority": 1,
                     "match": {},

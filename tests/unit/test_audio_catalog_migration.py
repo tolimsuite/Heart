@@ -25,9 +25,9 @@ def test_audio_model_capabilities_are_owned_by_heart(tmp_path: Path) -> None:
         entry
         for entry in registry.models
         if entry.task == "audio_generation"
-        and entry.vendor in {"mureka", "seed", "seed-ark", "minimax", "elevenlabs", "sonilo"}
+        and entry.vendor in {"mureka", "seed", "minimax", "elevenlabs", "sonilo"}
     ]
-    assert len(audio) == 10
+    assert len(audio) == 9
     by_model = {entry.model_name: entry for entry in audio}
     mureka = by_model["mureka-9.5"]
     assert mureka.vendor == "mureka"
@@ -43,5 +43,5 @@ def test_audio_model_capabilities_are_owned_by_heart(tmp_path: Path) -> None:
     assert all(entry.capability_definitions for entry in audio)
     assert all(entry.route_key == f"{entry.provider}:{entry.model_name}" for entry in audio)
     assert not (ROOT / "configs" / "models" / "registry.audio.json").exists()
-    for vendor in {"mureka", "elevenlabs", "minimax", "seed", "seed-ark", "sonilo"}:
+    for vendor in {"mureka", "elevenlabs", "minimax", "seed", "sonilo"}:
         assert (ROOT / "configs" / "models" / f"registry.{vendor}.json").is_file()

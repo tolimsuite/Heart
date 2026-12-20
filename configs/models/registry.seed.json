@@ -29,7 +29,7 @@
       "capability_definitions": [
         {
           "code": "post_audio_generate",
-          "label": "多模态音频生成",
+          "label": "Multimodal Audio Generation",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": true,
@@ -40,7 +40,7 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
@@ -385,8 +385,8 @@
                 "skus": [
                   {
                     "skuCode": "post_audio_generate",
-                    "skuName": "多模态音频生成",
-                    "remark": "按秒计价，多版本按总时长计价",
+                    "skuName": "Multimodal Audio Generation",
+                    "remark": "Priced per second; multiple versions are priced based on the total duration",
                     "enabled": true,
                     "priority": 1,
                     "match": {},

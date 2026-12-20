@@ -85,7 +85,8 @@ def test_model_registry_api_exposes_and_filters_route_key(client) -> None:
     assert body["count"] == len(body["models"]) == len(body["items"])
     assert all(item.get("route_key") for item in body["items"])
     route_keys = {item["model_name"]: item["route_key"] for item in body["items"]}
-    assert route_keys["doubao-seed-1-6"] == "volcengine:doubao-seed-1-6"
+    assert "doubao-seed-1-6" not in route_keys
+    assert route_keys["deepseek-flash"] == "deepseek:deepseek-flash"
     assert route_keys["doubao-seedance-2-5-260628"] == "volcengine:doubao-seedance-2-5-260628"
     assert route_keys["doubao-seedance-2-5-flash-261115"] == "volcengine:doubao-seedance-2-5-flash-261115"
     assert route_keys["doubao-seedance-2-0-260128"] == "volcengine:doubao-seedance-2-0-260128"
@@ -94,7 +95,6 @@ def test_model_registry_api_exposes_and_filters_route_key(client) -> None:
     assert route_keys["doubao-seedream-5-5-261028"] == "volcengine:doubao-seedream-5-5-261028"
     assert "mock" not in {item["provider"] for item in body["items"]}
     by_name = {item["model_name"]: item for item in body["items"]}
-    assert by_name["doubao-seed-1-6"]["vendor"] == "volcengine"
     assert by_name["qwen3-vl-embedding"]["modality"] == "multimodal"
     assert by_name["qwen3-vl-embedding"]["task"] == "multimodal_embedding"
     assert by_name["qwen3-vl-embedding"]["availability"] == "always_on"
@@ -166,7 +166,7 @@ def test_generation_route_key_matching_case_unknown_and_disabled(tmp_path: Path)
             for attempt in body["routing"]["selection_attempts"]
         }
         assert attempts["mock"]["reason"] == "eligible"
-        assert attempts["doubao"]["reason"] == "route_key_mismatch"
+        assert "doubao" not in attempts
         assert attempts["seedance"]["reason"] == "route_key_mismatch"
 
         upper = client.post(
@@ -234,7 +234,7 @@ def test_route_key_does_not_fall_back_to_mock_outside_group(tmp_path: Path) -> N
     with TestClient(app) as client:
         response = client.post(
             "/api/v1/generation/tasks",
-            json={"raw_prompt": PROMPT, "route_key": "volcengine:doubao-seed-1-6"},
+            json={"raw_prompt": PROMPT, "route_key": "volcengine:doubao-seedance-2-5-260628"},
         )
         assert response.status_code == 503, response.text
         error = response.json()["error"]

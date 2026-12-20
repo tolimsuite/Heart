@@ -43,7 +43,85 @@
         "api_key_env": "ZHIPU_API_KEY",
         "base_url": "https://open.bigmodel.cn/api/paas/v4"
       },
-      "harness_product": "zhipu.text"
+      "harness_product": "zhipu.text",
+      "capability_definitions": [
+        {
+          "code": "chat",
+          "label": "Chat",
+          "generateMode": "chat",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text instruction sent to the model."
+            },
+            {
+              "name": "stream",
+              "label": "Stream response",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningEnabled",
+              "label": "Reasoning enabled",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            },
+            {
+              "name": "reasoningLevel",
+              "label": "Reasoning level",
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort hint for models that support it."
+            },
+            {
+              "name": "reasoningBudgetTokens",
+              "label": "Reasoning budget (tokens)",
+              "type": "integer",
+              "required": false,
+              "minimum": 0
+            },
+            {
+              "name": "includeReasoning",
+              "label": "Include reasoning",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsSystemPrompt": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "openai-compatible-text",
+              "upstreamModel": "glm-5.3-flash",
+              "apiSuffix": "/chat/completions",
+              "apiVersion": "v4",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     }
   ]
 }

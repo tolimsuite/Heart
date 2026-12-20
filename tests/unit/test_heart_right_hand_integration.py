@@ -92,7 +92,6 @@ def test_config_and_builtin_registries_share_stable_route_keys(tmp_path: Path) -
     assert registry.degraded is False
     assert registry.source == "config"
     expected = {
-        ("doubao", "doubao-seed-1-6"): "volcengine:doubao-seed-1-6",
         ("seedance", "doubao-seedance-2-5-260628"): "volcengine:doubao-seedance-2-5-260628",
         ("seedance", "doubao-seedance-2-0-260128"): "volcengine:doubao-seedance-2-0-260128",
     }

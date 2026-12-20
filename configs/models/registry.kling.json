@@ -41,7 +41,112 @@
         "api_key_env": "KLING_API_KEY",
         "base_url": "https://api-beijing.klingai.com"
       },
-      "harness_product": "kling.video"
+      "harness_product": "kling.video",
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 1,
+              "maximum": 60
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "720p",
+                "1080p"
+              ],
+              "defaultValue": "720p"
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3"
+              ],
+              "defaultValue": "16:9"
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "kling-video",
+              "upstreamModel": "kling-video-v4-flash",
+              "apiSuffix": "/v1/videos/text2video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [],
+              "taskQuerySuffix": "/v1/videos/text2video/{task_id}"
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "kling",
@@ -82,7 +187,112 @@
         "api_key_env": "KLING_API_KEY",
         "base_url": "https://api-beijing.klingai.com"
       },
-      "harness_product": "kling.video"
+      "harness_product": "kling.video",
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 1,
+              "maximum": 60
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "720p",
+                "1080p"
+              ],
+              "defaultValue": "720p"
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3"
+              ],
+              "defaultValue": "16:9"
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "kling-video",
+              "upstreamModel": "kling-video-v4.5-preview",
+              "apiSuffix": "/v1/videos/text2video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [],
+              "taskQuerySuffix": "/v1/videos/text2video/{task_id}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

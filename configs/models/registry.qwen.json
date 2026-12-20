@@ -47,7 +47,73 @@
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
-      }
+      },
+      "capability_definitions": [
+        {
+          "code": "text_embedding",
+          "label": "Text embedding",
+          "generateMode": "text_embedding",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text input to embed."
+            },
+            {
+              "name": "encodingFormat",
+              "label": "Encoding format",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "float",
+                "base64"
+              ],
+              "defaultValue": "float"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "type": "integer",
+              "required": false,
+              "choices": [
+                1024,
+                768,
+                512,
+                256
+              ],
+              "defaultValue": 1024
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "dashscope-embedding",
+              "upstreamModel": "qwen3.7-text-embedding-flash",
+              "apiSuffix": "/compatible-mode/v1/embeddings",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "qwen",
@@ -100,7 +166,76 @@
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
-      }
+      },
+      "capability_definitions": [
+        {
+          "code": "multimodal_embedding",
+          "label": "Multimodal embedding",
+          "generateMode": "multimodal_embedding",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "input",
+              "label": "Input",
+              "type": "string",
+              "required": true,
+              "widget": "textarea",
+              "description": "Text, image or video input to embed."
+            },
+            {
+              "name": "encodingFormat",
+              "label": "Encoding format",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "float",
+                "base64"
+              ],
+              "defaultValue": "float"
+            },
+            {
+              "name": "dimensions",
+              "label": "Dimensions",
+              "type": "integer",
+              "required": false,
+              "choices": [
+                2560,
+                2048,
+                1536,
+                1024,
+                768,
+                512,
+                256
+              ],
+              "defaultValue": 2560
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "dashscope-multimodal-embedding",
+              "upstreamModel": "qwen3-vl-embedding",
+              "apiSuffix": "/services/embeddings/multimodal-embedding/multimodal-embedding",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "qwen",
@@ -140,7 +275,74 @@
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
-      }
+      },
+      "capability_definitions": [
+        {
+          "code": "text_rerank",
+          "label": "Text rerank",
+          "generateMode": "text_rerank",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "query",
+              "label": "Query",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "documents",
+              "label": "Documents",
+              "type": "array",
+              "required": true,
+              "items": {
+                "name": "document",
+                "label": "Document",
+                "type": "string"
+              }
+            },
+            {
+              "name": "top_n",
+              "label": "Top N",
+              "type": "integer",
+              "required": false,
+              "defaultValue": 10,
+              "minimum": 1
+            },
+            {
+              "name": "return_documents",
+              "label": "Return documents",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "dashscope-rerank",
+              "upstreamModel": "qwen3.7-text-rerank",
+              "apiSuffix": "/services/rerank/text-rerank/text-rerank",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "qwen",
@@ -180,7 +382,134 @@
       "upstream": {
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
-      }
+      },
+      "capability_definitions": [
+        {
+          "code": "text_to_speech",
+          "label": "Text to speech",
+          "generateMode": "text_to_speech",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "ttsText",
+              "label": "Text to synthesize",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "voiceCode",
+              "label": "Voice code",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "language",
+              "label": "Language",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "emotion",
+              "label": "Emotion",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "emotionScale",
+              "label": "Emotion intensity",
+              "type": "integer",
+              "required": false,
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "name": "speechRate",
+              "label": "Speech rate",
+              "type": "integer",
+              "required": false,
+              "minimum": -50,
+              "maximum": 100,
+              "defaultValue": 0
+            },
+            {
+              "name": "loudnessRate",
+              "label": "Loudness rate",
+              "type": "integer",
+              "required": false,
+              "minimum": -50,
+              "maximum": 100,
+              "defaultValue": 0
+            },
+            {
+              "name": "pitch",
+              "label": "Pitch",
+              "type": "integer",
+              "required": false,
+              "minimum": -12,
+              "maximum": 12,
+              "defaultValue": 0
+            },
+            {
+              "name": "audioFormat",
+              "label": "Audio format",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "mp3",
+                "wav",
+                "pcm",
+                "ogg_opus"
+              ]
+            },
+            {
+              "name": "sampleRate",
+              "label": "Sample rate",
+              "type": "integer",
+              "required": false,
+              "choices": [
+                8000,
+                16000,
+                24000,
+                32000,
+                44100,
+                48000
+              ]
+            },
+            {
+              "name": "enableTimestamp",
+              "label": "Enable timestamps",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "dashscope-tts",
+              "upstreamModel": "qwen-audio-3.1-tts-flash",
+              "apiSuffix": "/services/aigc/multimodal-generation/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "qwen",
@@ -222,7 +551,113 @@
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
       },
-      "harness_product": "qwen.video"
+      "harness_product": "qwen.video",
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 1,
+              "maximum": 45
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "defaultValue": "480p"
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3"
+              ],
+              "defaultValue": "16:9"
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "dashscope-video",
+              "upstreamModel": "happywan-prime",
+              "apiSuffix": "/services/aigc/video-generation/video-synthesis",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [],
+              "taskQuerySuffix": "/tasks/{task_id}"
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "qwen",
@@ -264,7 +699,113 @@
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
       },
-      "harness_product": "qwen.video"
+      "harness_product": "qwen.video",
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 1,
+              "maximum": 45
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "defaultValue": "480p"
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3"
+              ],
+              "defaultValue": "16:9"
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "dashscope-video",
+              "upstreamModel": "happywan",
+              "apiSuffix": "/services/aigc/video-generation/video-synthesis",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [],
+              "taskQuerySuffix": "/tasks/{task_id}"
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "qwen",
@@ -311,7 +852,115 @@
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
       },
-      "harness_product": "qwen.video"
+      "harness_product": "qwen.video",
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 2,
+              "maximum": 30
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "defaultValue": "480p"
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16",
+                "adaptive"
+              ],
+              "defaultValue": "16:9"
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "dashscope-video",
+              "upstreamModel": "wan3.0-video-prime",
+              "apiSuffix": "/services/aigc/video-generation/video-synthesis",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [],
+              "taskQuerySuffix": "/tasks/{task_id}"
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "qwen",
@@ -358,7 +1007,115 @@
         "api_key_env": "QWEN_API_KEY",
         "base_url": "https://dashscope.aliyuncs.com/api/v1"
       },
-      "harness_product": "qwen.video"
+      "harness_product": "qwen.video",
+      "capability_definitions": [
+        {
+          "code": "video_generation",
+          "label": "Video generation",
+          "generateMode": "text_to_video",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration (seconds)",
+              "type": "integer",
+              "required": false,
+              "unit": "second",
+              "defaultValue": 5,
+              "minimum": 2,
+              "maximum": 30
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "defaultValue": "480p"
+            },
+            {
+              "name": "ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "choices": [
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16",
+                "adaptive"
+              ],
+              "defaultValue": "16:9"
+            },
+            {
+              "name": "first_frame",
+              "label": "First frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "last_frame",
+              "label": "Last frame image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "generate_audio",
+              "label": "Generate audio",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": true
+            },
+            {
+              "name": "watermark",
+              "label": "Watermark",
+              "type": "boolean",
+              "required": false,
+              "defaultValue": false
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "dashscope-video",
+              "upstreamModel": "wan3.0-video",
+              "apiSuffix": "/services/aigc/video-generation/video-synthesis",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [],
+              "taskQuerySuffix": "/tasks/{task_id}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

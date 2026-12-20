@@ -29,7 +29,7 @@
       "capability_definitions": [
         {
           "code": "post_text_to_music",
-          "label": "文本生成音乐",
+          "label": "Text-to-Music Generation",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": true,
@@ -40,7 +40,7 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
@@ -200,8 +200,8 @@
                 "skus": [
                   {
                     "skuCode": "post_text_to_music",
-                    "skuName": "文本生成音乐",
-                    "remark": "按秒计价，多版本按总时长计价",
+                    "skuName": "Text-to-Music Generation",
+                    "remark": "Priced per second; multiple versions are priced based on the total duration",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -222,7 +222,7 @@
         },
         {
           "code": "post_video_to_music",
-          "label": "视频生成音乐",
+          "label": "Video-Generated Music",
           "generateMode": "video_to_music",
           "enabled": true,
           "defaultCapability": false,
@@ -233,7 +233,7 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
@@ -436,8 +436,8 @@
                 "skus": [
                   {
                     "skuCode": "post_video_to_music",
-                    "skuName": "视频生成音乐",
-                    "remark": "按秒计价，多版本按总时长计价",
+                    "skuName": "Video-Generated Music",
+                    "remark": "Priced per second; multiple versions are priced based on the total duration",
                     "enabled": true,
                     "priority": 1,
                     "match": {},

@@ -29,7 +29,7 @@
       "capability_definitions": [
         {
           "code": "post_lyrics_generate",
-          "label": "生成歌词",
+          "label": "Generate Lyrics",
           "generateMode": "lyrics",
           "enabled": true,
           "defaultCapability": false,
@@ -40,14 +40,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "生成歌词的提示词。",
+                  "description": "Prompts for generating lyrics.",
                   "required": true,
                   "widget": "textarea"
                 }
@@ -82,7 +82,7 @@
                   "properties": {
                     "prompt": {
                       "type": "string",
-                      "description": "生成歌词的提示词。"
+                      "description": "Prompts for generating lyrics."
                     }
                   },
                   "additionalProperties": false,
@@ -103,8 +103,8 @@
                 "skus": [
                   {
                     "skuCode": "post_lyrics_generate",
-                    "skuName": "生成歌词",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Generate Lyrics",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -124,7 +124,7 @@
         },
         {
           "code": "post_lyrics_extend",
-          "label": "续写歌词",
+          "label": "Continue writing lyrics",
           "generateMode": "lyrics",
           "enabled": true,
           "defaultCapability": false,
@@ -135,14 +135,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "要续写的歌词。",
+                  "description": "Lyrics to be continued.",
                   "required": true,
                   "widget": "textarea"
                 }
@@ -177,7 +177,7 @@
                   "properties": {
                     "lyrics": {
                       "type": "string",
-                      "description": "要续写的歌词。"
+                      "description": "Lyrics to be continued."
                     }
                   },
                   "additionalProperties": false,
@@ -198,8 +198,8 @@
                 "skus": [
                   {
                     "skuCode": "post_lyrics_extend",
-                    "skuName": "续写歌词",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Continue writing lyrics",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -219,7 +219,7 @@
         },
         {
           "code": "post_song_generate",
-          "label": "歌词生成歌曲",
+          "label": "Song generated from lyrics",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": true,
@@ -230,14 +230,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "生成音乐的歌词，最大5000个字符。",
+                  "description": "Generate lyrics for the music, up to 5,000 characters.",
                   "required": true,
                   "maximum": 5000,
                   "widget": "textarea"
@@ -246,7 +246,7 @@
                   "name": "n",
                   "label": "n",
                   "type": "integer",
-                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                   "required": false,
                   "minimum": 1,
                   "maximum": 3
@@ -255,7 +255,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                  "description": "Control music generation by entering a prompt, with a maximum of 1024 characters.\nIn addition to controlling this option alone, combinations with other control options are supported: prompt + vocal_id.",
                   "required": false,
                   "maximum": 1024,
                   "widget": "textarea"
@@ -264,7 +264,7 @@
                   "name": "gender",
                   "label": "gender",
                   "type": "string",
-                  "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n",
+                  "description": "Specify the preferred gender of the vocals in the generated song. The system will prioritize matching the vocal characteristics of the uploaded audio.",
                   "required": false,
                   "choices": [
                     "female",
@@ -276,7 +276,7 @@
                   "name": "reference_id",
                   "label": "reference_id",
                   "type": "string",
-                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n",
+                  "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference).\nIn addition to controlling this option alone, combinations with other control options are supported: reference_id + vocal_id.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -284,7 +284,7 @@
                   "name": "vocal_id",
                   "label": "vocal_id",
                   "type": "string",
-                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n",
+                  "description": "Music generation is controlled by timbre and generated by the song/vocal-clone API.\nIn addition to this option being used alone, combinations with other control options are supported: vocal_id + reference_id, vocal_id + prompt.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -292,7 +292,7 @@
                   "name": "melody_id",
                   "label": "melody_id",
                   "type": "string",
-                  "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "description": "Music generation is controlled by melody and generated by the files/upload API (purpose: melody).\nThis option cannot be combined with other control options; it must be used alone.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -300,7 +300,7 @@
                   "name": "stream",
                   "label": "stream",
                   "type": "boolean",
-                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n",
+                  "description": "If set to true, the status of the generation task will include a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song. By playing this URL, you can listen to the song as it is being generated.\nThis mode is not supported when the model is mureka-o1.",
                   "required": false
                 }
               ]
@@ -335,11 +335,11 @@
                   "properties": {
                     "lyrics": {
                       "type": "string",
-                      "description": "生成音乐的歌词，最大5000个字符。",
+                      "description": "Generate lyrics for the music, up to 5,000 characters.",
                       "maxLength": 5000
                     },
                     "model": {
-                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2不支持vocal和melody输入。\n",
+                      "description": "For the model to be used, select the latest version of the general model using \"auto.\" Mureka-o2 does not support vocal and melody inputs.",
                       "type": "string",
                       "enum": [
                         "auto",
@@ -353,13 +353,13 @@
                     "n": {
                       "type": "integer",
                       "format": "int32",
-                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                       "minimum": 1,
                       "maximum": 3
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                      "description": "Control music generation by entering a prompt, with a maximum of 1024 characters.\nIn addition to controlling this option alone, combinations with other control options are supported: prompt + vocal_id.",
                       "maxLength": 1024
                     },
                     "gender": {
@@ -368,23 +368,23 @@
                         "female",
                         "male"
                       ],
-                      "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n"
+                      "description": "Specify the preferred gender of the vocals in the generated song. The system will prioritize matching the vocal characteristics of the uploaded audio."
                     },
                     "reference_id": {
                       "type": "string",
-                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n"
+                      "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference).\nIn addition to controlling this option alone, combinations with other control options are supported: reference_id + vocal_id."
                     },
                     "vocal_id": {
                       "type": "string",
-                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n"
+                      "description": "Music generation is controlled by timbre and generated by the song/vocal-clone API.\nIn addition to this option being used alone, combinations with other control options are supported: vocal_id + reference_id, vocal_id + prompt."
                     },
                     "melody_id": {
                       "type": "string",
-                      "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n"
+                      "description": "Music generation is controlled by melody and generated by the files/upload API (purpose: melody).\nThis option cannot be combined with other control options; it must be used alone."
                     },
                     "stream": {
                       "type": "boolean",
-                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n"
+                      "description": "If set to true, the status of the generation task will include a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song. By playing this URL, you can listen to the song as it is being generated.\nThis mode is not supported when the model is mureka-o1."
                     }
                   },
                   "additionalProperties": false,
@@ -405,8 +405,8 @@
                 "skus": [
                   {
                     "skuCode": "post_song_generate",
-                    "skuName": "歌词生成歌曲",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Song generated from lyrics",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -427,7 +427,7 @@
         },
         {
           "code": "post_song_easy_generate",
-          "label": "提示词生成歌曲",
+          "label": "Generate a song from a prompt",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": false,
@@ -438,14 +438,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "n",
                   "label": "n",
                   "type": "integer",
-                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                   "required": false,
                   "minimum": 1,
                   "maximum": 3
@@ -454,7 +454,7 @@
                   "name": "styles",
                   "label": "styles",
                   "type": "array",
-                  "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                  "description": "Control music generation by entering styles. You can select one or more styles from the list of options.",
                   "required": false,
                   "items": {
                     "name": "item",
@@ -483,7 +483,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                  "description": "Control music generation by entering prompts, up to 2000 characters.",
                   "required": false,
                   "maximum": 2000,
                   "widget": "textarea"
@@ -492,7 +492,7 @@
                   "name": "reference_id",
                   "label": "reference_id",
                   "type": "string",
-                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n",
+                  "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference).",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -500,7 +500,7 @@
                   "name": "vocal_id",
                   "label": "vocal_id",
                   "type": "string",
-                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n",
+                  "description": "Music generation through timbre control, generated by the song/vocal-clone API.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -508,7 +508,7 @@
                   "name": "stream",
                   "label": "stream",
                   "type": "boolean",
-                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n",
+                  "description": "If set to true, the status of the generation task will have a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song and play this URL to listen to the song as it is being generated.",
                   "required": false
                 }
               ]
@@ -538,7 +538,7 @@
                   "type": "object",
                   "properties": {
                     "model": {
-                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2 不支持 vocal_id 输入。\n",
+                      "description": "For the model to be used, use auto to select the latest version of the general model. mureka-o2 does not support vocal_id input.",
                       "type": "string",
                       "enum": [
                         "auto",
@@ -552,13 +552,13 @@
                     "n": {
                       "type": "integer",
                       "format": "int32",
-                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                       "minimum": 1,
                       "maximum": 3
                     },
                     "styles": {
                       "type": "array",
-                      "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                      "description": "Control music generation by entering styles. You can select one or more styles from the list of options.",
                       "items": {
                         "type": "string",
                         "enum": [
@@ -580,20 +580,20 @@
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                      "description": "Control music generation by entering prompts, up to 2000 characters.",
                       "maxLength": 2000
                     },
                     "reference_id": {
                       "type": "string",
-                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n"
+                      "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference)."
                     },
                     "vocal_id": {
                       "type": "string",
-                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n"
+                      "description": "Music generation through timbre control, generated by the song/vocal-clone API."
                     },
                     "stream": {
                       "type": "boolean",
-                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n"
+                      "description": "If set to true, the status of the generation task will have a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song and play this URL to listen to the song as it is being generated."
                     }
                   },
                   "additionalProperties": false,
@@ -614,8 +614,8 @@
                 "skus": [
                   {
                     "skuCode": "post_song_easy_generate",
-                    "skuName": "提示词生成歌曲",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Generate a song from a prompt",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -636,7 +636,7 @@
         },
         {
           "code": "post_soundtrack_generate",
-          "label": "图片或视频配乐",
+          "label": "Background music for images or videos",
           "generateMode": "video_to_music",
           "enabled": false,
           "defaultCapability": false,
@@ -647,14 +647,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "image_id",
                   "label": "image_id",
                   "type": "string",
-                  "description": "要生成配乐的图片id，由files/upload API生成（purpose: soundtrack）。\n与video_id参数二选一。\n",
+                  "description": "The image ID for which a soundtrack is to be generated, generated by the files/upload API (purpose: soundtrack).\nChoose either this or the video_id parameter.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -662,7 +662,7 @@
                   "name": "video_id",
                   "label": "video_id",
                   "type": "string",
-                  "description": "要生成配乐的视频id，由files/upload API生成（purpose: soundtrack）。\n与image_id参数二选一。\n",
+                  "description": "The video ID for which a soundtrack is to be generated, generated by the files/upload API (purpose: soundtrack).\nChoose either this or the image_id parameter.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -670,7 +670,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "通过输入提示词控制配乐生成，最大1024个字符。",
+                  "description": "Control the generation of background music by entering prompts, up to 1024 characters.",
                   "required": false,
                   "maximum": 1024,
                   "widget": "textarea"
@@ -679,7 +679,7 @@
                   "name": "n",
                   "label": "n",
                   "type": "integer",
-                  "description": "每次请求生成的配乐数量，最大值为3，缺省为2. 注意会根据数量计费。",
+                  "description": "The number of pieces of background music generated per request. The maximum value is 3, and the default is 2. Please note that charges will be based on the quantity.",
                   "required": false,
                   "minimum": 1,
                   "maximum": 3
@@ -688,7 +688,7 @@
                   "name": "audio_start",
                   "label": "audio_start",
                   "type": "integer",
-                  "description": "指定配乐音频的起始时间，单位为毫秒。若仅设置 audio_start，则从该时间点开始，按照视频时长生成配乐；如果视频时长超过歌曲剩余时长，则生成至歌曲结束。\n配乐音频片段区间长度至少为 3 秒，且首部会增加 1 秒淡入效果。\n",
+                  "description": "Specifies the start time of the background music audio, in milliseconds. If only audio_start is set, the background music will be generated from that time point based on the video duration. If the video duration exceeds the remaining duration of the song, the background music will be generated until the end of the song.\nThe duration of the background music audio segment must be at least 3 seconds, and a 1-second fade-in effect will be added at the beginning.",
                   "required": false,
                   "minimum": 0
                 },
@@ -696,7 +696,7 @@
                   "name": "audio_end",
                   "label": "audio_end",
                   "type": "integer",
-                  "description": "指定配乐音频的结束时间，单位为毫秒。若同时设置 audio_start 和 audio_end，则按设置的起止时间生成配乐；若 audio_end 超过歌曲总时长，则生成至歌曲结束。\n配乐音频片段区间长度至少为 3 秒，且尾部会增加 1 秒淡出效果。\n",
+                  "description": "Specifies the end time of the background music audio, in milliseconds. If both audio_start and audio_end are set, the background music will be generated according to the set start and end times; if audio_end exceeds the total duration of the song, the background music will be generated until the end of the song.\nThe duration of the background music audio segment must be at least 3 seconds, and a 1-second fade-out effect will be added at the end.",
                   "required": false,
                   "minimum": 0
                 }
@@ -728,14 +728,14 @@
                   "properties": {
                     "image_id": {
                       "type": "string",
-                      "description": "要生成配乐的图片id，由files/upload API生成（purpose: soundtrack）。\n与video_id参数二选一。\n"
+                      "description": "The image ID for which a soundtrack is to be generated, generated by the files/upload API (purpose: soundtrack).\nChoose either this or the video_id parameter."
                     },
                     "video_id": {
                       "type": "string",
-                      "description": "要生成配乐的视频id，由files/upload API生成（purpose: soundtrack）。\n与image_id参数二选一。\n"
+                      "description": "The video ID for which a soundtrack is to be generated, generated by the files/upload API (purpose: soundtrack).\nChoose either this or the image_id parameter."
                     },
                     "model": {
-                      "description": "要使用的模型。使用 auto 选择常规模型的最新版。\n",
+                      "description": "The model to use. Use auto to select the latest version of the general model.",
                       "type": "string",
                       "enum": [
                         "auto",
@@ -747,26 +747,26 @@
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "通过输入提示词控制配乐生成，最大1024个字符。",
+                      "description": "Control the generation of background music by entering prompts, up to 1024 characters.",
                       "maxLength": 1024
                     },
                     "n": {
                       "type": "integer",
                       "format": "int64",
-                      "description": "每次请求生成的配乐数量，最大值为3，缺省为2. 注意会根据数量计费。",
+                      "description": "The number of pieces of background music generated per request. The maximum value is 3, and the default is 2. Please note that charges will be based on the quantity.",
                       "minimum": 1,
                       "maximum": 3
                     },
                     "audio_start": {
                       "type": "integer",
                       "format": "int64",
-                      "description": "指定配乐音频的起始时间，单位为毫秒。若仅设置 audio_start，则从该时间点开始，按照视频时长生成配乐；如果视频时长超过歌曲剩余时长，则生成至歌曲结束。\n配乐音频片段区间长度至少为 3 秒，且首部会增加 1 秒淡入效果。\n",
+                      "description": "Specifies the start time of the background music audio, in milliseconds. If only audio_start is set, the background music will be generated from that time point based on the video duration. If the video duration exceeds the remaining duration of the song, the background music will be generated until the end of the song.\nThe duration of the background music audio segment must be at least 3 seconds, and a 1-second fade-in effect will be added at the beginning.",
                       "minimum": 0
                     },
                     "audio_end": {
                       "type": "integer",
                       "format": "int64",
-                      "description": "指定配乐音频的结束时间，单位为毫秒。若同时设置 audio_start 和 audio_end，则按设置的起止时间生成配乐；若 audio_end 超过歌曲总时长，则生成至歌曲结束。\n配乐音频片段区间长度至少为 3 秒，且尾部会增加 1 秒淡出效果。\n",
+                      "description": "Specifies the end time of the background music audio, in milliseconds. If both audio_start and audio_end are set, the background music will be generated according to the set start and end times; if audio_end exceeds the total duration of the song, the background music will be generated until the end of the song.\nThe duration of the background music audio segment must be at least 3 seconds, and a 1-second fade-out effect will be added at the end.",
                       "minimum": 0
                     }
                   },
@@ -788,8 +788,8 @@
                 "skus": [
                   {
                     "skuCode": "post_soundtrack_generate",
-                    "skuName": "图片或视频配乐",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Background music for images or videos",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": false,
                     "priority": 1,
                     "match": {},
@@ -809,7 +809,7 @@
         },
         {
           "code": "post_song_stem",
-          "label": "歌曲分轨",
+          "label": "Song Tracks",
           "generateMode": "audio_stem_separation",
           "enabled": true,
           "defaultCapability": false,
@@ -820,14 +820,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "url",
                   "label": "url",
                   "type": "string",
-                  "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n",
+                  "description": "URL of the song to be processed. Supported formats: mp3, m4a.\nURLs in base64 format are also supported, with a maximum data size of 10MB. For example, data:audio/mp3;base64,AAAAGGZ...",
                   "required": true,
                   "widget": "textarea"
                 },
@@ -835,7 +835,7 @@
                   "name": "model",
                   "label": "model",
                   "type": "string",
-                  "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                  "description": "Model used for track separation.\nThe audio-separation-1 model can output up to 5 tracks: backing track, vocals, drums, bass, and other instruments. It supports the output format WAV, but does not support MIDI output.\nThe audio-separation-2 model can output up to 12 tracks: vocals, bass, drums, guitar, piano, flute, sound effects, strings, synthesizer, keyboard, brass and woodwinds, and other instruments. Supported output formats: WAV, MIDI.\nThe audio-separation-3 model supports the output of vocals and accompaniment, with output formats: WAV, MIDI.",
                   "required": false,
                   "choices": [
                     "audio-separation-1",
@@ -875,11 +875,11 @@
                   "properties": {
                     "url": {
                       "type": "string",
-                      "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n"
+                      "description": "URL of the song to be processed. Supported formats: mp3, m4a.\nURLs in base64 format are also supported, with a maximum data size of 10MB. For example, data:audio/mp3;base64,AAAAGGZ..."
                     },
                     "model": {
                       "type": "string",
-                      "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                      "description": "Model used for track separation.\nThe audio-separation-1 model can output up to 5 tracks: backing track, vocals, drums, bass, and other instruments. It supports the output format WAV, but does not support MIDI output.\nThe audio-separation-2 model can output up to 12 tracks: vocals, bass, drums, guitar, piano, flute, sound effects, strings, synthesizer, keyboard, brass and woodwinds, and other instruments. Supported output formats: WAV, MIDI.\nThe audio-separation-3 model supports the output of vocals and accompaniment, with output formats: WAV, MIDI.",
                       "enum": [
                         "audio-separation-1",
                         "audio-separation-2",
@@ -906,7 +906,7 @@
                   {
                     "skuCode": "post_song_stem_1",
                     "skuName": "audio-separation-1",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {
@@ -918,7 +918,7 @@
                   {
                     "skuCode": "post_song_stem_2",
                     "skuName": "audio-separation-2",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {
@@ -930,7 +930,7 @@
                   {
                     "skuCode": "post_song_stem_3",
                     "skuName": "audio-separation-3",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {
@@ -952,7 +952,7 @@
         },
         {
           "code": "post_instrumental_generate",
-          "label": "生成纯音乐",
+          "label": "Generate instrumental music",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": false,
@@ -963,14 +963,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "n",
                   "label": "n",
                   "type": "integer",
-                  "description": "每次请求生成的纯音乐数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "description": "The number of instrumental tracks generated per request. The maximum value is 3, and the default is 2. Please note that charges will be based on the quantity.",
                   "required": false,
                   "minimum": 1,
                   "maximum": 3
@@ -979,7 +979,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "通过输入提示词控制纯音乐的生成，最大1024个字符。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "description": "Control the generation of instrumental music by entering a prompt, with a maximum of 1024 characters.\nThis option cannot be combined with other control options; it must be used independently.",
                   "required": false,
                   "maximum": 1024,
                   "widget": "textarea"
@@ -988,7 +988,7 @@
                   "name": "instrumental_id",
                   "label": "instrumental_id",
                   "type": "string",
-                  "description": "通过参考音乐控制纯音乐的生成，由files/upload API生成（purpose: instrumental）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "description": "Control the generation of instrumental music by referencing music, generated by the files/upload API (purpose: instrumental).\nThis option cannot be combined with other control options; it must be used alone.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -996,7 +996,7 @@
                   "name": "stream",
                   "label": "stream",
                   "type": "boolean",
-                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到纯音乐的stream_url，播放这个url，可以边生成边收听。\n",
+                  "description": "If set to true, the status of the generation task will have a streaming phase.\nIn this phase, you can obtain the stream_url of the instrumental music. By playing this URL, you can listen to the music while it is being generated.",
                   "required": false
                 }
               ]
@@ -1029,7 +1029,7 @@
                   ],
                   "properties": {
                     "model": {
-                      "description": "要使用的模型。使用 **auto** 选择常规模型的最新版。\n",
+                      "description": "The model to be used. Use **auto** to select the latest version of the general model.",
                       "type": "string",
                       "enum": [
                         "auto",
@@ -1042,22 +1042,22 @@
                     "n": {
                       "type": "integer",
                       "format": "int32",
-                      "description": "每次请求生成的纯音乐数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "description": "The number of instrumental tracks generated per request. The maximum value is 3, and the default is 2. Please note that charges will be based on the quantity.",
                       "minimum": 1,
                       "maximum": 3
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "通过输入提示词控制纯音乐的生成，最大1024个字符。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                      "description": "Control the generation of instrumental music by entering a prompt, with a maximum of 1024 characters.\nThis option cannot be combined with other control options; it must be used independently.",
                       "maxLength": 1024
                     },
                     "instrumental_id": {
                       "type": "string",
-                      "description": "通过参考音乐控制纯音乐的生成，由files/upload API生成（purpose: instrumental）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n"
+                      "description": "Control the generation of instrumental music by referencing music, generated by the files/upload API (purpose: instrumental).\nThis option cannot be combined with other control options; it must be used alone."
                     },
                     "stream": {
                       "type": "boolean",
-                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到纯音乐的stream_url，播放这个url，可以边生成边收听。\n"
+                      "description": "If set to true, the status of the generation task will have a streaming phase.\nIn this phase, you can obtain the stream_url of the instrumental music. By playing this URL, you can listen to the music while it is being generated."
                     }
                   },
                   "additionalProperties": false,
@@ -1078,8 +1078,8 @@
                 "skus": [
                   {
                     "skuCode": "post_instrumental_generate",
-                    "skuName": "生成纯音乐",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Generate instrumental music",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -1141,7 +1141,7 @@
       "capability_definitions": [
         {
           "code": "post_lyrics_generate",
-          "label": "生成歌词",
+          "label": "Generate Lyrics",
           "generateMode": "lyrics",
           "enabled": true,
           "defaultCapability": false,
@@ -1152,14 +1152,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "生成歌词的提示词。",
+                  "description": "Prompts for generating lyrics.",
                   "required": true,
                   "widget": "textarea"
                 }
@@ -1194,7 +1194,7 @@
                   "properties": {
                     "prompt": {
                       "type": "string",
-                      "description": "生成歌词的提示词。"
+                      "description": "Prompts for generating lyrics."
                     }
                   },
                   "additionalProperties": false,
@@ -1215,8 +1215,8 @@
                 "skus": [
                   {
                     "skuCode": "post_lyrics_generate",
-                    "skuName": "生成歌词",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Generate Lyrics",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -1236,7 +1236,7 @@
         },
         {
           "code": "post_lyrics_extend",
-          "label": "续写歌词",
+          "label": "Continue writing lyrics",
           "generateMode": "lyrics",
           "enabled": true,
           "defaultCapability": false,
@@ -1247,14 +1247,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "要续写的歌词。",
+                  "description": "Lyrics to be continued.",
                   "required": true,
                   "widget": "textarea"
                 }
@@ -1289,7 +1289,7 @@
                   "properties": {
                     "lyrics": {
                       "type": "string",
-                      "description": "要续写的歌词。"
+                      "description": "Lyrics to be continued."
                     }
                   },
                   "additionalProperties": false,
@@ -1310,8 +1310,8 @@
                 "skus": [
                   {
                     "skuCode": "post_lyrics_extend",
-                    "skuName": "续写歌词",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Continue writing lyrics",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -1331,7 +1331,7 @@
         },
         {
           "code": "post_song_generate",
-          "label": "歌词生成歌曲",
+          "label": "Song generated from lyrics",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": true,
@@ -1342,14 +1342,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "生成音乐的歌词，最大5000个字符。",
+                  "description": "Generate lyrics for the music, up to 5,000 characters.",
                   "required": true,
                   "maximum": 5000,
                   "widget": "textarea"
@@ -1358,7 +1358,7 @@
                   "name": "n",
                   "label": "n",
                   "type": "integer",
-                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                   "required": false,
                   "minimum": 1,
                   "maximum": 3
@@ -1367,7 +1367,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                  "description": "Control music generation by entering a prompt, with a maximum of 1024 characters.\nIn addition to controlling this option alone, combinations with other control options are supported: prompt + vocal_id.",
                   "required": false,
                   "maximum": 1024,
                   "widget": "textarea"
@@ -1376,7 +1376,7 @@
                   "name": "gender",
                   "label": "gender",
                   "type": "string",
-                  "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n",
+                  "description": "Specify the preferred gender of the vocals in the generated song. The system will prioritize matching the vocal characteristics of the uploaded audio.",
                   "required": false,
                   "choices": [
                     "female",
@@ -1388,7 +1388,7 @@
                   "name": "reference_id",
                   "label": "reference_id",
                   "type": "string",
-                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n",
+                  "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference).\nIn addition to controlling this option alone, combinations with other control options are supported: reference_id + vocal_id.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -1396,7 +1396,7 @@
                   "name": "vocal_id",
                   "label": "vocal_id",
                   "type": "string",
-                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n",
+                  "description": "Music generation is controlled by timbre and generated by the song/vocal-clone API.\nIn addition to this option being used alone, combinations with other control options are supported: vocal_id + reference_id, vocal_id + prompt.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -1404,7 +1404,7 @@
                   "name": "melody_id",
                   "label": "melody_id",
                   "type": "string",
-                  "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "description": "Music generation is controlled by melody and generated by the files/upload API (purpose: melody).\nThis option cannot be combined with other control options; it must be used alone.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -1412,7 +1412,7 @@
                   "name": "stream",
                   "label": "stream",
                   "type": "boolean",
-                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n",
+                  "description": "If set to true, the status of the generation task will include a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song. By playing this URL, you can listen to the song as it is being generated.\nThis mode is not supported when the model is mureka-o1.",
                   "required": false
                 }
               ]
@@ -1447,11 +1447,11 @@
                   "properties": {
                     "lyrics": {
                       "type": "string",
-                      "description": "生成音乐的歌词，最大5000个字符。",
+                      "description": "Generate lyrics for the music, up to 5,000 characters.",
                       "maxLength": 5000
                     },
                     "model": {
-                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2不支持vocal和melody输入。\n",
+                      "description": "For the model to be used, select the latest version of the general model using \"auto.\" Mureka-o2 does not support vocal and melody inputs.",
                       "type": "string",
                       "enum": [
                         "auto",
@@ -1465,13 +1465,13 @@
                     "n": {
                       "type": "integer",
                       "format": "int32",
-                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                       "minimum": 1,
                       "maximum": 3
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                      "description": "Control music generation by entering a prompt, with a maximum of 1024 characters.\nIn addition to controlling this option alone, combinations with other control options are supported: prompt + vocal_id.",
                       "maxLength": 1024
                     },
                     "gender": {
@@ -1480,23 +1480,23 @@
                         "female",
                         "male"
                       ],
-                      "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n"
+                      "description": "Specify the preferred gender of the vocals in the generated song. The system will prioritize matching the vocal characteristics of the uploaded audio."
                     },
                     "reference_id": {
                       "type": "string",
-                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n"
+                      "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference).\nIn addition to controlling this option alone, combinations with other control options are supported: reference_id + vocal_id."
                     },
                     "vocal_id": {
                       "type": "string",
-                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n"
+                      "description": "Music generation is controlled by timbre and generated by the song/vocal-clone API.\nIn addition to this option being used alone, combinations with other control options are supported: vocal_id + reference_id, vocal_id + prompt."
                     },
                     "melody_id": {
                       "type": "string",
-                      "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n"
+                      "description": "Music generation is controlled by melody and generated by the files/upload API (purpose: melody).\nThis option cannot be combined with other control options; it must be used alone."
                     },
                     "stream": {
                       "type": "boolean",
-                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n"
+                      "description": "If set to true, the status of the generation task will include a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song. By playing this URL, you can listen to the song as it is being generated.\nThis mode is not supported when the model is mureka-o1."
                     }
                   },
                   "additionalProperties": false,
@@ -1517,8 +1517,8 @@
                 "skus": [
                   {
                     "skuCode": "post_song_generate",
-                    "skuName": "歌词生成歌曲",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Song generated from lyrics",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -1539,7 +1539,7 @@
         },
         {
           "code": "post_song_easy_generate",
-          "label": "提示词生成歌曲",
+          "label": "Generate a song from a prompt",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": false,
@@ -1550,14 +1550,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "n",
                   "label": "n",
                   "type": "integer",
-                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                   "required": false,
                   "minimum": 1,
                   "maximum": 3
@@ -1566,7 +1566,7 @@
                   "name": "styles",
                   "label": "styles",
                   "type": "array",
-                  "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                  "description": "Control music generation by entering styles. You can select one or more styles from the list of options.",
                   "required": false,
                   "items": {
                     "name": "item",
@@ -1595,7 +1595,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                  "description": "Control music generation by entering prompts, up to 2000 characters.",
                   "required": false,
                   "maximum": 2000,
                   "widget": "textarea"
@@ -1604,7 +1604,7 @@
                   "name": "reference_id",
                   "label": "reference_id",
                   "type": "string",
-                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n",
+                  "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference).",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -1612,7 +1612,7 @@
                   "name": "vocal_id",
                   "label": "vocal_id",
                   "type": "string",
-                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n",
+                  "description": "Music generation through timbre control, generated by the song/vocal-clone API.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -1620,7 +1620,7 @@
                   "name": "stream",
                   "label": "stream",
                   "type": "boolean",
-                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n",
+                  "description": "If set to true, the status of the generation task will have a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song and play this URL to listen to the song as it is being generated.",
                   "required": false
                 }
               ]
@@ -1650,7 +1650,7 @@
                   "type": "object",
                   "properties": {
                     "model": {
-                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2 不支持 vocal_id 输入。\n",
+                      "description": "For the model to be used, use auto to select the latest version of the general model. mureka-o2 does not support vocal_id input.",
                       "type": "string",
                       "enum": [
                         "auto",
@@ -1664,13 +1664,13 @@
                     "n": {
                       "type": "integer",
                       "format": "int32",
-                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                       "minimum": 1,
                       "maximum": 3
                     },
                     "styles": {
                       "type": "array",
-                      "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                      "description": "Control music generation by entering styles. You can select one or more styles from the list of options.",
                       "items": {
                         "type": "string",
                         "enum": [
@@ -1692,20 +1692,20 @@
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                      "description": "Control music generation by entering prompts, up to 2000 characters.",
                       "maxLength": 2000
                     },
                     "reference_id": {
                       "type": "string",
-                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n"
+                      "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference)."
                     },
                     "vocal_id": {
                       "type": "string",
-                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n"
+                      "description": "Music generation through timbre control, generated by the song/vocal-clone API."
                     },
                     "stream": {
                       "type": "boolean",
-                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n"
+                      "description": "If set to true, the status of the generation task will have a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song and play this URL to listen to the song as it is being generated."
                     }
                   },
                   "additionalProperties": false,
@@ -1726,8 +1726,8 @@
                 "skus": [
                   {
                     "skuCode": "post_song_easy_generate",
-                    "skuName": "提示词生成歌曲",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Generate a song from a prompt",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -1748,7 +1748,7 @@
         },
         {
           "code": "post_song_stem",
-          "label": "歌曲分轨",
+          "label": "Song Tracks",
           "generateMode": "audio_stem_separation",
           "enabled": true,
           "defaultCapability": false,
@@ -1759,14 +1759,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "url",
                   "label": "url",
                   "type": "string",
-                  "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n",
+                  "description": "URL of the song to be processed. Supported formats: mp3, m4a.\nURLs in base64 format are also supported, with a maximum data size of 10MB. For example, data:audio/mp3;base64,AAAAGGZ...",
                   "required": true,
                   "widget": "textarea"
                 },
@@ -1774,7 +1774,7 @@
                   "name": "model",
                   "label": "model",
                   "type": "string",
-                  "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                  "description": "Model used for track separation.\nThe audio-separation-1 model can output up to 5 tracks: backing track, vocals, drums, bass, and other instruments. It supports the output format WAV, but does not support MIDI output.\nThe audio-separation-2 model can output up to 12 tracks: vocals, bass, drums, guitar, piano, flute, sound effects, strings, synthesizer, keyboard, brass and woodwinds, and other instruments. Supported output formats: WAV, MIDI.\nThe audio-separation-3 model supports the output of vocals and accompaniment, with output formats: WAV, MIDI.",
                   "required": false,
                   "choices": [
                     "audio-separation-1",
@@ -1814,11 +1814,11 @@
                   "properties": {
                     "url": {
                       "type": "string",
-                      "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n"
+                      "description": "URL of the song to be processed. Supported formats: mp3, m4a.\nURLs in base64 format are also supported, with a maximum data size of 10MB. For example, data:audio/mp3;base64,AAAAGGZ..."
                     },
                     "model": {
                       "type": "string",
-                      "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                      "description": "Model used for track separation.\nThe audio-separation-1 model can output up to 5 tracks: backing track, vocals, drums, bass, and other instruments. It supports the output format WAV, but does not support MIDI output.\nThe audio-separation-2 model can output up to 12 tracks: vocals, bass, drums, guitar, piano, flute, sound effects, strings, synthesizer, keyboard, brass and woodwinds, and other instruments. Supported output formats: WAV, MIDI.\nThe audio-separation-3 model supports the output of vocals and accompaniment, with output formats: WAV, MIDI.",
                       "enum": [
                         "audio-separation-1",
                         "audio-separation-2",
@@ -1845,7 +1845,7 @@
                   {
                     "skuCode": "post_song_stem_1",
                     "skuName": "audio-separation-1",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {
@@ -1857,7 +1857,7 @@
                   {
                     "skuCode": "post_song_stem_2",
                     "skuName": "audio-separation-2",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {
@@ -1869,7 +1869,7 @@
                   {
                     "skuCode": "post_song_stem_3",
                     "skuName": "audio-separation-3",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {
@@ -1932,7 +1932,7 @@
       "capability_definitions": [
         {
           "code": "post_lyrics_generate",
-          "label": "生成歌词",
+          "label": "Generate Lyrics",
           "generateMode": "lyrics",
           "enabled": true,
           "defaultCapability": false,
@@ -1943,14 +1943,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "生成歌词的提示词。",
+                  "description": "Prompts for generating lyrics.",
                   "required": true,
                   "widget": "textarea"
                 }
@@ -1985,7 +1985,7 @@
                   "properties": {
                     "prompt": {
                       "type": "string",
-                      "description": "生成歌词的提示词。"
+                      "description": "Prompts for generating lyrics."
                     }
                   },
                   "additionalProperties": false,
@@ -2006,8 +2006,8 @@
                 "skus": [
                   {
                     "skuCode": "post_lyrics_generate",
-                    "skuName": "生成歌词",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Generate Lyrics",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -2027,7 +2027,7 @@
         },
         {
           "code": "post_lyrics_extend",
-          "label": "续写歌词",
+          "label": "Continue writing lyrics",
           "generateMode": "lyrics",
           "enabled": true,
           "defaultCapability": false,
@@ -2038,14 +2038,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "要续写的歌词。",
+                  "description": "Lyrics to be continued.",
                   "required": true,
                   "widget": "textarea"
                 }
@@ -2080,7 +2080,7 @@
                   "properties": {
                     "lyrics": {
                       "type": "string",
-                      "description": "要续写的歌词。"
+                      "description": "Lyrics to be continued."
                     }
                   },
                   "additionalProperties": false,
@@ -2101,8 +2101,8 @@
                 "skus": [
                   {
                     "skuCode": "post_lyrics_extend",
-                    "skuName": "续写歌词",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Continue writing lyrics",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -2122,7 +2122,7 @@
         },
         {
           "code": "post_song_extend",
-          "label": "歌曲续写（V8）",
+          "label": "Song Continuation (V8)",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": false,
@@ -2133,14 +2133,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "song_id",
                   "label": "song_id",
                   "type": "string",
-                  "description": "要续写的歌曲id，由song/generate API生成，只支持1个月内的生成歌曲。\n与upload_audio_id参数二选一\n",
+                  "description": "The ID of the song to be continued, generated by the song/generate API. Only songs generated within the past month are supported.\nChoose either this or the upload_audio_id parameter",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -2148,7 +2148,7 @@
                   "name": "upload_audio_id",
                   "label": "upload_audio_id",
                   "type": "string",
-                  "description": "要续写的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n",
+                  "description": "The upload ID of the song to be continued, generated by the files/upload API (purpose: audio).\nChoose either this or the song_id parameter",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -2156,7 +2156,7 @@
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "要续写的歌词，最大3000个字符。",
+                  "description": "The lyrics to be continued, up to 3,000 characters.",
                   "required": true,
                   "maximum": 3000,
                   "widget": "textarea"
@@ -2165,14 +2165,14 @@
                   "name": "extend_at",
                   "label": "extend_at",
                   "type": "integer",
-                  "description": "续写开始时间，单位毫秒。如果大于歌曲的时长，则取歌曲的时长。\n当 model 设置为 `mureka-7.6` 时，取值范围为[8000,420000]。\n",
+                  "description": "Continuation start time, in milliseconds. If it is longer than the duration of the song, the duration of the song is used.\nWhen the model is set to `mureka-7.6`, the value range is [8000, 420000].",
                   "required": true
                 },
                 {
                   "name": "extend_type",
                   "label": "extend_type",
                   "type": "string",
-                  "description": "歌曲续写的方向。\n当 model 设置为 `mureka-8` 时，extend_type 参数必传。\n当 model 设置为 `mureka-7.6` 时，仅支持从结尾续写，该参数会被忽略。\n`tail` 表示从歌曲结尾续写，`head` 表示从歌曲开头续写。\n",
+                  "description": "The direction in which the song is continued.\nWhen the model is set to `mureka-8`, the extend_type parameter is required.\nWhen the model is set to `mureka-7.6`, only continuation from the end is supported, and this parameter will be ignored.\n`tail` indicates continuation from the end of the song, and `head` indicates continuation from the beginning of the song.",
                   "required": false,
                   "choices": [
                     "tail",
@@ -2212,25 +2212,25 @@
                   "properties": {
                     "song_id": {
                       "type": "string",
-                      "description": "要续写的歌曲id，由song/generate API生成，只支持1个月内的生成歌曲。\n与upload_audio_id参数二选一\n"
+                      "description": "The ID of the song to be continued, generated by the song/generate API. Only songs generated within the past month are supported.\nChoose either this or the upload_audio_id parameter"
                     },
                     "upload_audio_id": {
                       "type": "string",
-                      "description": "要续写的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n"
+                      "description": "The upload ID of the song to be continued, generated by the files/upload API (purpose: audio).\nChoose either this or the song_id parameter"
                     },
                     "lyrics": {
                       "type": "string",
-                      "description": "要续写的歌词，最大3000个字符。",
+                      "description": "The lyrics to be continued, up to 3,000 characters.",
                       "maxLength": 3000
                     },
                     "extend_at": {
                       "type": "integer",
                       "format": "int64",
-                      "description": "续写开始时间，单位毫秒。如果大于歌曲的时长，则取歌曲的时长。\n当 model 设置为 `mureka-7.6` 时，取值范围为[8000,420000]。\n"
+                      "description": "Continuation start time, in milliseconds. If it is longer than the duration of the song, the duration of the song is used.\nWhen the model is set to `mureka-7.6`, the value range is [8000, 420000]."
                     },
                     "extend_type": {
                       "type": "string",
-                      "description": "歌曲续写的方向。\n当 model 设置为 `mureka-8` 时，extend_type 参数必传。\n当 model 设置为 `mureka-7.6` 时，仅支持从结尾续写，该参数会被忽略。\n`tail` 表示从歌曲结尾续写，`head` 表示从歌曲开头续写。\n",
+                      "description": "The direction in which the song is continued.\nWhen the model is set to `mureka-8`, the extend_type parameter is required.\nWhen the model is set to `mureka-7.6`, only continuation from the end is supported, and this parameter will be ignored.\n`tail` indicates continuation from the end of the song, and `head` indicates continuation from the beginning of the song.",
                       "enum": [
                         "tail",
                         "head"
@@ -2238,7 +2238,7 @@
                     },
                     "model": {
                       "type": "string",
-                      "description": "用于歌曲续写的模型。\n",
+                      "description": "A model for song continuation.",
                       "enum": [
                         "mureka-7.6",
                         "mureka-8"
@@ -2263,8 +2263,8 @@
                 "skus": [
                   {
                     "skuCode": "post_song_extend",
-                    "skuName": "歌曲续写（V8）",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Song Continuation (V8)",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -2285,7 +2285,7 @@
         },
         {
           "code": "post_song_stem",
-          "label": "歌曲分轨",
+          "label": "Song Tracks",
           "generateMode": "audio_stem_separation",
           "enabled": true,
           "defaultCapability": false,
@@ -2296,14 +2296,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "url",
                   "label": "url",
                   "type": "string",
-                  "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n",
+                  "description": "URL of the song to be processed. Supported formats: mp3, m4a.\nURLs in base64 format are also supported, with a maximum data size of 10MB. For example, data:audio/mp3;base64,AAAAGGZ...",
                   "required": true,
                   "widget": "textarea"
                 },
@@ -2311,7 +2311,7 @@
                   "name": "model",
                   "label": "model",
                   "type": "string",
-                  "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                  "description": "Model used for track separation.\nThe audio-separation-1 model can output up to 5 tracks: backing track, vocals, drums, bass, and other instruments. It supports the output format WAV, but does not support MIDI output.\nThe audio-separation-2 model can output up to 12 tracks: vocals, bass, drums, guitar, piano, flute, sound effects, strings, synthesizer, keyboard, brass and woodwinds, and other instruments. Supported output formats: WAV, MIDI.\nThe audio-separation-3 model supports the output of vocals and accompaniment, with output formats: WAV, MIDI.",
                   "required": false,
                   "choices": [
                     "audio-separation-1",
@@ -2351,11 +2351,11 @@
                   "properties": {
                     "url": {
                       "type": "string",
-                      "description": "需要处理的歌曲URL。支持格式：mp3，m4a。\n也支持base64格式的URL，最大数据大小为10MB。例如，data:audio/mp3;base64,AAAAGGZ...\n"
+                      "description": "URL of the song to be processed. Supported formats: mp3, m4a.\nURLs in base64 format are also supported, with a maximum data size of 10MB. For example, data:audio/mp3;base64,AAAAGGZ..."
                     },
                     "model": {
                       "type": "string",
-                      "description": "用于分轨的模型。\naudio-separation-1 模型最多可输出 5 条音轨：伴奏、人声、鼓组、贝斯、其他乐器，支持输出格式：wav，不支持 MIDI 输出。\naudio-separation-2 模型最多可输出 12 条音轨：人声、贝斯、鼓组、吉他、钢琴、长笛、音效、弦乐、合成器、键盘、铜管与木管、其他乐器，支持输出格式：wav, MIDI。\naudio-separation-3 模型支持输出人声和伴奏，输出格式：wav, MIDI。\n",
+                      "description": "Model used for track separation.\nThe audio-separation-1 model can output up to 5 tracks: backing track, vocals, drums, bass, and other instruments. It supports the output format WAV, but does not support MIDI output.\nThe audio-separation-2 model can output up to 12 tracks: vocals, bass, drums, guitar, piano, flute, sound effects, strings, synthesizer, keyboard, brass and woodwinds, and other instruments. Supported output formats: WAV, MIDI.\nThe audio-separation-3 model supports the output of vocals and accompaniment, with output formats: WAV, MIDI.",
                       "enum": [
                         "audio-separation-1",
                         "audio-separation-2",
@@ -2382,7 +2382,7 @@
                   {
                     "skuCode": "post_song_stem_1",
                     "skuName": "audio-separation-1",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {
@@ -2394,7 +2394,7 @@
                   {
                     "skuCode": "post_song_stem_2",
                     "skuName": "audio-separation-2",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {
@@ -2406,7 +2406,7 @@
                   {
                     "skuCode": "post_song_stem_3",
                     "skuName": "audio-separation-3",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {
@@ -2428,7 +2428,7 @@
         },
         {
           "code": "post_track_generate",
-          "label": "单轨生成（V8）",
+          "label": "Single Track Generation (V8)",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": false,
@@ -2439,14 +2439,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "song_id",
                   "label": "song_id",
                   "type": "string",
-                  "description": "要生成单轨的歌曲id，由song/generate API生成，仅支持最近1个月内的生成歌曲。\n与upload_audio_id参数二选一\n",
+                  "description": "To generate a single-track song ID, use the song/generate API. Only songs generated within the past month are supported.\nChoose either this or the upload_audio_id parameter",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -2454,7 +2454,7 @@
                   "name": "upload_audio_id",
                   "label": "upload_audio_id",
                   "type": "string",
-                  "description": "要生成单轨的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n",
+                  "description": "To generate an upload ID for a single-track song, use the files/upload API (purpose: audio).\nChoose either this or the song_id parameter",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -2462,7 +2462,7 @@
                   "name": "generate_type",
                   "label": "generate_type",
                   "type": "string",
-                  "description": "要生成的单轨类型。\n",
+                  "description": "The type of single track to be generated.",
                   "required": true,
                   "choices": [
                     "Vocals",
@@ -2484,21 +2484,21 @@
                   "name": "generate_start",
                   "label": "generate_start",
                   "type": "integer",
-                  "description": "生成单轨输入片段的开始时间，单位为毫秒。",
+                  "description": "The start time of the generated single-track input clip, in milliseconds.",
                   "required": false
                 },
                 {
                   "name": "generate_end",
                   "label": "generate_end",
                   "type": "integer",
-                  "description": "生成单轨输入片段的结束时间，单位为毫秒。",
+                  "description": "The end time of the generated single-track input clip, in milliseconds.",
                   "required": false
                 },
                 {
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "生成人声的歌词，最大5000个字符。",
+                  "description": "Generate lyrics for vocals, up to 5,000 characters.",
                   "required": false,
                   "maximum": 5000,
                   "widget": "textarea"
@@ -2507,7 +2507,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "通过输入提示词控制单轨生成，最大1024个字符。",
+                  "description": "Control single-track generation by entering a prompt, up to 1024 characters.",
                   "required": true,
                   "maximum": 1024,
                   "widget": "textarea"
@@ -2516,7 +2516,7 @@
                   "name": "vocal_gender",
                   "label": "vocal_gender",
                   "type": "string",
-                  "description": "生成人声的性别。\n仅当 generate_type 为 `Vocals` 时生效。\n",
+                  "description": "The gender of the generated vocals.\nOnly effective when generate_type is `Vocals`.",
                   "required": false,
                   "choices": [
                     "female",
@@ -2556,16 +2556,16 @@
                   "properties": {
                     "song_id": {
                       "type": "string",
-                      "description": "要生成单轨的歌曲id，由song/generate API生成，仅支持最近1个月内的生成歌曲。\n与upload_audio_id参数二选一\n"
+                      "description": "To generate a single-track song ID, use the song/generate API. Only songs generated within the past month are supported.\nChoose either this or the upload_audio_id parameter"
                     },
                     "upload_audio_id": {
                       "type": "string",
-                      "description": "要生成单轨的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n"
+                      "description": "To generate an upload ID for a single-track song, use the files/upload API (purpose: audio).\nChoose either this or the song_id parameter"
                     },
                     "generate_type": {
                       "type": "string",
                       "required": true,
-                      "description": "要生成的单轨类型。\n",
+                      "description": "The type of single track to be generated.",
                       "enum": [
                         "Vocals",
                         "Instrumental",
@@ -2584,26 +2584,26 @@
                     "generate_start": {
                       "type": "integer",
                       "format": "int64",
-                      "description": "生成单轨输入片段的开始时间，单位为毫秒。"
+                      "description": "The start time of the generated single-track input clip, in milliseconds."
                     },
                     "generate_end": {
                       "type": "integer",
                       "format": "int64",
-                      "description": "生成单轨输入片段的结束时间，单位为毫秒。"
+                      "description": "The end time of the generated single-track input clip, in milliseconds."
                     },
                     "lyrics": {
                       "type": "string",
-                      "description": "生成人声的歌词，最大5000个字符。",
+                      "description": "Generate lyrics for vocals, up to 5,000 characters.",
                       "maxLength": 5000
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "通过输入提示词控制单轨生成，最大1024个字符。",
+                      "description": "Control single-track generation by entering a prompt, up to 1024 characters.",
                       "maxLength": 1024
                     },
                     "vocal_gender": {
                       "type": "string",
-                      "description": "生成人声的性别。\n仅当 generate_type 为 `Vocals` 时生效。\n",
+                      "description": "The gender of the generated vocals.\nOnly effective when generate_type is `Vocals`.",
                       "enum": [
                         "female",
                         "male"
@@ -2628,8 +2628,8 @@
                 "skus": [
                   {
                     "skuCode": "post_track_generate",
-                    "skuName": "单轨生成（V8）",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Single Track Generation (V8)",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -2650,7 +2650,7 @@
         },
         {
           "code": "post_song_region_edit",
-          "label": "局部编辑（V8）",
+          "label": "Local Editing (V8)",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": false,
@@ -2661,14 +2661,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "song_id",
                   "label": "song_id",
                   "type": "string",
-                  "description": "要编辑的歌曲id，由song/generate API生成，仅支持最近1个月内的生成歌曲。\n与upload_audio_id参数二选一\n",
+                  "description": "The ID of the song to be edited, generated by the song/generate API. Only songs generated within the last month are supported.\nChoose either this or the upload_audio_id parameter",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -2676,7 +2676,7 @@
                   "name": "upload_audio_id",
                   "label": "upload_audio_id",
                   "type": "string",
-                  "description": "要编辑的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n",
+                  "description": "The upload ID of the song to be edited, generated by the files/upload API (purpose: audio).\nChoose either this or the song_id parameter",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -2684,7 +2684,7 @@
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "重写到所选区间中的新歌词，最大3000个字符。",
+                  "description": "Rewrite new lyrics in the selected section, up to 3000 characters.",
                   "required": true,
                   "maximum": 3000,
                   "widget": "textarea"
@@ -2693,14 +2693,14 @@
                   "name": "edit_start",
                   "label": "edit_start",
                   "type": "integer",
-                  "description": "要重写区间的开始时间（毫秒），重写区间长度必须至少为 3 秒。",
+                  "description": "To overwrite the start time of the interval (in milliseconds), the overwrite interval must be at least 3 seconds long.",
                   "required": false
                 },
                 {
                   "name": "edit_end",
                   "label": "edit_end",
                   "type": "integer",
-                  "description": "要重写区间的结束时间（毫秒），重写区间长度必须至少为 3 秒。",
+                  "description": "To overwrite the end time of the interval (in milliseconds), the overwrite interval must be at least 3 seconds long.",
                   "required": false
                 }
               ]
@@ -2734,27 +2734,27 @@
                   "properties": {
                     "song_id": {
                       "type": "string",
-                      "description": "要编辑的歌曲id，由song/generate API生成，仅支持最近1个月内的生成歌曲。\n与upload_audio_id参数二选一\n"
+                      "description": "The ID of the song to be edited, generated by the song/generate API. Only songs generated within the last month are supported.\nChoose either this or the upload_audio_id parameter"
                     },
                     "upload_audio_id": {
                       "type": "string",
-                      "description": "要编辑的歌曲上传id，由files/upload API生成（purpose: audio）。\n与song_id参数二选一\n"
+                      "description": "The upload ID of the song to be edited, generated by the files/upload API (purpose: audio).\nChoose either this or the song_id parameter"
                     },
                     "lyrics": {
                       "type": "string",
                       "required": true,
-                      "description": "重写到所选区间中的新歌词，最大3000个字符。",
+                      "description": "Rewrite new lyrics in the selected section, up to 3000 characters.",
                       "maxLength": 3000
                     },
                     "edit_start": {
                       "type": "integer",
                       "format": "int64",
-                      "description": "要重写区间的开始时间（毫秒），重写区间长度必须至少为 3 秒。"
+                      "description": "To overwrite the start time of the interval (in milliseconds), the overwrite interval must be at least 3 seconds long."
                     },
                     "edit_end": {
                       "type": "integer",
                       "format": "int64",
-                      "description": "要重写区间的结束时间（毫秒），重写区间长度必须至少为 3 秒。"
+                      "description": "To overwrite the end time of the interval (in milliseconds), the overwrite interval must be at least 3 seconds long."
                     }
                   },
                   "additionalProperties": false,
@@ -2775,8 +2775,8 @@
                 "skus": [
                   {
                     "skuCode": "post_song_region_edit",
-                    "skuName": "局部编辑（V8）",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Local Editing (V8)",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -2808,14 +2808,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "song_id",
                   "label": "song_id",
                   "type": "string",
-                  "description": "用于 Remix 的歌曲 ID，由 song/generate API 生成，仅支持最近 1 个月内生成的歌曲。\n与 upload_audio_id 参数二选一。\n纯音乐暂不支持使用该功能。\n",
+                  "description": "Song ID for Remix, generated by the song/generate API. Only songs generated within the past month are supported.\nChoose either this or the upload_audio_id parameter.\nThis feature is currently not supported for instrumental music.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -2823,7 +2823,7 @@
                   "name": "upload_audio_id",
                   "label": "upload_audio_id",
                   "type": "string",
-                  "description": "要Remix的歌曲上传id，由files/upload API生成（purpose: remix）。\n与song_id参数二选一\n",
+                  "description": "The upload ID of the song to be remixed, generated by the files/upload API (purpose: remix).\nChoose either this or the song_id parameter",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -2831,7 +2831,7 @@
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "Remix后歌曲的歌词，最大5000个字符。",
+                  "description": "Lyrics of the remixed song, up to 5,000 characters.",
                   "required": true,
                   "maximum": 5000,
                   "widget": "textarea"
@@ -2840,7 +2840,7 @@
                   "name": "n",
                   "label": "n",
                   "type": "integer",
-                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                   "required": false,
                   "minimum": 1,
                   "maximum": 3
@@ -2849,7 +2849,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "通过输入提示词控制Remix生成，最大1024个字符。",
+                  "description": "Control Remix generation by entering a prompt, up to 1024 characters.",
                   "required": true,
                   "maximum": 1024,
                   "widget": "textarea"
@@ -2886,27 +2886,27 @@
                   "properties": {
                     "song_id": {
                       "type": "string",
-                      "description": "用于 Remix 的歌曲 ID，由 song/generate API 生成，仅支持最近 1 个月内生成的歌曲。\n与 upload_audio_id 参数二选一。\n纯音乐暂不支持使用该功能。\n"
+                      "description": "Song ID for Remix, generated by the song/generate API. Only songs generated within the past month are supported.\nChoose either this or the upload_audio_id parameter.\nThis feature is currently not supported for instrumental music."
                     },
                     "upload_audio_id": {
                       "type": "string",
-                      "description": "要Remix的歌曲上传id，由files/upload API生成（purpose: remix）。\n与song_id参数二选一\n"
+                      "description": "The upload ID of the song to be remixed, generated by the files/upload API (purpose: remix).\nChoose either this or the song_id parameter"
                     },
                     "lyrics": {
                       "type": "string",
-                      "description": "Remix后歌曲的歌词，最大5000个字符。",
+                      "description": "Lyrics of the remixed song, up to 5,000 characters.",
                       "maxLength": 5000
                     },
                     "n": {
                       "type": "integer",
                       "format": "int32",
-                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                       "minimum": 1,
                       "maximum": 3
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "通过输入提示词控制Remix生成，最大1024个字符。",
+                      "description": "Control Remix generation by entering a prompt, up to 1024 characters.",
                       "maxLength": 1024
                     }
                   },
@@ -2929,7 +2929,7 @@
                   {
                     "skuCode": "post_song_remix",
                     "skuName": "Remix（V8）",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -2950,7 +2950,7 @@
         },
         {
           "code": "post_song_generate",
-          "label": "歌词生成歌曲",
+          "label": "Song generated from lyrics",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": true,
@@ -2961,14 +2961,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "lyrics",
                   "label": "lyrics",
                   "type": "string",
-                  "description": "生成音乐的歌词，最大5000个字符。",
+                  "description": "Generate lyrics for the music, up to 5,000 characters.",
                   "required": true,
                   "maximum": 5000,
                   "widget": "textarea"
@@ -2977,7 +2977,7 @@
                   "name": "n",
                   "label": "n",
                   "type": "integer",
-                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                   "required": false,
                   "minimum": 1,
                   "maximum": 3
@@ -2986,7 +2986,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                  "description": "Control music generation by entering a prompt, with a maximum of 1024 characters.\nIn addition to controlling this option alone, combinations with other control options are supported: prompt + vocal_id.",
                   "required": false,
                   "maximum": 1024,
                   "widget": "textarea"
@@ -2995,7 +2995,7 @@
                   "name": "gender",
                   "label": "gender",
                   "type": "string",
-                  "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n",
+                  "description": "Specify the preferred gender of the vocals in the generated song. The system will prioritize matching the vocal characteristics of the uploaded audio.",
                   "required": false,
                   "choices": [
                     "female",
@@ -3007,7 +3007,7 @@
                   "name": "reference_id",
                   "label": "reference_id",
                   "type": "string",
-                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n",
+                  "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference).\nIn addition to controlling this option alone, combinations with other control options are supported: reference_id + vocal_id.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -3015,7 +3015,7 @@
                   "name": "vocal_id",
                   "label": "vocal_id",
                   "type": "string",
-                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n",
+                  "description": "Music generation is controlled by timbre and generated by the song/vocal-clone API.\nIn addition to this option being used alone, combinations with other control options are supported: vocal_id + reference_id, vocal_id + prompt.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -3023,7 +3023,7 @@
                   "name": "melody_id",
                   "label": "melody_id",
                   "type": "string",
-                  "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "description": "Music generation is controlled by melody and generated by the files/upload API (purpose: melody).\nThis option cannot be combined with other control options; it must be used alone.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -3031,7 +3031,7 @@
                   "name": "stream",
                   "label": "stream",
                   "type": "boolean",
-                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n",
+                  "description": "If set to true, the status of the generation task will include a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song. By playing this URL, you can listen to the song as it is being generated.\nThis mode is not supported when the model is mureka-o1.",
                   "required": false
                 }
               ]
@@ -3066,11 +3066,11 @@
                   "properties": {
                     "lyrics": {
                       "type": "string",
-                      "description": "生成音乐的歌词，最大5000个字符。",
+                      "description": "Generate lyrics for the music, up to 5,000 characters.",
                       "maxLength": 5000
                     },
                     "model": {
-                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2不支持vocal和melody输入。\n",
+                      "description": "For the model to be used, select the latest version of the general model using \"auto.\" Mureka-o2 does not support vocal and melody inputs.",
                       "type": "string",
                       "enum": [
                         "auto",
@@ -3084,13 +3084,13 @@
                     "n": {
                       "type": "integer",
                       "format": "int32",
-                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                       "minimum": 1,
                       "maximum": 3
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "通过输入提示词控制音乐生成，最大1024个字符。\n除单独此选项控制外，支持与其他控制选项的组合: prompt + vocal_id。\n",
+                      "description": "Control music generation by entering a prompt, with a maximum of 1024 characters.\nIn addition to controlling this option alone, combinations with other control options are supported: prompt + vocal_id.",
                       "maxLength": 1024
                     },
                     "gender": {
@@ -3099,23 +3099,23 @@
                         "female",
                         "male"
                       ],
-                      "description": "指定生成歌曲的人声性别倾向，优先遵循上传音频的人声特征。\n"
+                      "description": "Specify the preferred gender of the vocals in the generated song. The system will prioritize matching the vocal characteristics of the uploaded audio."
                     },
                     "reference_id": {
                       "type": "string",
-                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n除单独此选项控制外，支持与其他控制选项的组合: reference_id + vocal_id。\n"
+                      "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference).\nIn addition to controlling this option alone, combinations with other control options are supported: reference_id + vocal_id."
                     },
                     "vocal_id": {
                       "type": "string",
-                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n除单独此选项控制外，支持与其他控制选项的组合: vocal_id + reference_id, vocal_id + prompt。\n"
+                      "description": "Music generation is controlled by timbre and generated by the song/vocal-clone API.\nIn addition to this option being used alone, combinations with other control options are supported: vocal_id + reference_id, vocal_id + prompt."
                     },
                     "melody_id": {
                       "type": "string",
-                      "description": "通过旋律控制音乐生成，由files/upload API生成（purpose: melody）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n"
+                      "description": "Music generation is controlled by melody and generated by the files/upload API (purpose: melody).\nThis option cannot be combined with other control options; it must be used alone."
                     },
                     "stream": {
                       "type": "boolean",
-                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n当模型为mureka-o1时，不支持该模式。\n"
+                      "description": "If set to true, the status of the generation task will include a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song. By playing this URL, you can listen to the song as it is being generated.\nThis mode is not supported when the model is mureka-o1."
                     }
                   },
                   "additionalProperties": false,
@@ -3136,8 +3136,8 @@
                 "skus": [
                   {
                     "skuCode": "post_song_generate",
-                    "skuName": "歌词生成歌曲",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Song generated from lyrics",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -3158,7 +3158,7 @@
         },
         {
           "code": "post_song_easy_generate",
-          "label": "提示词生成歌曲",
+          "label": "Generate a song from a prompt",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": false,
@@ -3169,14 +3169,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "n",
                   "label": "n",
                   "type": "integer",
-                  "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                   "required": false,
                   "minimum": 1,
                   "maximum": 3
@@ -3185,7 +3185,7 @@
                   "name": "styles",
                   "label": "styles",
                   "type": "array",
-                  "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                  "description": "Control music generation by entering styles. You can select one or more styles from the list of options.",
                   "required": false,
                   "items": {
                     "name": "item",
@@ -3214,7 +3214,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                  "description": "Control music generation by entering prompts, up to 2000 characters.",
                   "required": false,
                   "maximum": 2000,
                   "widget": "textarea"
@@ -3223,7 +3223,7 @@
                   "name": "reference_id",
                   "label": "reference_id",
                   "type": "string",
-                  "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n",
+                  "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference).",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -3231,7 +3231,7 @@
                   "name": "vocal_id",
                   "label": "vocal_id",
                   "type": "string",
-                  "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n",
+                  "description": "Music generation through timbre control, generated by the song/vocal-clone API.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -3239,7 +3239,7 @@
                   "name": "stream",
                   "label": "stream",
                   "type": "boolean",
-                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n",
+                  "description": "If set to true, the status of the generation task will have a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song and play this URL to listen to the song as it is being generated.",
                   "required": false
                 }
               ]
@@ -3269,7 +3269,7 @@
                   "type": "object",
                   "properties": {
                     "model": {
-                      "description": "要使用的模型，使用 auto 选择常规模型的最新版，mureka-o2 不支持 vocal_id 输入。\n",
+                      "description": "For the model to be used, use auto to select the latest version of the general model. mureka-o2 does not support vocal_id input.",
                       "type": "string",
                       "enum": [
                         "auto",
@@ -3283,13 +3283,13 @@
                     "n": {
                       "type": "integer",
                       "format": "int32",
-                      "description": "每次请求生成的歌曲数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "description": "The number of songs generated per request, with a maximum of 3 and a default of 2. Please note that charges will be based on the quantity.",
                       "minimum": 1,
                       "maximum": 3
                     },
                     "styles": {
                       "type": "array",
-                      "description": "通过输入风格控制音乐生成，可从枚举值中选择一个或多个风格。\n",
+                      "description": "Control music generation by entering styles. You can select one or more styles from the list of options.",
                       "items": {
                         "type": "string",
                         "enum": [
@@ -3311,20 +3311,20 @@
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "通过输入提示词控制音乐生成，最大2000个字符。\n",
+                      "description": "Control music generation by entering prompts, up to 2000 characters.",
                       "maxLength": 2000
                     },
                     "reference_id": {
                       "type": "string",
-                      "description": "通过参考音乐控制音乐生成，由files/upload API生成（purpose: reference）。\n"
+                      "description": "Control music generation by referencing music, generated by the files/upload API (purpose: reference)."
                     },
                     "vocal_id": {
                       "type": "string",
-                      "description": "通过音色控制音乐生成，由song/vocal-clone API生成。\n"
+                      "description": "Music generation through timbre control, generated by the song/vocal-clone API."
                     },
                     "stream": {
                       "type": "boolean",
-                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到生成歌曲的stream_url，播放这个url，可以边生成边收听。\n"
+                      "description": "If set to true, the status of the generation task will have a streaming phase.\nIn this phase, you can obtain the stream_url of the generated song and play this URL to listen to the song as it is being generated."
                     }
                   },
                   "additionalProperties": false,
@@ -3345,8 +3345,8 @@
                 "skus": [
                   {
                     "skuCode": "post_song_easy_generate",
-                    "skuName": "提示词生成歌曲",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Generate a song from a prompt",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},
@@ -3367,7 +3367,7 @@
         },
         {
           "code": "post_instrumental_generate",
-          "label": "生成纯音乐",
+          "label": "Generate instrumental music",
           "generateMode": "text_to_music",
           "enabled": true,
           "defaultCapability": false,
@@ -3378,14 +3378,14 @@
           "parameters": [
             {
               "name": "options",
-              "label": "官方参数",
+              "label": "Official Parameters",
               "type": "object",
               "properties": [
                 {
                   "name": "n",
                   "label": "n",
                   "type": "integer",
-                  "description": "每次请求生成的纯音乐数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                  "description": "The number of instrumental tracks generated per request. The maximum value is 3, and the default is 2. Please note that charges will be based on the quantity.",
                   "required": false,
                   "minimum": 1,
                   "maximum": 3
@@ -3394,7 +3394,7 @@
                   "name": "prompt",
                   "label": "prompt",
                   "type": "string",
-                  "description": "通过输入提示词控制纯音乐的生成，最大1024个字符。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "description": "Control the generation of instrumental music by entering a prompt, with a maximum of 1024 characters.\nThis option cannot be combined with other control options; it must be used independently.",
                   "required": false,
                   "maximum": 1024,
                   "widget": "textarea"
@@ -3403,7 +3403,7 @@
                   "name": "instrumental_id",
                   "label": "instrumental_id",
                   "type": "string",
-                  "description": "通过参考音乐控制纯音乐的生成，由files/upload API生成（purpose: instrumental）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                  "description": "Control the generation of instrumental music by referencing music, generated by the files/upload API (purpose: instrumental).\nThis option cannot be combined with other control options; it must be used alone.",
                   "required": false,
                   "widget": "textarea"
                 },
@@ -3411,7 +3411,7 @@
                   "name": "stream",
                   "label": "stream",
                   "type": "boolean",
-                  "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到纯音乐的stream_url，播放这个url，可以边生成边收听。\n",
+                  "description": "If set to true, the status of the generation task will have a streaming phase.\nIn this phase, you can obtain the stream_url of the instrumental music. By playing this URL, you can listen to the music while it is being generated.",
                   "required": false
                 }
               ]
@@ -3444,7 +3444,7 @@
                   ],
                   "properties": {
                     "model": {
-                      "description": "要使用的模型。使用 **auto** 选择常规模型的最新版。\n",
+                      "description": "The model to be used. Use **auto** to select the latest version of the general model.",
                       "type": "string",
                       "enum": [
                         "auto",
@@ -3457,22 +3457,22 @@
                     "n": {
                       "type": "integer",
                       "format": "int32",
-                      "description": "每次请求生成的纯音乐数量，最大值为3，缺省为2. 注意会根据数量计费。\n",
+                      "description": "The number of instrumental tracks generated per request. The maximum value is 3, and the default is 2. Please note that charges will be based on the quantity.",
                       "minimum": 1,
                       "maximum": 3
                     },
                     "prompt": {
                       "type": "string",
-                      "description": "通过输入提示词控制纯音乐的生成，最大1024个字符。\n除单独此选项控制外，不支持与其他控制选项的组合。\n",
+                      "description": "Control the generation of instrumental music by entering a prompt, with a maximum of 1024 characters.\nThis option cannot be combined with other control options; it must be used independently.",
                       "maxLength": 1024
                     },
                     "instrumental_id": {
                       "type": "string",
-                      "description": "通过参考音乐控制纯音乐的生成，由files/upload API生成（purpose: instrumental）。\n除单独此选项控制外，不支持与其他控制选项的组合。\n"
+                      "description": "Control the generation of instrumental music by referencing music, generated by the files/upload API (purpose: instrumental).\nThis option cannot be combined with other control options; it must be used alone."
                     },
                     "stream": {
                       "type": "boolean",
-                      "description": "如果设为true, 则生成任务的status会有streaming阶段。\n在这个阶段，可以拿到纯音乐的stream_url，播放这个url，可以边生成边收听。\n"
+                      "description": "If set to true, the status of the generation task will have a streaming phase.\nIn this phase, you can obtain the stream_url of the instrumental music. By playing this URL, you can listen to the music while it is being generated."
                     }
                   },
                   "additionalProperties": false,
@@ -3493,8 +3493,8 @@
                 "skus": [
                   {
                     "skuCode": "post_instrumental_generate",
-                    "skuName": "生成纯音乐",
-                    "remark": "按生成歌曲数量计价，数量由官方参数服务端验证",
+                    "skuName": "Generate instrumental music",
+                    "remark": "Priced based on the number of songs generated, with the quantity verified by the official parameter server.",
                     "enabled": true,
                     "priority": 1,
                     "match": {},

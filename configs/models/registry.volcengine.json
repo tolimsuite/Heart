@@ -3,47 +3,6 @@
   "vendor": "volcengine",
   "models": [
     {
-      "provider": "doubao",
-      "vendor": "volcengine",
-      "model_name": "doubao-seed-1-6",
-      "route_key": "volcengine:doubao-seed-1-6",
-      "modality": "text",
-      "task": "chat",
-      "availability": "on_demand",
-      "harness_product": "doubao.text",
-      "capabilities": {
-        "max_duration_ms": 0,
-        "min_duration_ms": 0,
-        "resolutions": [],
-        "aspect_ratios": [],
-        "supports_audio": false,
-        "supports_reference_image": false,
-        "supports_first_last_frame": false,
-        "input_modalities": [
-          "text"
-        ],
-        "output_modalities": [
-          "text"
-        ],
-        "supports_streaming": true
-      },
-      "price": {
-        "currency": "placeholder"
-      },
-      "rate_limit": {
-        "requests_per_minute": 60,
-        "tokens_per_minute": 100000
-      },
-      "region": "cn-beijing",
-      "version": "v1",
-      "status": "active",
-      "priority": 70,
-      "upstream": {
-        "base_url_env": "DOUBAO_BASE_URL",
-        "api_key_env": "DOUBAO_API_KEY"
-      }
-    },
-    {
       "provider": "seedance",
       "vendor": "volcengine",
       "model_name": "doubao-seedance-2-5-260628",
@@ -89,7 +48,7 @@
       "capability_definitions": [
         {
           "code": "video_generation",
-          "label": "视频生成",
+          "label": "Video Generation",
           "generateMode": "text_to_video",
           "enabled": true,
           "defaultCapability": true,
@@ -101,15 +60,15 @@
           "parameters": [
             {
               "name": "prompt",
-              "label": "提示词",
-              "description": "描述要生成的视频画面、动作与声音；中文建议不超过500字，英文不超过1000词。",
+              "label": "Prompt",
+              "description": "Describe the visuals, actions, and sounds to be generated in the video. It is recommended that the description be no longer than 500 characters in Chinese or 1,000 words in English.",
               "type": "string",
               "widget": "textarea",
               "required": true
             },
             {
               "name": "duration",
-              "label": "时长",
+              "label": "Duration",
               "type": "integer",
               "unit": "second",
               "required": false,
@@ -120,7 +79,7 @@
             },
             {
               "name": "resolution",
-              "label": "分辨率",
+              "label": "Resolution",
               "type": "string",
               "required": false,
               "defaultValue": "720p",
@@ -133,7 +92,7 @@
             },
             {
               "name": "ratio",
-              "label": "画面比例",
+              "label": "Frame Ratio",
               "type": "string",
               "required": false,
               "defaultValue": "adaptive",
@@ -149,7 +108,7 @@
             },
             {
               "name": "first_frame",
-              "label": "首帧图片",
+              "label": "First frame image",
               "type": "string",
               "widget": "image",
               "required": false,
@@ -165,7 +124,7 @@
             },
             {
               "name": "last_frame",
-              "label": "尾帧图片",
+              "label": "End Frame Image",
               "type": "string",
               "widget": "image",
               "required": false,
@@ -181,14 +140,14 @@
             },
             {
               "name": "generate_audio",
-              "label": "生成音频",
+              "label": "Generate Audio",
               "type": "boolean",
               "required": false,
               "defaultValue": true
             },
             {
               "name": "watermark",
-              "label": "水印",
+              "label": "Water Mark",
               "type": "boolean",
               "required": false,
               "defaultValue": false
@@ -196,7 +155,7 @@
           ],
           "rules": [
             {
-              "label": "有尾帧时必须提供首帧",
+              "label": "The first frame must be provided when there is a tail frame.",
               "match": "all",
               "conditions": [
                 {
@@ -398,7 +357,7 @@
       "capability_definitions": [
         {
           "code": "video_generation",
-          "label": "视频生成",
+          "label": "Video Generation",
           "generateMode": "text_to_video",
           "enabled": true,
           "defaultCapability": true,
@@ -410,15 +369,15 @@
           "parameters": [
             {
               "name": "prompt",
-              "label": "提示词",
-              "description": "描述要生成的视频画面、动作与声音；中文建议不超过500字，英文不超过1000词。",
+              "label": "Prompt",
+              "description": "Describe the visuals, actions, and sounds to be generated in the video. It is recommended that the description be no longer than 500 characters in Chinese or 1,000 words in English.",
               "type": "string",
               "widget": "textarea",
               "required": true
             },
             {
               "name": "duration",
-              "label": "时长",
+              "label": "Duration",
               "type": "integer",
               "unit": "second",
               "required": false,
@@ -429,7 +388,7 @@
             },
             {
               "name": "resolution",
-              "label": "分辨率",
+              "label": "Resolution",
               "type": "string",
               "required": false,
               "defaultValue": "720p",
@@ -440,7 +399,7 @@
             },
             {
               "name": "ratio",
-              "label": "画面比例",
+              "label": "Frame Ratio",
               "type": "string",
               "required": false,
               "defaultValue": "adaptive",
@@ -456,7 +415,7 @@
             },
             {
               "name": "first_frame",
-              "label": "首帧图片",
+              "label": "First frame image",
               "type": "string",
               "widget": "image",
               "required": false,
@@ -472,7 +431,7 @@
             },
             {
               "name": "last_frame",
-              "label": "尾帧图片",
+              "label": "End Frame Image",
               "type": "string",
               "widget": "image",
               "required": false,
@@ -488,14 +447,14 @@
             },
             {
               "name": "generate_audio",
-              "label": "生成音频",
+              "label": "Generate Audio",
               "type": "boolean",
               "required": false,
               "defaultValue": true
             },
             {
               "name": "watermark",
-              "label": "水印",
+              "label": "Water Mark",
               "type": "boolean",
               "required": false,
               "defaultValue": false
@@ -503,7 +462,7 @@
           ],
           "rules": [
             {
-              "label": "有尾帧时必须提供首帧",
+              "label": "The first frame must be provided when there is a tail frame.",
               "match": "all",
               "conditions": [
                 {
@@ -705,7 +664,7 @@
       "capability_definitions": [
         {
           "code": "video_generation",
-          "label": "视频生成",
+          "label": "Video Generation",
           "generateMode": "text_to_video",
           "enabled": true,
           "defaultCapability": true,
@@ -717,15 +676,15 @@
           "parameters": [
             {
               "name": "prompt",
-              "label": "提示词",
-              "description": "描述要生成的视频画面、动作与声音；中文建议不超过500字，英文不超过1000词。",
+              "label": "Prompt",
+              "description": "Describe the visuals, actions, and sounds to be generated in the video. It is recommended that the description be no longer than 500 characters in Chinese or 1,000 words in English.",
               "type": "string",
               "widget": "textarea",
               "required": true
             },
             {
               "name": "duration",
-              "label": "时长",
+              "label": "Duration",
               "type": "integer",
               "unit": "second",
               "required": false,
@@ -736,7 +695,7 @@
             },
             {
               "name": "resolution",
-              "label": "分辨率",
+              "label": "Resolution",
               "type": "string",
               "required": false,
               "defaultValue": "720p",
@@ -749,7 +708,7 @@
             },
             {
               "name": "ratio",
-              "label": "画面比例",
+              "label": "Frame Ratio",
               "type": "string",
               "required": false,
               "defaultValue": "adaptive",
@@ -765,7 +724,7 @@
             },
             {
               "name": "first_frame",
-              "label": "首帧图片",
+              "label": "First frame image",
               "type": "string",
               "widget": "image",
               "required": false,
@@ -781,7 +740,7 @@
             },
             {
               "name": "last_frame",
-              "label": "尾帧图片",
+              "label": "End Frame Image",
               "type": "string",
               "widget": "image",
               "required": false,
@@ -797,14 +756,14 @@
             },
             {
               "name": "generate_audio",
-              "label": "生成音频",
+              "label": "Generate Audio",
               "type": "boolean",
               "required": false,
               "defaultValue": true
             },
             {
               "name": "watermark",
-              "label": "水印",
+              "label": "Water Mark",
               "type": "boolean",
               "required": false,
               "defaultValue": false
@@ -812,7 +771,7 @@
           ],
           "rules": [
             {
-              "label": "有尾帧时必须提供首帧",
+              "label": "The first frame must be provided when there is a tail frame.",
               "match": "all",
               "conditions": [
                 {
@@ -999,7 +958,7 @@
       "capability_definitions": [
         {
           "code": "video_generation",
-          "label": "视频生成",
+          "label": "Video Generation",
           "generateMode": "text_to_video",
           "enabled": true,
           "defaultCapability": true,
@@ -1011,15 +970,15 @@
           "parameters": [
             {
               "name": "prompt",
-              "label": "提示词",
-              "description": "描述要生成的视频画面、动作与声音；中文建议不超过500字，英文不超过1000词。",
+              "label": "Prompt",
+              "description": "Describe the visuals, actions, and sounds to be generated in the video. It is recommended that the description be no longer than 500 characters in Chinese or 1,000 words in English.",
               "type": "string",
               "widget": "textarea",
               "required": true
             },
             {
               "name": "duration",
-              "label": "时长",
+              "label": "Duration",
               "type": "integer",
               "unit": "second",
               "required": false,
@@ -1030,7 +989,7 @@
             },
             {
               "name": "resolution",
-              "label": "分辨率",
+              "label": "Resolution",
               "type": "string",
               "required": false,
               "defaultValue": "720p",
@@ -1041,7 +1000,7 @@
             },
             {
               "name": "ratio",
-              "label": "画面比例",
+              "label": "Frame Ratio",
               "type": "string",
               "required": false,
               "defaultValue": "adaptive",
@@ -1057,7 +1016,7 @@
             },
             {
               "name": "first_frame",
-              "label": "首帧图片",
+              "label": "First frame image",
               "type": "string",
               "widget": "image",
               "required": false,
@@ -1073,7 +1032,7 @@
             },
             {
               "name": "last_frame",
-              "label": "尾帧图片",
+              "label": "End Frame Image",
               "type": "string",
               "widget": "image",
               "required": false,
@@ -1089,14 +1048,14 @@
             },
             {
               "name": "generate_audio",
-              "label": "生成音频",
+              "label": "Generate Audio",
               "type": "boolean",
               "required": false,
               "defaultValue": true
             },
             {
               "name": "watermark",
-              "label": "水印",
+              "label": "Water Mark",
               "type": "boolean",
               "required": false,
               "defaultValue": false
@@ -1104,7 +1063,7 @@
           ],
           "rules": [
             {
-              "label": "有尾帧时必须提供首帧",
+              "label": "The first frame must be provided when there is a tail frame.",
               "match": "all",
               "conditions": [
                 {
@@ -1289,7 +1248,7 @@
       "capability_definitions": [
         {
           "code": "video_generation",
-          "label": "视频生成",
+          "label": "Video Generation",
           "generateMode": "text_to_video",
           "enabled": true,
           "defaultCapability": true,
@@ -1301,15 +1260,15 @@
           "parameters": [
             {
               "name": "prompt",
-              "label": "提示词",
-              "description": "描述要生成的视频画面、动作与声音；中文建议不超过500字，英文不超过1000词。",
+              "label": "Prompt",
+              "description": "Describe the visuals, actions, and sounds to be generated in the video. It is recommended that the description be no longer than 500 characters in Chinese or 1,000 words in English.",
               "type": "string",
               "widget": "textarea",
               "required": true
             },
             {
               "name": "duration",
-              "label": "时长",
+              "label": "Duration",
               "type": "integer",
               "unit": "second",
               "required": false,
@@ -1320,7 +1279,7 @@
             },
             {
               "name": "resolution",
-              "label": "分辨率",
+              "label": "Resolution",
               "type": "string",
               "required": false,
               "defaultValue": "720p",
@@ -1331,7 +1290,7 @@
             },
             {
               "name": "ratio",
-              "label": "画面比例",
+              "label": "Frame Ratio",
               "type": "string",
               "required": false,
               "defaultValue": "adaptive",
@@ -1347,7 +1306,7 @@
             },
             {
               "name": "first_frame",
-              "label": "首帧图片",
+              "label": "First frame image",
               "type": "string",
               "widget": "image",
               "required": false,
@@ -1363,7 +1322,7 @@
             },
             {
               "name": "last_frame",
-              "label": "尾帧图片",
+              "label": "End Frame Image",
               "type": "string",
               "widget": "image",
               "required": false,
@@ -1379,14 +1338,14 @@
             },
             {
               "name": "generate_audio",
-              "label": "生成音频",
+              "label": "Generate Audio",
               "type": "boolean",
               "required": false,
               "defaultValue": true
             },
             {
               "name": "watermark",
-              "label": "水印",
+              "label": "Water Mark",
               "type": "boolean",
               "required": false,
               "defaultValue": false
@@ -1394,7 +1353,7 @@
           ],
           "rules": [
             {
-              "label": "有尾帧时必须提供首帧",
+              "label": "The first frame must be provided when there is a tail frame.",
               "match": "all",
               "conditions": [
                 {
@@ -1575,7 +1534,77 @@
         "base_url": "https://ark.cn-beijing.volces.com/api/v3"
       },
       "vendor": "volcengine",
-      "harness_product": "seedream.image"
+      "harness_product": "seedream.image",
+      "capability_definitions": [
+        {
+          "code": "image_generation",
+          "label": "Image generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "negativePrompt",
+              "label": "Negative prompt",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "referenceImageUrl",
+              "label": "Reference image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "expectedImageCount",
+              "label": "Expected image count",
+              "type": "integer",
+              "required": false,
+              "defaultValue": 1,
+              "minimum": 1,
+              "maximum": 4
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tencent-tokenhub-image",
+              "upstreamModel": "doubao-seedream-5-5-261028",
+              "apiSuffix": "/wand/si-image/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "seedream",
@@ -1617,7 +1646,77 @@
         "base_url": "https://ark.cn-beijing.volces.com/api/v3"
       },
       "vendor": "volcengine",
-      "harness_product": "seedream.image"
+      "harness_product": "seedream.image",
+      "capability_definitions": [
+        {
+          "code": "image_generation",
+          "label": "Image generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "negativePrompt",
+              "label": "Negative prompt",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "referenceImageUrl",
+              "label": "Reference image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "expectedImageCount",
+              "label": "Expected image count",
+              "type": "integer",
+              "required": false,
+              "defaultValue": 1,
+              "minimum": 1,
+              "maximum": 4
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tencent-tokenhub-image",
+              "upstreamModel": "doubao-seedream-5-0-flash-260915",
+              "apiSuffix": "/wand/si-image/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     },
     {
       "provider": "seedream",
@@ -1659,7 +1758,77 @@
         "base_url": "https://ark.cn-beijing.volces.com/api/v3"
       },
       "vendor": "volcengine",
-      "harness_product": "seedream.image"
+      "harness_product": "seedream.image",
+      "capability_definitions": [
+        {
+          "code": "image_generation",
+          "label": "Image generation",
+          "generateMode": "text_to_image",
+          "enabled": true,
+          "defaultCapability": true,
+          "evidenceStatus": "DECLARED",
+          "sourceUrls": [],
+          "parameters": [
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "widget": "textarea"
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "negativePrompt",
+              "label": "Negative prompt",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "referenceImageUrl",
+              "label": "Reference image URL",
+              "type": "string",
+              "required": false,
+              "widget": "image"
+            },
+            {
+              "name": "expectedImageCount",
+              "label": "Expected image count",
+              "type": "integer",
+              "required": false,
+              "defaultValue": 1,
+              "minimum": 1,
+              "maximum": 4
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1,
+            "supportsImageInput": true
+          },
+          "bindings": [
+            {
+              "code": "default",
+              "protocol": "tencent-tokenhub-image",
+              "upstreamModel": "doubao-seedream-5-0-pro-260628",
+              "apiSuffix": "/wand/si-image/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {},
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": []
+            }
+          ]
+        }
+      ]
     }
   ]
 }
