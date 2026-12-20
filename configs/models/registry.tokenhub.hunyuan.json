@@ -4494,7 +4494,12 @@
               "capability": {
                 "tokenhubApi": "api/3d/submit",
                 "kind": "3d",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "POST",
+                "taskQueryBodyTemplate": {
+                  "model": "{model}",
+                  "id": "{task_id}"
+                }
               },
               "presentation": {},
               "fixedParameters": {},
@@ -4550,7 +4555,8 @@
                   "target": "enable_geometry",
                   "type": "boolean"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/api/3d/query"
             }
           ]
         }
@@ -4785,7 +4791,12 @@
               "capability": {
                 "tokenhubApi": "api/3d/submit",
                 "kind": "3d",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "POST",
+                "taskQueryBodyTemplate": {
+                  "model": "{model}",
+                  "id": "{task_id}"
+                }
               },
               "presentation": {},
               "fixedParameters": {},
@@ -4841,7 +4852,8 @@
                   "target": "enable_geometry",
                   "type": "boolean"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/api/3d/query"
             }
           ]
         }
@@ -5075,7 +5087,12 @@
               "capability": {
                 "tokenhubApi": "api/3d/submit",
                 "kind": "3d",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "POST",
+                "taskQueryBodyTemplate": {
+                  "model": "{model}",
+                  "id": "{task_id}"
+                }
               },
               "presentation": {},
               "fixedParameters": {},
@@ -5131,7 +5148,8 @@
                   "target": "enable_geometry",
                   "type": "boolean"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/api/3d/query"
             }
           ]
         }
@@ -5570,7 +5588,8 @@
               "capability": {
                 "tokenhubApi": "wand/hunyuan-video/world2-scene",
                 "kind": "3d",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -5586,7 +5605,8 @@
                   "target": "image_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/hunyuan-video/tasks/{task_id}"
             }
           ]
         }
@@ -6337,7 +6357,8 @@
               "capability": {
                 "tokenhubApi": "wand/hunyuan-video/generation",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -6403,7 +6424,8 @@
                   "target": "footnote",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/hunyuan-video/tasks/{task_id}"
             }
           ]
         }
@@ -7090,7 +7112,8 @@
               "capability": {
                 "tokenhubApi": "wand/asrproxy/async_create",
                 "kind": "audio",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -7111,7 +7134,8 @@
                   "target": "subtitle_format",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/asrproxy/tasks/{task_id}"
             }
           ]
         }

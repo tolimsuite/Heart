@@ -128,7 +128,12 @@
               "capability": {
                 "tokenhubApi": "tenlai/asrproxy/create_rec_task",
                 "kind": "audio",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "POST",
+                "taskQueryBodyTemplate": {
+                  "model": "{model}",
+                  "task_id": "{task_id:int}"
+                }
               },
               "presentation": {},
               "fixedParameters": {},
@@ -144,7 +149,8 @@
                   "target": "data",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/tenlai/asrproxy/describe_task_status"
             }
           ]
         }

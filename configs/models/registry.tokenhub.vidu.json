@@ -295,7 +295,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/image-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -371,7 +372,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         },
@@ -591,7 +593,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/reference-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -677,7 +680,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         }
@@ -958,7 +962,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/text-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1029,7 +1034,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         },
@@ -1214,7 +1220,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/image-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1290,7 +1297,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         },
@@ -1454,7 +1462,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/start-end-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1520,7 +1529,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         }
@@ -1808,7 +1818,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/image-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1884,7 +1895,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         },
@@ -2048,7 +2060,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/start-end-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -2114,7 +2127,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         }
@@ -2355,7 +2369,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu-image/generation",
                 "kind": "image",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -2391,7 +2406,8 @@
                   "target": "callback_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu-image/tasks/{task_id}"
             }
           ]
         }
@@ -2690,7 +2706,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/text-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -2761,7 +2778,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         },
@@ -2946,7 +2964,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/image-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -3022,7 +3041,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         },
@@ -3186,7 +3206,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/start-end-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -3252,7 +3273,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         },
@@ -3472,7 +3494,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/reference-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -3558,7 +3581,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         }
@@ -3881,7 +3905,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/reference-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -3967,7 +3992,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         }
@@ -4266,7 +4292,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/text-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -4337,7 +4364,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         },
@@ -4557,7 +4585,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/reference-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -4643,7 +4672,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         }
@@ -4949,7 +4979,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/image-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -5025,7 +5056,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         },
@@ -5189,7 +5221,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/start-end-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -5255,7 +5288,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         },
@@ -5475,7 +5509,8 @@
               "capability": {
                 "tokenhubApi": "wand/vidu/reference-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -5561,7 +5596,8 @@
                   "target": "wm_url",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vidu/tasks/{task_id}"
             }
           ]
         }

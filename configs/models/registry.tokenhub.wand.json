@@ -171,7 +171,11 @@
               "capability": {
                 "tokenhubApi": "wand/videos/previs",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "POST",
+                "taskQueryBodyTemplate": {
+                  "task_id": "{task_id}"
+                }
               },
               "presentation": {},
               "fixedParameters": {},
@@ -187,7 +191,8 @@
                   "target": "settings",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/videos/previs/query"
             }
           ]
         }
@@ -362,7 +367,11 @@
               "capability": {
                 "tokenhubApi": "wand/videos/previs",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "POST",
+                "taskQueryBodyTemplate": {
+                  "task_id": "{task_id}"
+                }
               },
               "presentation": {},
               "fixedParameters": {},
@@ -378,7 +387,8 @@
                   "target": "settings",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/videos/previs/query"
             }
           ]
         }
@@ -640,7 +650,8 @@
               "capability": {
                 "tokenhubApi": "wand/asrproxy/async_create",
                 "kind": "audio",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -661,7 +672,8 @@
                   "target": "subtitle_format",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/asrproxy/tasks/{task_id}"
             }
           ]
         }
@@ -890,7 +902,8 @@
               "capability": {
                 "tokenhubApi": "wand/dubbing/async_generation",
                 "kind": "audio",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -911,7 +924,8 @@
                   "target": "dst_language",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/dubbing/tasks/{task_id}"
             }
           ]
         }
@@ -1140,7 +1154,8 @@
               "capability": {
                 "tokenhubApi": "wand/dubbing/async_generation",
                 "kind": "audio",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1161,7 +1176,8 @@
                   "target": "dst_language",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/dubbing/tasks/{task_id}"
             }
           ]
         }
@@ -1324,7 +1340,8 @@
               "capability": {
                 "tokenhubApi": "wand/vega-images/generations",
                 "kind": "image",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1345,7 +1362,8 @@
                   "target": "size",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vega-images/tasks/{task_id}"
             }
           ]
         }
@@ -1508,7 +1526,8 @@
               "capability": {
                 "tokenhubApi": "wand/vega-images/generations",
                 "kind": "image",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1529,7 +1548,8 @@
                   "target": "size",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vega-images/tasks/{task_id}"
             }
           ]
         }
@@ -1692,7 +1712,8 @@
               "capability": {
                 "tokenhubApi": "wand/vega-images/generations",
                 "kind": "image",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1713,7 +1734,8 @@
                   "target": "size",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vega-images/tasks/{task_id}"
             }
           ]
         }
@@ -1921,7 +1943,8 @@
               "capability": {
                 "tokenhubApi": "wand/vega-videos/tasks",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1952,7 +1975,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vega-videos/tasks/{task_id}"
             }
           ]
         }
@@ -2250,7 +2274,8 @@
               "capability": {
                 "tokenhubApi": "wand/vega-images/generations",
                 "kind": "image",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -2271,7 +2296,8 @@
                   "target": "size",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/vega-images/tasks/{task_id}"
             }
           ]
         }
@@ -2616,7 +2642,11 @@
               "capability": {
                 "tokenhubApi": "wand/videos/previs",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "POST",
+                "taskQueryBodyTemplate": {
+                  "task_id": "{task_id}"
+                }
               },
               "presentation": {},
               "fixedParameters": {},
@@ -2632,7 +2662,8 @@
                   "target": "settings",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/videos/previs/query"
             }
           ]
         }

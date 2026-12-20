@@ -978,7 +978,8 @@
               "capability": {
                 "tokenhubApi": "wand/minimax-video-v2/generation",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1014,7 +1015,8 @@
                   "target": "extra",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/minimax-video-v2/tasks/{task_id}"
             }
           ]
         }
@@ -1466,7 +1468,8 @@
               "capability": {
                 "tokenhubApi": "wand/minimax-video/generation",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1512,7 +1515,8 @@
                   "target": "last_frame_image",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/minimax-video/tasks/{task_id}"
             }
           ]
         }
@@ -1730,7 +1734,8 @@
               "capability": {
                 "tokenhubApi": "wand/minimax-video/generation",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1776,7 +1781,8 @@
                   "target": "last_frame_image",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/minimax-video/tasks/{task_id}"
             }
           ]
         }
@@ -4526,7 +4532,8 @@
               "capability": {
                 "tokenhubApi": "wand/minimax-video-v2/generation",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -4562,7 +4569,8 @@
                   "target": "extra",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/minimax-video-v2/tasks/{task_id}"
             }
           ]
         }
@@ -5854,7 +5862,8 @@
               "capability": {
                 "tokenhubApi": "wand/minimax-video-v2/generation",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -5890,7 +5899,8 @@
                   "target": "extra",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/minimax-video-v2/tasks/{task_id}"
             }
           ]
         }
@@ -6098,7 +6108,8 @@
               "capability": {
                 "tokenhubApi": "wand/minimax-video-v2/generation",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -6134,7 +6145,8 @@
                   "target": "extra",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/minimax-video-v2/tasks/{task_id}"
             }
           ]
         }

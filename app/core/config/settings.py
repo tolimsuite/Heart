@@ -74,6 +74,8 @@ class Settings:
     task_engine: str = "synchronous"
     provider_fallback_to_mock: bool = False
     provider_timeout_ms: int = 30_000
+    tokenhub_poll_interval_ms: int = 2_000
+    tokenhub_poll_timeout_ms: int = 1_800_000
     queue_workers: int = 1
     task_timeout_ms: int = 60_000
     task_retry_max: int = 1
@@ -290,6 +292,12 @@ def get_settings() -> Settings:
         ),
         provider_timeout_ms=_env_int(
             "MEMORY_GATEWAY_PROVIDER_TIMEOUT_MS", 30_000
+        ),
+        tokenhub_poll_interval_ms=max(
+            0, _env_int("MEMORY_GATEWAY_TOKENHUB_POLL_INTERVAL_MS", 2_000)
+        ),
+        tokenhub_poll_timeout_ms=max(
+            1, _env_int("MEMORY_GATEWAY_TOKENHUB_POLL_TIMEOUT_MS", 1_800_000)
         ),
         queue_workers=_env_int("MEMORY_GATEWAY_QUEUE_WORKERS", 1),
         task_timeout_ms=_env_int("MEMORY_GATEWAY_TASK_TIMEOUT_MS", 60_000),

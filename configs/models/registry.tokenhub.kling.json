@@ -172,7 +172,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/text-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -193,7 +194,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         },
@@ -256,7 +258,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/image-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -277,7 +280,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         },
@@ -340,7 +344,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/omni-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -361,7 +366,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         }
@@ -537,7 +543,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/text-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -558,7 +565,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         },
@@ -621,7 +629,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/image-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -642,7 +651,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         }
@@ -794,7 +804,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/text-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -815,7 +826,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         },
@@ -878,7 +890,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/image-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -899,7 +912,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         }
@@ -1099,7 +1113,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/omni-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1120,7 +1135,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         }
@@ -1290,7 +1306,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/omni-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1311,7 +1328,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         }
@@ -1475,7 +1493,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/text-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1496,7 +1515,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         },
@@ -1559,7 +1579,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/image-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1580,7 +1601,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         }
@@ -1732,7 +1754,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/text-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1753,7 +1776,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         },
@@ -1816,7 +1840,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/image-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1837,7 +1862,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         }
@@ -2089,7 +2115,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling-image/generation",
                 "kind": "image",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -2150,7 +2177,8 @@
                   "target": "series_amount",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling-image/tasks/{task_id}"
             }
           ]
         }
@@ -2307,7 +2335,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/motion-control",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -2328,7 +2357,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         }
@@ -2580,7 +2610,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling-image/generation",
                 "kind": "image",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -2641,7 +2672,8 @@
                   "target": "series_amount",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling-image/tasks/{task_id}"
             }
           ]
         }
@@ -2899,7 +2931,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling-image/generation",
                 "kind": "image",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -2960,7 +2993,8 @@
                   "target": "series_amount",
                   "type": "string"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling-image/tasks/{task_id}"
             }
           ]
         }
@@ -3117,7 +3151,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/motion-control",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -3138,7 +3173,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         }
@@ -3298,7 +3334,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/text-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -3319,7 +3356,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         },
@@ -3382,7 +3420,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/image-to-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -3403,7 +3442,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         },
@@ -3466,7 +3506,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling/omni-video",
                 "kind": "video",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -3487,7 +3528,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling/tasks/{task_id}"
             }
           ]
         }
@@ -3650,7 +3692,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling-image/image-generation",
                 "kind": "image",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -3671,7 +3714,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling-image/tasks/{task_id}"
             }
           ]
         }
@@ -3864,7 +3908,8 @@
               "capability": {
                 "tokenhubApi": "wand/kling-image/long-image-generation",
                 "kind": "image",
-                "sync": false
+                "sync": false,
+                "taskQueryMethod": "GET"
               },
               "presentation": {},
               "fixedParameters": {},
@@ -3885,7 +3930,8 @@
                   "target": "options",
                   "type": "object"
                 }
-              ]
+              ],
+              "taskQuerySuffix": "/wand/kling-image/tasks/{task_id}"
             }
           ]
         }
