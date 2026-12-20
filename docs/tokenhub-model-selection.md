@@ -9,7 +9,7 @@ thcli +gen apis --json
 thcli +gen apis <api> --json
 ```
 
-两页共 171 个公开模型（TotalCount=171，ModelId 无重复），分属 22 个模型厂商（CLI 的 Brand 字段）。按厂商拆分到 22 个文件 `configs/models/registry.tokenhub.<vendor>.json`；另加账号白名单的 4 个模型（`configs/models/registry.tokenhub.whitelist.json`），当前模型目录共 175 个 TokenHub 模型。原 `registry.tencent.json` 及所有其他非 TokenHub 模型注册表已移除。
+两页共 171 个公开模型（TotalCount=171，ModelId 无重复），分属 22 个模型厂商（CLI 的 Brand 字段）。按厂商拆分到 22 个文件 `configs/models/registry.tokenhub.<vendor>.json`；另加账号白名单的 4 个模型（`configs/models/registry.tokenhub.custom-model.json`），当前模型目录共 175 个 TokenHub 模型。原 `registry.tencent.json` 及所有其他非 TokenHub 模型注册表已移除。
 
 | 厂商（Brand） | file slug | 模型数 |
 | --- | --- | ---: |
@@ -40,7 +40,7 @@ thcli +gen apis <api> --json
 
 ## 白名单模型
 
-`thcli models list` 的 171 条公开模型不含以下 4 个账号白名单模型；`thcli endpoint list/get` 可查到它们的 `custom-model-*` 默认推理服务。它们存放在独立文件 `configs/models/registry.tokenhub.whitelist.json`（顶层 `whitelist: true` 与 `whitelist_model_ids`），未混入 22 个公开厂商文件。
+`thcli models list` 的 171 条公开模型不含以下 4 个账号白名单模型；`thcli endpoint list/get` 可查到它们的 `custom-model-*` 默认推理服务。它们存放在独立文件 `configs/models/registry.tokenhub.custom-model.json`（顶层 `whitelist: true` 与 `whitelist_model_ids`），未混入 22 个公开厂商文件。
 
 | ModelId | whitelist group | 创建时间 | Token pricing (input / output) |
 | --- | --- | --- | --- |

@@ -87,7 +87,7 @@ def test_tokenhub_whitelist_models_are_separated(tmp_path: Path) -> None:
         assert entry.price["charging"]
         assert entry.tokenhub_whitelist["ApiEndpoint"].endswith("/v1/chat/completions")
         assert entry.tokenhub_whitelist_group in {"wan", "happywan"}
-    payload = json.loads((ROOT / "configs" / "models" / "registry.tokenhub.whitelist.json").read_text())
+    payload = json.loads((ROOT / "configs" / "models" / "registry.tokenhub.custom-model.json").read_text())
     assert payload["whitelist"] is True
     assert set(payload["whitelist_model_ids"]) == {entry.model_name for entry in whitelist}
 

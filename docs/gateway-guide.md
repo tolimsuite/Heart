@@ -550,7 +550,7 @@ MEMORY_GATEWAY_QUOTA_MAX_CALLS=10000
 MEMORY_GATEWAY_QUOTA_FALLBACK_TO_MOCK=false
 ```
 
-- **TokenHub 模型注册表**：`configs/models/registry.tokenhub.<vendor>.json` 按 22 个 TokenHub 厂商拆分并由加载器合并（hunyuan、minimax、kling、wand、tripo、deepseek、vidu、moonshot、zhipu、pixverse、kinfra、tenlai、miora、seedream、stepfun、mureka、hidream、hi3d、xiaomi-mimo、index、rodin、youtu）。2026-12-20 通过 `thcli models list` 导入 171 个模型（156 active / 15 disabled）。条目包含 provider=tencent、model_name、route_key、vendor、modality、task、availability、capabilities、price、rate_limit、region、version、status、priority、upstream，以及 ModelSpec 数值（上下文/最大输入输出/TPM/QPM/Concurrency）、完整计费分档和 tokenhub 元数据。原非 TokenHub 模型注册表文件已全部移除。 另加 4 个账号白名单 custom-model（Wan v3.0 / HappyWan），在 registry.tokenhub.whitelist.json，均为 active。
+- **TokenHub 模型注册表**：`configs/models/registry.tokenhub.<vendor>.json` 按 22 个 TokenHub 厂商拆分并由加载器合并（hunyuan、minimax、kling、wand、tripo、deepseek、vidu、moonshot、zhipu、pixverse、kinfra、tenlai、miora、seedream、stepfun、mureka、hidream、hi3d、xiaomi-mimo、index、rodin、youtu）。2026-12-20 通过 `thcli models list` 导入 171 个模型（156 active / 15 disabled）。条目包含 provider=tencent、model_name、route_key、vendor、modality、task、availability、capabilities、price、rate_limit、region、version、status、priority、upstream，以及 ModelSpec 数值（上下文/最大输入输出/TPM/QPM/Concurrency）、完整计费分档和 tokenhub 元数据。原非 TokenHub 模型注册表文件已全部移除。 另加 4 个账号白名单 custom-model（Wan v3.0 / HappyWan），在 registry.tokenhub.custom-model.json，均为 active。
 - **TokenHub Harness**：`configs/harness/harness.tokenhub.json` 内含 `tokenhub.text`、`tokenhub.image`、`tokenhub.video`、`tokenhub.audio`、`tokenhub.3d`、`tokenhub.embedding` 六个 TokenHub profile，以及仅用于本地/测试兼容的 `seedance_mock`。加载器按 `product` 查找；175 个模型条目都通过 `harness_product` 指向对应 profile。原 `configs/harness/harness.<vendor>.json` 已全部移除；`raw_prompt` 可作为模板变量使用。
 - **ModelRouter**：`Reranker` 之后、ProviderRequest 调用之前按 quality/cost/availability/balanced 策略选 provider/model，能力不满足的候选跳过并记录原因；支持 `request.model`/`options.provider` 偏好与 fallback 链。
 - **熔断/降级**：连续失败达到阈值进入 open，冷却后 half-open 试探；open 候选跳过并走后续 fallback；全部不可用按配置回退 Mock 或返回 `provider_unavailable`；状态暴露在 `/health.circuit_breaker`、`/health.backends.circuit_breaker` 与审计。
@@ -759,7 +759,7 @@ RightHand 的主调用路径是 `POST /api/v1/generation/tasks` 的 Heart 完整
 | deepseek | `https://api.deepseek.com` |
 | zhipu | `https://open.bigmodel.cn/api/paas/v4` |
 
-2026-12-20 通过 `thcli` 导入腾讯 TokenHub 全部 171 个模型，按 22 个厂商拆分为 `configs/models/registry.tokenhub.<vendor>.json`（旧 `registry.tencent.json` 及其它非 TokenHub 模型注册表已移除）。156 个 active、15 个 discontinued disabled；全部模型均有英文 `capability_definitions` 与参数（71 个模型的参数来自 `thcli +gen apis` 的真实接口，其余来自 ModelType/Tags 模板）。`base_url` 默认使用 TokenHub 官方地址（可自行覆盖）。详情见 `docs/tokenhub-model-selection.md`。 另加 4 个账号白名单 custom-model（Wan v3.0 / HappyWan），在 registry.tokenhub.whitelist.json，均为 active。
+2026-12-20 通过 `thcli` 导入腾讯 TokenHub 全部 171 个模型，按 22 个厂商拆分为 `configs/models/registry.tokenhub.<vendor>.json`（旧 `registry.tencent.json` 及其它非 TokenHub 模型注册表已移除）。156 个 active、15 个 discontinued disabled；全部模型均有英文 `capability_definitions` 与参数（71 个模型的参数来自 `thcli +gen apis` 的真实接口，其余来自 ModelType/Tags 模板）。`base_url` 默认使用 TokenHub 官方地址（可自行覆盖）。详情见 `docs/tokenhub-model-selection.md`。 另加 4 个账号白名单 custom-model（Wan v3.0 / HappyWan），在 registry.tokenhub.custom-model.json，均为 active。
 
 ## 七、Demo 与测试
 
