@@ -45,6 +45,9 @@ ALWAYS_ON = {
     "qwen3-vl-embedding",
     "qwen3.7-text-rerank",
     "wand-asr-v1",
+    "kinfra-text-embedding-0.6b",
+    "kinfra-vl-embedding-2b",
+    "hy-asr-3.0",
 }
 VENDOR_FILES = {
     "registry.qwen.json",
@@ -80,7 +83,9 @@ def test_requested_models_are_adapted_with_vendor_modality_and_availability(
     registry = load_model_registry(_settings(tmp_path), DegradationTracker())
     assert registry.degraded is False
     assert registry.source == "config"
-    entries = {entry.model_name: entry for entry in registry.models}
+    entries = {}
+    for entry in registry.models:
+        entries.setdefault(entry.model_name, entry)
     for model_name, provider in REQUESTED_MODELS.items():
         assert model_name in entries, model_name
         assert entries[model_name].provider == provider
