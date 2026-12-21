@@ -31,7 +31,7 @@ def test_every_api_v1_route_is_registered_in_docs(tmp_path: Path) -> None:
     paths = app.openapi().get("paths", {})
     docs_text = " ".join(
         path.read_text(encoding="utf-8")
-        for path in list((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]
+        for path in list((ROOT / "docs").glob("*.md"))
     )
     documented = {
         _shape(token)

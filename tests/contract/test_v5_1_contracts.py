@@ -40,7 +40,7 @@ def test_v5_1_contracts_are_registered_in_docs_and_openapi(tmp_path: Path) -> No
 
     docs_text = " ".join(
         path.read_text(encoding="utf-8")
-        for path in list((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]
+        for path in list((ROOT / "docs").glob("*.md"))
     )
     documented = {
         _shape(token)
