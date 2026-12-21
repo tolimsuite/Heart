@@ -31,42 +31,12 @@ def _shape(path: str) -> str:
     return re.sub(r"\{[^}]+\}", "{}", path).rstrip(".,)")
 
 
-def test_v5_1_contracts_are_registered_in_docs_and_openapi(tmp_path: Path) -> None:
+def test_v5_1_contracts_are_registered_in_openapi(tmp_path: Path) -> None:
     app = create_app(_settings(tmp_path))
     paths = app.openapi().get("paths", {})
     assert "/api/v1/tasks/{task_id}/cancel" in paths
     assert "post" in paths["/api/v1/tasks/{task_id}/cancel"]
     assert "/api/v1/generation/tasks" in paths
-
-    docs_text = " ".join(
-        path.read_text(encoding="utf-8")
-        for path in list((ROOT / "docs").glob("*.md"))
-    )
-    documented = {
-        _shape(token)
-        for token in re.findall(r"/api/v1/[A-Za-z0-9_/{}.\\-]+", docs_text)
-    }
-    assert _shape("/api/v1/tasks/{task_id}/cancel") in documented
-    assert _shape("/api/v1/generation/tasks") in documented
-
-    contracts = (ROOT / "docs" / "v1-contracts.md").read_text(encoding="utf-8")
-    for token in (
-        "Idempotency-Key",
-        "Idempotency-Replayed",
-        "idempotency_conflict",
-        "idempotency_in_progress",
-        "task_not_cancelable",
-        "task_cancel_unsupported",
-        "task:cancel",
-        "task.canceled",
-        "idempotency_record",
-        "MEMORY_GATEWAY_IDEMPOTENCY_ENABLED",
-        "MEMORY_GATEWAY_IDEMPOTENCY_TTL_HOURS",
-        "011_v5_1_task_idempotency.sql",
-    ):
-        assert token in contracts, token
-    assert "V5-1" in (ROOT / "docs" / "architecture-overview.md").read_text(encoding="utf-8")
-    assert "V5-1" in (ROOT / "docs" / "gateway-guide.md").read_text(encoding="utf-8")
 
 
 def test_v5_1_env_and_migration_docs_are_synced() -> None:

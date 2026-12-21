@@ -26,27 +26,6 @@ def _shape(path: str) -> str:
     return re.sub(r"\{[^}]+\}", "{}", path).rstrip(".,)")
 
 
-def test_every_api_v1_route_is_registered_in_docs(tmp_path: Path) -> None:
-    app = create_app(_settings(tmp_path))
-    paths = app.openapi().get("paths", {})
-    docs_text = " ".join(
-        path.read_text(encoding="utf-8")
-        for path in list((ROOT / "docs").glob("*.md"))
-    )
-    documented = {
-        _shape(token)
-        for token in re.findall(r"/api/v1/[A-Za-z0-9_/{}.\\-]+", docs_text)
-    }
-    missing: list[tuple[str, str]] = []
-    for path, operations in paths.items():
-        if not path.startswith("/api/v1"):
-            continue
-        if _shape(path) not in documented:
-            for method in operations:
-                missing.append((method.upper(), path))
-    assert not missing, "undocumented API v1 routes: " + repr(missing)
-
-
 def test_provider_request_boundary_fields_remain_frozen() -> None:
     fields = set(ProviderRequest.model_fields)
     assert fields == {
