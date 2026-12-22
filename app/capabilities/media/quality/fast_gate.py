@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import re
 import time
 from typing import Any, Callable, Mapping
 
@@ -81,6 +82,21 @@ class FastGate:
     # ------------------------------------------------------------------
     # Public entry points
     # ------------------------------------------------------------------
+    @staticmethod
+    def _is_media_url_output(text: str) -> bool:
+        value = str(text or "").strip()
+        if not value:
+            return False
+        pattern = re.compile(
+            r"(?:https?|local|s3|minio)://[^\s]+|data:(?:image|video|audio)/[^\s]+",
+            re.IGNORECASE,
+        )
+        found = pattern.findall(value)
+        if not found:
+            return False
+        remainder = pattern.sub("", value)
+        return not remainder.strip()
+
     def evaluate_generation(
         self,
         *,
@@ -100,28 +116,52 @@ class FastGate:
         prompt_text = self._prompt_text(schema)
         checks: dict[str, dict[str, Any]] = {}
 
-        suspicious = any(marker in text for marker in ("???", "�", "undefined", "{{"))
-        checks["text_format"] = self._check(
-            "text_format",
-            score=0.2 if suspicious or not text.strip() else 1.0,
-            passed=bool(text.strip()) and not suspicious,
-            failure_modes=[] if text.strip() and not suspicious else ["文本幻觉/格式错误"],
-            details={"length": len(text), "suspicious_marker": suspicious},
-        )
-        text_len = len(text.strip())
-        checks["text_length"] = self._check(
-            "text_length",
-            score=min(1.0, text_len / 40.0),
-            passed=text_len >= 8,
-            failure_modes=[] if text_len >= 8 else ["文本幻觉/格式错误"],
-            details={"length": text_len, "min_length": 8},
-        )
-        checks["keyword_coverage"] = self._keyword_check(prompt_text, text, provider)
-        checks["negative_constraints"] = self._negative_constraint_check(schema, text)
-        checks["timeline_alignment"] = self._timeline_check(metrics)
-        checks["embedding_similarity"] = self._embedding_check(
-            prompt_text, text, metadata, metrics
-        )
+        media_url_output = self._is_media_url_output(text)
+        if media_url_output:
+            # A media Provider returns artifact URLs (often signed) rather than
+            # generated prose. Text length/keyword/embedding/hallucination rules
+            # must not reject a successful image/video solely for that format.
+            skipped = {"skipped": True, "reason": "media_url_output", "modality": "media"}
+            for name in (
+                "text_format",
+                "text_length",
+                "keyword_coverage",
+                "negative_constraints",
+            ):
+                checks[name] = self._check(
+                    name, score=1.0, passed=True, status="pass", details=skipped
+                )
+            checks["embedding_similarity"] = self._check(
+                "embedding_similarity",
+                score=1.0,
+                passed=True,
+                status="pass",
+                details={"skipped": True, "reason": "media_url_output", "advisory": True},
+            )
+            checks["timeline_alignment"] = self._timeline_check(metrics)
+        else:
+            suspicious = any(marker in text for marker in ("???", "�", "undefined", "{{"))
+            checks["text_format"] = self._check(
+                "text_format",
+                score=0.2 if suspicious or not text.strip() else 1.0,
+                passed=bool(text.strip()) and not suspicious,
+                failure_modes=[] if text.strip() and not suspicious else ["文本幻觉/格式错误"],
+                details={"length": len(text), "suspicious_marker": suspicious},
+            )
+            text_len = len(text.strip())
+            checks["text_length"] = self._check(
+                "text_length",
+                score=min(1.0, text_len / 40.0),
+                passed=text_len >= 8,
+                failure_modes=[] if text_len >= 8 else ["文本幻觉/格式错误"],
+                details={"length": text_len, "min_length": 8},
+            )
+            checks["keyword_coverage"] = self._keyword_check(prompt_text, text, provider)
+            checks["negative_constraints"] = self._negative_constraint_check(schema, text)
+            checks["timeline_alignment"] = self._timeline_check(metrics)
+            checks["embedding_similarity"] = self._embedding_check(
+                prompt_text, text, metadata, metrics
+            )
         ayase = self._ayase_analyze(metrics, text)
         checks["ayase_metrics"] = self._ayase_check(ayase)
         safety = safety_result or self.safety_policy.check(text, stage="output")

@@ -23,6 +23,7 @@ from app.core.config.settings import Settings
 from app.domain.policies.safety import ContentSafetyPolicy
 from app.infrastructure.quality.ayase_adapter import AyaseMetricsAdapter
 from app.infrastructure.quality.judge_adapters import build_optional_judge
+from app.infrastructure.quality.media_inputs import prepare_media_inputs
 from app.infrastructure.quality.semantic_judge_adapters import (
     build_semantic_judge_runtime,
 )
@@ -168,6 +169,9 @@ def build_quality_runtime(
         safety_policy=safety,
         enabled=bool(settings.fast_gate_enabled),
     )
+    def _load_judge_media(artifact_uri: str):
+        return prepare_media_inputs([artifact_uri], settings)
+
     deep_judge = DeepJudge(
         text_judge=text_judge,
         vlm_judge=vlm_judge,
@@ -175,6 +179,7 @@ def build_quality_runtime(
         mode=mode,
         sample_rate=settings.deep_judge_sample_rate,
         degraded_judges=degraded_judges,
+        media_loader=_load_judge_media,
     )
 
     def _tracker_callback(component: str, reason: str) -> None:

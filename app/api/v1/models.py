@@ -152,6 +152,53 @@ def rollback_harness_profile(
     return container.harness_admin.rollback(profile_id, tenant_id=effective_tenant)
 
 
+@router.get("/quota/limits")
+def quota_limits(
+    request: Request,
+    project_id: str | None = None,
+    container=Depends(get_container),
+):
+    identity = get_identity(request)
+    return {
+        "tenant_id": identity.tenant_id,
+        "project_id": project_id,
+        "limits": container.quota_service.limits_for(identity.tenant_id, project_id),
+    }
+
+
+@router.post("/quota/limits")
+def set_quota_limits(
+    request: Request,
+    payload: dict,
+    container=Depends(get_container),
+):
+    identity = get_identity(request)
+    project_id = payload.get("project_id")
+    return container.quota_service.set_limits(
+        tenant_id=identity.tenant_id,
+        project_id=project_id,
+        max_calls=payload.get("max_calls"),
+        max_tokens=payload.get("max_tokens"),
+        max_duration_ms=payload.get("max_duration_ms"),
+        max_cost_amount=payload.get("max_cost_amount"),
+    )
+
+
+@router.get("/quota/ledger")
+def quota_ledger(
+    request: Request,
+    task_id: str | None = None,
+    limit: int = 100,
+    container=Depends(get_container),
+):
+    identity = get_identity(request)
+    return container.quota_service.ledger(
+        tenant_id=identity.tenant_id,
+        task_id=task_id,
+        limit=limit,
+    )
+
+
 @router.get("/quota/usage")
 def quota_usage(
     request: Request,

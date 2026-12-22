@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import importlib.util
+import tempfile
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote, urlsplit
 
 from app.core.config.settings import Settings
 from app.domain.models.dedup import (
@@ -35,9 +37,12 @@ class ProvenaAuditFingerprinter(VideoFingerprinter):
         self,
         settings: Settings | None = None,
         fallback: VideoFingerprinter | None = None,
+        *,
+        object_store: Any | None = None,
     ) -> None:
         self.settings = settings
         self.fallback = fallback or MockVideoFingerprinter()
+        self.object_store = object_store
         self.last_degraded = False
         self.last_degradation_reason: str | None = None
 
@@ -88,6 +93,42 @@ class ProvenaAuditFingerprinter(VideoFingerprinter):
             return str(value)
         raise RuntimeError("pdqhash_compute_function_not_found")
 
+    def _materialize_video(self, video_uri: str) -> tuple[Path | None, Path | None, str | None]:
+        raw = str(video_uri or "").strip()
+        parsed = urlsplit(raw)
+        scheme = parsed.scheme.casefold() if "://" in raw or raw.startswith("local:") else ""
+        if raw.startswith("local://") and self.object_store is None and self.settings is not None:
+            root = Path(self.settings.object_dir).resolve()
+            target = (root / unquote(raw[len("local://") :]).lstrip("/")).resolve()
+            if target == root or root not in target.parents:
+                return None, None, "local_media_path_outside_object_store"
+            if not target.is_file():
+                return None, None, "local_media_file_not_found"
+            return target, None, None
+        if scheme in {"local", "s3", "minio"}:
+            if self.object_store is None:
+                return None, None, "object_store_not_configured"
+            try:
+                data = self.object_store.read_bytes(raw)
+            except Exception as exc:
+                return None, None, f"object_storage_read_failed:{type(exc).__name__}"
+            suffix = Path(parsed.path).suffix.casefold() or ".mp4"
+            if suffix not in {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"}:
+                suffix = ".mp4"
+            handle = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
+            try:
+                handle.write(data)
+            finally:
+                handle.close()
+            temp_path = Path(handle.name)
+            return temp_path, temp_path, None
+        if scheme in {"http", "https"}:
+            return None, None, "remote_media_fetch_not_configured"
+        path = Path(raw) if raw else None
+        if path is None or not path.is_file():
+            return None, None, "local_media_file_not_found"
+        return path, None, None
+
     def fingerprint(
         self, video_uri: str, metadata: dict[str, Any] | None = None
     ) -> VideoFingerprint:
@@ -99,10 +140,10 @@ class ProvenaAuditFingerprinter(VideoFingerprinter):
             return self._degraded(
                 video_uri, metadata, "requires_queue_task_engine"
             )
-        path = Path(video_uri) if video_uri else None
-        if path is None or not path.is_file():
+        path, temporary_path, unavailable_reason = self._materialize_video(video_uri)
+        if path is None:
             return self._degraded(
-                video_uri, metadata, "local_media_file_not_found"
+                video_uri, metadata, unavailable_reason or "local_media_file_not_found"
             )
         if not _has_module("av"):
             return self._degraded(video_uri, metadata, "missing_dependency:av")
@@ -178,6 +219,8 @@ class ProvenaAuditFingerprinter(VideoFingerprinter):
             ]
             self.last_degraded = False
             self.last_degradation_reason = None
+            if temporary_path is not None:
+                temporary_path.unlink(missing_ok=True)
             return VideoFingerprint(
                 phash=frames[0].pdq_hash,
                 pdq_hash=frames[0].pdq_hash,
@@ -192,6 +235,8 @@ class ProvenaAuditFingerprinter(VideoFingerprinter):
                 degraded=False,
             )
         except Exception as exc:
+            if temporary_path is not None:
+                temporary_path.unlink(missing_ok=True)
             return self._degraded(
                 video_uri, metadata, f"{type(exc).__name__}:{exc}"
             )
@@ -219,9 +264,11 @@ class ProvenaAuditFingerprinter(VideoFingerprinter):
 
 def build_video_fingerprinter(
     settings: Settings,
+    *,
+    object_store: Any | None = None,
 ) -> VideoFingerprinter:
     if settings.video_fingerprinter.casefold() == "provena_audit":
-        return ProvenaAuditFingerprinter(settings)
+        return ProvenaAuditFingerprinter(settings, object_store=object_store)
     return MockVideoFingerprinter()
 
 

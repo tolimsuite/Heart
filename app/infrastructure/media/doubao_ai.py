@@ -272,6 +272,7 @@ class DoubaoEmbeddingAI(_DoubaoAIAdapter):
                 "shot_index": getattr(payload, "shot_index", None),
                 "text_hash": text_hash,
             },
+            vector=vector,
         )
         return self.output_schema(
             embedding_id=embedding_id,

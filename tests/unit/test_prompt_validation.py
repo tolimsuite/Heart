@@ -42,3 +42,37 @@ def test_enhancer_marks_schema_enhanced():
     enhanced = PromptEnhancer().enhance(schema)
     assert enhanced.enhanced is True
     assert enhanced.enhancement_notes
+
+def test_validator_resolution_is_case_insensitive_and_rejects_unknown():
+    schema = PromptEnhancer().enhance(
+        PromptParser().parse("A small blue circle on a plain white background.")
+    )
+
+    class Profile:
+        version = "v1"
+        model_version = "hy-image-v3.5"
+        capabilities = {
+            "resolutions": ["1K", "2K", "4K"],
+            "supports_audio": False,
+            "supports_reference_image": False,
+            "supports_first_last_frame": False,
+        }
+        negative_constraints = ["音画不同步"]
+        sync_rules = {"audio_video_sync": True}
+
+    def harness(resolution: str):
+        class Harness:
+            rendered_prompt = schema.raw_prompt + " rendered"
+            params = {
+                "resolution": resolution,
+                "sync_rules": {"audio_video_sync": True},
+            }
+        return Harness()
+
+    for value in ("2k", "2K", "4k", "1k"):
+        result = PromptValidator().validate(schema, Profile(), harness(value))
+        assert result.passed is True
+
+    with pytest.raises(PromptValidationError) as error:
+        PromptValidator().validate(schema, Profile(), harness("8K"))
+    assert any("resolution '8K'" in item for item in error.value.errors)

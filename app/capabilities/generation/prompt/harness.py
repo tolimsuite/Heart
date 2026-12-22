@@ -257,6 +257,38 @@ class HarnessEngine:
         self.harness_dir = Path(harness_dir)
         self.grayscale_enabled = bool(grayscale_enabled)
 
+    def bootstrap_configured_profiles(self) -> list[str]:
+        """Seed product/version rows from bundled JSON when they do not exist yet.
+
+        Existing database rows (including admin edits, disabled or scoped
+        variants) are never overwritten by startup bootstrap.
+        """
+
+        seeded: list[str] = []
+        seen: set[tuple[str, str]] = set()
+        paths = sorted(self.harness_dir.glob("harness.*.json")) + sorted(
+            self.harness_dir.glob("*.json")
+        )
+        for config_path in paths:
+            if not config_path.is_file():
+                continue
+            try:
+                raw_config = json.loads(config_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            for profile_data in self._profile_config_entries(raw_config):
+                product = str(profile_data.get("product") or "").strip()
+                version = str(profile_data.get("version") or "v1").strip() or "v1"
+                if not product or product == DEFAULT_PRODUCT or (product, version) in seen:
+                    continue
+                seen.add((product, version))
+                if self._fetch_profile_version(product, version) is not None:
+                    continue
+                profile = self._build_config_profile(profile_data, config_path, product)
+                self._upsert_profile(profile)
+                seeded.append(product)
+        return seeded
+
     def load_profile(self, product: str = DEFAULT_PRODUCT) -> HarnessProfile:
         product = (product or DEFAULT_PRODUCT).strip() or DEFAULT_PRODUCT
         row = self._fetch_active_profile(product)
@@ -296,6 +328,14 @@ class HarnessEngine:
 
         product = (product or DEFAULT_PRODUCT).strip() or DEFAULT_PRODUCT
         rows = self._fetch_profiles(product)
+        if not rows:
+            # Lazy bootstrap for deployments that did not restart after a new
+            # bundled harness profile was added. Only an actually missing
+            # product is seeded; explicitly disabled DB rows stay disabled.
+            configured = self._profile_from_config(product)
+            if configured is not None:
+                self._upsert_profile(configured)
+                rows = self._fetch_profiles(product)
         degraded = False
         degradation_reason: str | None = None
         requested = override_version or override_profile_id
