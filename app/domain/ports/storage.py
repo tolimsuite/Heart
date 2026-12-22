@@ -22,6 +22,10 @@ class ObjectStore(ABC):
     def exists(self, uri: str) -> bool:
         raise NotImplementedError
 
+    @abstractmethod
+    def delete(self, uri: str) -> bool:
+        raise NotImplementedError
+
     def put_text(self, key: str, text: str, content_type: str = "text/plain") -> str:
         return self.put_bytes(key, text.encode("utf-8"), content_type)
 
