@@ -9,7 +9,13 @@ class VectorStore(ABC):
     """Replaceable vector store boundary."""
 
     @abstractmethod
-    def upsert(self, item_id: str, text: str, metadata: dict | None = None) -> None:
+    def upsert(
+        self,
+        item_id: str,
+        text: str,
+        metadata: dict | None = None,
+        vector: list[float] | None = None,
+    ) -> None:
         raise NotImplementedError
 
     @abstractmethod
@@ -18,6 +24,7 @@ class VectorStore(ABC):
         query_text: str,
         top_k: int = 10,
         filters: dict | None = None,
+        query_vector: list[float] | None = None,
     ) -> list[VectorHit]:
         raise NotImplementedError
 

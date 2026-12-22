@@ -70,6 +70,7 @@ class Settings:
     db_connect_timeout_seconds: int = 3
     redis_connect_timeout_ms: int = 1_000
     profile: str = "local"
+    production_readiness_strict: bool = True
     provider: str = "mock"
     task_engine: str = "synchronous"
     provider_fallback_to_mock: bool = False
@@ -82,15 +83,32 @@ class Settings:
     task_retry_backoff_ms: int = 500
     task_lease_seconds: int = 120
     task_poll_interval_ms: int = 200
+    scheduler_enabled: bool = False
+    scheduler_tick_seconds: float = 1.0
     media_backend: str = "mock"
     preprocess_backend: str = "mock"
     scene_backend: str = "mock"
+    scene_cut_threshold: float = 0.25
     keyframe_backend: str = "mock"
     ocr_backend: str = "mock"
+    ocr_base_url: str | None = None
+    ocr_api_key: str | None = None
+    ocr_model: str | None = None
+    ocr_timeout_ms: int = 30_000
     asr_backend: str = "mock"
+    asr_base_url: str | None = None
+    asr_api_key: str | None = None
+    asr_model: str | None = None
+    asr_timeout_ms: int = 60_000
     caption_backend: str = "mock"
     summary_backend: str = "mock"
     embedding_backend: str = "mock"
+    media_ai_base_url: str | None = None
+    media_ai_api_key: str | None = None
+    media_caption_model: str | None = None
+    media_summary_model: str | None = None
+    media_embedding_model: str | None = None
+    media_ai_timeout_ms: int = 30_000
     video_fingerprinter: str = "mock"
     callback_signing_secret: str | None = None
     doubao_api_key: str | None = None
@@ -133,11 +151,13 @@ class Settings:
     circuit_breaker_enabled: bool = False
     circuit_breaker_failure_threshold: int = 3
     circuit_breaker_cooldown_seconds: int = 60
+    circuit_breaker_shared_state: bool = False
     quota_enforcement_enabled: bool = False
     quota_window_seconds: int = 86400
     quota_max_tokens: int = 1_000_000
     quota_max_duration_ms: int = 3_600_000
     quota_max_calls: int = 10_000
+    quota_max_cost_amount: float = -1.0
     quota_fallback_to_mock: bool = False
     harness_grayscale_enabled: bool = False
     # V3-3 recursive decomposition / semantic dedup / semantic judge / auto retry.
@@ -165,6 +185,7 @@ class Settings:
     # BrainID OIDC user session / service token auth; admin is needed only for config.
     auth_enabled: bool = False
     service_token: str | None = None
+    service_token_allowed_tenants: str = ""
     brainid_oidc_issuer: str | None = None
     brainid_oidc_client_id: str | None = None
     brainid_oidc_client_secret: str | None = None
@@ -172,6 +193,7 @@ class Settings:
     brainid_oidc_success_redirect_uri: str = "/"
     brainid_oidc_scopes: str = "openid profile email"
     brainid_oidc_state_ttl_seconds: int = 300
+    brainid_oidc_allow_non_admin_sessions: bool = False
     admin_session_secret: str | None = None
     admin_session_ttl_seconds: int = 28800
     rate_limit_enabled: bool = False
@@ -182,11 +204,14 @@ class Settings:
     # V4-2 event bus / webhook / canvas sync.
     event_bus_backend: str = "local"
     event_bus_enabled: bool = True
+    event_bus_async_dispatch_enabled: bool = False
     webhook_enabled: bool = False
     webhook_signing_secret: str | None = None
     webhook_timeout_ms: int = 5000
     webhook_max_retries: int = 3
     webhook_retry_backoff_ms: int = 500
+    webhook_async_delivery_enabled: bool = False
+    webhook_async_poll_interval_seconds: float = 1.0
     dlq_enabled: bool = True
     canvas_sync_enabled: bool = False
     kafka_bootstrap_servers: str | None = None
@@ -220,13 +245,10 @@ class Settings:
     storage_archive_prefix: str | None = None
     multimodal_enabled: bool = False
     knowledge_graph_enabled: bool = False
-    knowledge_graph_backend: str = "local"
-    neo4j_url: str | None = None
-    neo4j_user: str | None = None
-    neo4j_password: str | None = None
     # V5-1 idempotent generation submission (active only when Idempotency-Key is sent).
     idempotency_enabled: bool = True
     idempotency_ttl_hours: int = 24
+    idempotency_in_progress_timeout_seconds: int = 300
     # V5-4 observability/alerting thresholds (stateless evaluation on /metrics).
     alerting_enabled: bool = True
     alert_min_samples: int = 5
@@ -239,6 +261,12 @@ class Settings:
     alert_dlq_open_threshold: int = 1
     alert_quota_usage_ratio_threshold: float = 0.90
     alert_cost_placeholder_threshold: float = 0.0
+    alert_notifications_enabled: bool = False
+    alert_webhook_url: str | None = None
+    alert_notification_cooldown_seconds: int = 300
+    alert_notification_timeout_ms: int = 5000
+    alert_notification_retry_backoff_ms: int = 1000
+    alert_webhook_secret: str | None = None
 
 
 @lru_cache(maxsize=1)
@@ -285,6 +313,9 @@ def get_settings() -> Settings:
             "MEMORY_GATEWAY_REDIS_CONNECT_TIMEOUT_MS", 1_000
         ),
         profile=os.getenv("MEMORY_GATEWAY_PROFILE", "local"),
+        production_readiness_strict=_env_bool(
+            "MEMORY_GATEWAY_PRODUCTION_READINESS_STRICT", True
+        ),
         provider=os.getenv("MEMORY_GATEWAY_PROVIDER", "mock"),
         task_engine=os.getenv("MEMORY_GATEWAY_TASK_ENGINE", "synchronous"),
         provider_fallback_to_mock=_env_bool(
@@ -311,15 +342,34 @@ def get_settings() -> Settings:
         task_poll_interval_ms=max(
             10, _env_int("MEMORY_GATEWAY_TASK_POLL_INTERVAL_MS", 200)
         ),
+        scheduler_enabled=_env_bool("MEMORY_GATEWAY_SCHEDULER_ENABLED", False),
+        scheduler_tick_seconds=max(
+            0.05, _env_float("MEMORY_GATEWAY_SCHEDULER_TICK_SECONDS", 1.0)
+        ),
         media_backend=os.getenv("MEMORY_GATEWAY_MEDIA_BACKEND", "mock"),
         preprocess_backend=os.getenv("MEMORY_GATEWAY_PREPROCESS_BACKEND", "mock"),
         scene_backend=os.getenv("MEMORY_GATEWAY_SCENE_BACKEND", "mock"),
+        scene_cut_threshold=max(0.01, min(1.0, _env_float("MEMORY_GATEWAY_SCENE_CUT_THRESHOLD", 0.25))),
         keyframe_backend=os.getenv("MEMORY_GATEWAY_KEYFRAME_BACKEND", "mock"),
         ocr_backend=os.getenv("MEMORY_GATEWAY_OCR_BACKEND", "mock"),
+        ocr_base_url=os.getenv("MEMORY_GATEWAY_OCR_BASE_URL") or None,
+        ocr_api_key=os.getenv("OCR_API_KEY") or None,
+        ocr_model=os.getenv("MEMORY_GATEWAY_OCR_MODEL") or None,
+        ocr_timeout_ms=max(100, _env_int("MEMORY_GATEWAY_OCR_TIMEOUT_MS", 30_000)),
         asr_backend=os.getenv("MEMORY_GATEWAY_ASR_BACKEND", "mock"),
+        asr_base_url=os.getenv("MEMORY_GATEWAY_ASR_BASE_URL") or None,
+        asr_api_key=os.getenv("ASR_API_KEY") or None,
+        asr_model=os.getenv("MEMORY_GATEWAY_ASR_MODEL") or None,
+        asr_timeout_ms=max(100, _env_int("MEMORY_GATEWAY_ASR_TIMEOUT_MS", 60_000)),
         caption_backend=os.getenv("MEMORY_GATEWAY_CAPTION_BACKEND", "mock"),
         summary_backend=os.getenv("MEMORY_GATEWAY_SUMMARY_BACKEND", "mock"),
         embedding_backend=os.getenv("MEMORY_GATEWAY_EMBEDDING_BACKEND", "mock"),
+        media_ai_base_url=os.getenv("MEMORY_GATEWAY_MEDIA_AI_BASE_URL") or None,
+        media_ai_api_key=os.getenv("MEDIA_AI_API_KEY") or None,
+        media_caption_model=os.getenv("MEMORY_GATEWAY_MEDIA_CAPTION_MODEL") or None,
+        media_summary_model=os.getenv("MEMORY_GATEWAY_MEDIA_SUMMARY_MODEL") or None,
+        media_embedding_model=os.getenv("MEMORY_GATEWAY_MEDIA_EMBEDDING_MODEL") or None,
+        media_ai_timeout_ms=max(100, _env_int("MEMORY_GATEWAY_MEDIA_AI_TIMEOUT_MS", 30_000)),
         video_fingerprinter=os.getenv("MEMORY_GATEWAY_VIDEO_FINGERPRINTER", "mock"),
         callback_signing_secret=os.getenv(
             "MEMORY_GATEWAY_CALLBACK_SIGNING_SECRET"
@@ -384,6 +434,9 @@ def get_settings() -> Settings:
         circuit_breaker_enabled=_env_bool(
             "MEMORY_GATEWAY_CIRCUIT_BREAKER_ENABLED", False
         ),
+        circuit_breaker_shared_state=_env_bool(
+            "MEMORY_GATEWAY_CIRCUIT_BREAKER_SHARED_STATE", False
+        ),
         circuit_breaker_failure_threshold=max(
             1, _env_int("MEMORY_GATEWAY_CIRCUIT_BREAKER_FAILURE_THRESHOLD", 3)
         ),
@@ -402,6 +455,7 @@ def get_settings() -> Settings:
             "MEMORY_GATEWAY_QUOTA_MAX_DURATION_MS", 3_600_000
         ),
         quota_max_calls=_env_int("MEMORY_GATEWAY_QUOTA_MAX_CALLS", 10_000),
+        quota_max_cost_amount=_env_float("MEMORY_GATEWAY_QUOTA_MAX_COST_AMOUNT", -1.0),
         quota_fallback_to_mock=_env_bool(
             "MEMORY_GATEWAY_QUOTA_FALLBACK_TO_MOCK", False
         ),
@@ -460,6 +514,9 @@ def get_settings() -> Settings:
         auth_enabled=_env_bool("MEMORY_GATEWAY_AUTH_ENABLED", False),
         service_token=(os.getenv("MEMORY_GATEWAY_SERVICE_TOKEN") or "").strip()
         or None,
+        service_token_allowed_tenants=os.getenv(
+            "MEMORY_GATEWAY_SERVICE_TOKEN_ALLOWED_TENANTS", ""
+        ).strip(),
         brainid_oidc_issuer=(os.getenv("BRAINID_OIDC_ISSUER") or "").strip() or None,
         brainid_oidc_client_id=(os.getenv("BRAINID_OIDC_CLIENT_ID") or "").strip() or None,
         brainid_oidc_client_secret=(os.getenv("BRAINID_OIDC_CLIENT_SECRET") or "").strip() or None,
@@ -467,6 +524,9 @@ def get_settings() -> Settings:
         brainid_oidc_success_redirect_uri=os.getenv("HEART_OIDC_SUCCESS_REDIRECT_URI", "/"),
         brainid_oidc_scopes=os.getenv("BRAINID_OIDC_SCOPES", "openid profile email"),
         brainid_oidc_state_ttl_seconds=max(30, _env_int("BRAINID_OIDC_STATE_TTL_SECONDS", 300)),
+        brainid_oidc_allow_non_admin_sessions=_env_bool(
+            "BRAINID_OIDC_ALLOW_NON_ADMIN_SESSIONS", False
+        ),
         admin_session_secret=(os.getenv("HEART_ADMIN_SESSION_SECRET") or os.getenv("BRAINID_OIDC_CLIENT_SECRET") or "").strip() or None,
         admin_session_ttl_seconds=max(60, _env_int("HEART_ADMIN_SESSION_TTL_SECONDS", 28800)),
         rate_limit_enabled=_env_bool(
@@ -478,10 +538,19 @@ def get_settings() -> Settings:
         kms_vault_token=os.getenv("KMS_VAULT_TOKEN"),
         event_bus_backend=os.getenv("MEMORY_GATEWAY_EVENT_BUS_BACKEND", "local"),
         event_bus_enabled=_env_bool("MEMORY_GATEWAY_EVENT_BUS_ENABLED", True),
+        event_bus_async_dispatch_enabled=_env_bool(
+            "MEMORY_GATEWAY_EVENT_BUS_ASYNC_DISPATCH_ENABLED", False
+        ),
         webhook_enabled=_env_bool("MEMORY_GATEWAY_WEBHOOK_ENABLED", False),
         webhook_signing_secret=os.getenv("MEMORY_GATEWAY_WEBHOOK_SIGNING_SECRET"),
         webhook_timeout_ms=max(1, _env_int("MEMORY_GATEWAY_WEBHOOK_TIMEOUT_MS", 5000)),
         webhook_max_retries=max(0, _env_int("MEMORY_GATEWAY_WEBHOOK_MAX_RETRIES", 3)),
+        webhook_async_delivery_enabled=_env_bool(
+            "MEMORY_GATEWAY_WEBHOOK_ASYNC_DELIVERY_ENABLED", False
+        ),
+        webhook_async_poll_interval_seconds=max(
+            0.05, _env_float("MEMORY_GATEWAY_WEBHOOK_ASYNC_POLL_INTERVAL_SECONDS", 1.0)
+        ),
         webhook_retry_backoff_ms=max(
             0, _env_int("MEMORY_GATEWAY_WEBHOOK_RETRY_BACKOFF_MS", 500)
         ),
@@ -554,15 +623,18 @@ def get_settings() -> Settings:
         knowledge_graph_enabled=_env_bool(
             "MEMORY_GATEWAY_KNOWLEDGE_GRAPH_ENABLED", False
         ),
-        knowledge_graph_backend=os.getenv(
-            "MEMORY_GATEWAY_KNOWLEDGE_GRAPH_BACKEND", "local"
-        ),
-        neo4j_url=os.getenv("NEO4J_URL"),
-        neo4j_user=os.getenv("NEO4J_USER"),
-        neo4j_password=os.getenv("NEO4J_PASSWORD"),
         idempotency_enabled=_env_bool("MEMORY_GATEWAY_IDEMPOTENCY_ENABLED", True),
         idempotency_ttl_hours=max(
             1, min(168, _env_int("MEMORY_GATEWAY_IDEMPOTENCY_TTL_HOURS", 24))
+        ),
+        idempotency_in_progress_timeout_seconds=max(
+            1,
+            min(
+                3600,
+                _env_int(
+                    "MEMORY_GATEWAY_IDEMPOTENCY_IN_PROGRESS_TIMEOUT_SECONDS", 300
+                ),
+            ),
         ),
         alerting_enabled=_env_bool("MEMORY_GATEWAY_ALERTING_ENABLED", True),
         alert_min_samples=max(
@@ -595,4 +667,18 @@ def get_settings() -> Settings:
         alert_cost_placeholder_threshold=max(
             0.0, _env_float("MEMORY_GATEWAY_ALERT_COST_PLACEHOLDER_THRESHOLD", 0.0)
         ),
+        alert_notifications_enabled=_env_bool(
+            "MEMORY_GATEWAY_ALERT_NOTIFICATIONS_ENABLED", False
+        ),
+        alert_webhook_url=os.getenv("MEMORY_GATEWAY_ALERT_WEBHOOK_URL") or None,
+        alert_notification_cooldown_seconds=max(
+            1, _env_int("MEMORY_GATEWAY_ALERT_NOTIFICATION_COOLDOWN_SECONDS", 300)
+        ),
+        alert_notification_timeout_ms=max(
+            100, _env_int("MEMORY_GATEWAY_ALERT_NOTIFICATION_TIMEOUT_MS", 5000)
+        ),
+        alert_notification_retry_backoff_ms=max(
+            0, _env_int("MEMORY_GATEWAY_ALERT_NOTIFICATION_RETRY_BACKOFF_MS", 1000)
+        ),
+        alert_webhook_secret=os.getenv("MEMORY_GATEWAY_ALERT_WEBHOOK_SECRET") or None,
     )

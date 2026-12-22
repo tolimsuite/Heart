@@ -7,14 +7,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
 from app.api.security_middleware import SecurityContextMiddleware
-from app.api.v1 import auth, compliance, eval, events, generation, knowledge_graph, memory, models, policies, provider_callbacks, quality, storage, tasks, upstream, versions, video
+from app.api.v1 import admin, auth, compliance, eval, events, generation, knowledge_graph, maintenance, memory, models, policies, provider_callbacks, quality, storage, tasks, upstream, versions, video
 from app.core.container import build_container
 from app.core.config.settings import Settings, get_settings
-from app.core.config.preflight import evaluate_production_preflight, is_production_profile
+from app.core.config.preflight import (
+    evaluate_production_preflight,
+    evaluate_production_readiness,
+    is_production_profile,
+)
 from app.domain.errors import GatewayError
 from app.core.observability.logging import configure_structured_logging
 from app.core.observability.prometheus import render_prometheus
 from app.core.observability.snapshot import build_metrics_payload
+from app.core.observability.tracing import TraceContextMiddleware
+from app.capabilities.governance.health.readiness import ReadinessService
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -24,16 +30,47 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not preflight.ok:
             codes = ", ".join(finding.code for finding in preflight.errors)
             raise RuntimeError(f"production preflight failed: {codes}")
+        if bool(getattr(settings, "production_readiness_strict", False)):
+            readiness = evaluate_production_readiness(settings)
+            if not readiness.ok:
+                codes = ", ".join(finding.code for finding in readiness.errors)
+                raise RuntimeError(f"production readiness failed: {codes}")
     configure_structured_logging()
     container = build_container(settings)
+    readiness_service = ReadinessService(container)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        yield
-        engine = container.task_engine
-        stop = getattr(engine, "stop", None)
-        if callable(stop):
-            stop()
+        outbox_worker = getattr(container, "outbox_worker", None)
+        if outbox_worker is not None:
+            outbox_worker.start()
+        scheduler_worker = (
+            getattr(container, "scheduler_worker", None)
+            if bool(getattr(settings, "scheduler_enabled", False))
+            else None
+        )
+        if scheduler_worker is not None:
+            scheduler_worker.start()
+        webhook_worker = (
+            getattr(container, "webhook_delivery_worker", None)
+            if bool(getattr(settings, "webhook_async_delivery_enabled", False))
+            else None
+        )
+        if webhook_worker is not None:
+            webhook_worker.start()
+        try:
+            yield
+        finally:
+            if webhook_worker is not None:
+                webhook_worker.stop()
+            if scheduler_worker is not None:
+                scheduler_worker.stop()
+            if outbox_worker is not None:
+                outbox_worker.stop()
+            engine = container.task_engine
+            stop = getattr(engine, "stop", None)
+            if callable(stop):
+                stop()
 
     app = FastAPI(
         title="Memory-Enhanced AI Orchestration Gateway",
@@ -53,6 +90,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(TraceContextMiddleware)
 
     @app.exception_handler(GatewayError)
     async def gateway_exception_handler(_: Request, exc: GatewayError):
@@ -84,6 +122,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 ),
             },
         }
+
+    @app.get("/health/ready")
+    def health_ready():
+        payload = readiness_service.check()
+        if payload["status"] != "ready":
+            return JSONResponse(status_code=503, content=payload)
+        return payload
 
     @app.get("/metrics")
     def metrics(format: str = "json"):
@@ -118,6 +163,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(policies.router, prefix=prefix)
     app.include_router(storage.router, prefix=prefix)
     app.include_router(knowledge_graph.router, prefix=prefix)
+    app.include_router(maintenance.router, prefix=prefix)
+    app.include_router(admin.router, prefix=prefix)
     return app
 
 

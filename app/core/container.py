@@ -19,10 +19,12 @@ from app.infrastructure.memory.mem0_backend import Mem0Backend
 from app.infrastructure.memory.reranker import build_reranker
 from app.infrastructure.memory.timeline_adapter import build_timeline_adapter
 from app.capabilities.memory.memory.service import MemoryService
+from app.capabilities.memory.memory.reconcile import MemoryVectorReconciler
 from app.infrastructure.persistence.memory_store import MemoryStore
 from app.infrastructure.persistence.factory import build_database
 from app.infrastructure.persistence.postgres import PostgresDatabase
 from app.capabilities.generation.orchestration.orchestrator import GenerationOrchestrator
+from app.capabilities.generation.orchestration.generation_jobs import GenerationJobService
 from app.capabilities.generation.orchestration.provider_callbacks import ProviderCallbackService
 from app.capabilities.generation.orchestration.task_query_service import TaskQueryService
 from app.capabilities.generation.orchestration.idempotency import IdempotencyService
@@ -46,10 +48,18 @@ from app.capabilities.governance.compliance.watermark import AigcWatermarkServic
 from app.capabilities.memory.knowledge_graph.service import KnowledgeGraphService
 from app.capabilities.governance.policy.engine import PolicyEngine
 from app.capabilities.governance.storage.tiering import StorageTieringService
+from app.capabilities.governance.storage.reconcile import ArtifactObjectReconciler
 from app.capabilities.governance.security.kms import KmsService
+from app.capabilities.governance.admin.tenants import TenantAdminService
+from app.capabilities.governance.admin.provider_credentials import (
+    ProviderCredentialResolver,
+    ProviderCredentialService,
+)
 from app.capabilities.governance.events.bus import EventBusService
+from app.capabilities.governance.events.outbox import OutboxService, OutboxWorker
+from app.capabilities.governance.scheduler import SchedulerService, SchedulerWorker
 from app.capabilities.governance.events.canvas import CanvasSyncService
-from app.capabilities.governance.events.webhooks import WebhookService
+from app.capabilities.governance.events.webhooks import WebhookDeliveryWorker, WebhookService
 from app.capabilities.governance.eval.calibration import CalibrationService
 from app.capabilities.governance.security.rate_limit import RateLimiter
 from app.capabilities.governance.eval.offline import OfflineEvaluatorRuntime, has_vlmeval_dependency
@@ -75,6 +85,7 @@ from app.capabilities.media.quality.gate import QualityGate
 from app.capabilities.generation.response.postprocess import ResponsePostProcessor
 from app.infrastructure.persistence.database import Database
 from app.infrastructure.storage.object_store import ObjectStore, build_object_store
+from app.infrastructure.vector.embedding import build_embedding_vector_store
 from app.infrastructure.vector.factory import build_vector_store
 from app.domain.ports import MemoryBackend, VectorStore
 from app.infrastructure.cache.redis_cache import CacheBackend, build_cache
@@ -83,6 +94,7 @@ from app.capabilities.media.video.pipeline import VideoPipeline
 from app.capabilities.media.video.versioning import VideoVersionService
 from app.capabilities.media.quality.review_queue import ReviewQueueService
 from app.core.observability.metrics import MetricsRegistry
+from app.core.observability.alert_notification import AlertNotificationService
 from app.core.quality_factory import build_quality_runtime
 
 
@@ -100,6 +112,7 @@ class Container:
     memory_store: MemoryStore
     deduplicator: Deduplicator
     memory_service: MemoryService
+    memory_reconciler: MemoryVectorReconciler
     timeline_adapter: Any
     reranker: Any
     model_registry: Any
@@ -117,6 +130,7 @@ class Container:
     task_query_service: TaskQueryService
     callback_service: ProviderCallbackService
     orchestrator: GenerationOrchestrator
+    generation_job_service: Any
     video_pipeline: VideoPipeline
     video_service: VideoService
     metrics: MetricsRegistry
@@ -131,7 +145,12 @@ class Container:
     rate_limiter: Any
     brainid_oidc: Any
     event_bus: Any
+    outbox_service: OutboxService
+    outbox_worker: OutboxWorker
+    scheduler_service: SchedulerService
+    scheduler_worker: SchedulerWorker
     webhook_service: Any
+    webhook_delivery_worker: WebhookDeliveryWorker
     canvas_sync_service: Any
     input_guard: Any
     poison_guard: Any
@@ -147,6 +166,11 @@ class Container:
     idempotency_service: Any
     task_lifecycle_service: Any
     upstream_relay: UpstreamRelay
+    tenant_admin: TenantAdminService
+    artifact_object_reconciler: ArtifactObjectReconciler
+    provider_credential_service: ProviderCredentialService
+    provider_credential_resolver: ProviderCredentialResolver
+    alert_notification_service: AlertNotificationService
 
 
 def build_container(settings: Settings) -> Container:
@@ -156,16 +180,27 @@ def build_container(settings: Settings) -> Container:
     db.init_schema()
     object_store = build_object_store(settings, tracker=backend_status)
     media_backends = MediaBackendConfig.from_settings(settings)
-    vector_store = build_vector_store(settings, db, backend_status)
+    vector_store = build_embedding_vector_store(
+        build_vector_store(settings, db, backend_status), settings
+    )
     cache = build_cache(settings, tracker=backend_status)
     audit = AuditService(db)
+    tenant_admin = TenantAdminService(db, audit=audit)
+    artifact_object_reconciler = ArtifactObjectReconciler(
+        db, object_store, audit=audit, metrics=metrics
+    )
     kms_service = KmsService(settings)
-    brainid_oidc = BrainIdOidcService(settings)
+    provider_credential_service = ProviderCredentialService(db, kms_service, audit=audit)
+    provider_credential_resolver = ProviderCredentialResolver(db, kms_service)
+    brainid_oidc = BrainIdOidcService(settings, db=db)
     input_guard = PromptInjectionGuard(settings)
     poison_guard = MemoryPoisonGuard(
         db, settings, injection_guard=input_guard
     )
     url_guard = UrlGuard(settings)
+    alert_notification_service = AlertNotificationService(
+        db, settings, audit=audit, metrics=metrics
+    )
     virus_scan_service = VirusScanService(
         settings, audit=audit, metrics=metrics
     )
@@ -176,11 +211,16 @@ def build_container(settings: Settings) -> Container:
         db, settings, audit=audit, metrics=metrics
     )
     compliance_service = ComplianceDeletionService(
-        db, settings, vector_store=vector_store, audit=audit, metrics=metrics
+        db,
+        settings,
+        vector_store=vector_store,
+        object_store=object_store,
+        audit=audit,
+        metrics=metrics,
     )
     policy_engine = PolicyEngine(db, settings, audit=audit, metrics=metrics)
     storage_tiering_service = StorageTieringService(
-        db, settings, audit=audit, metrics=metrics
+        db, settings, audit=audit, metrics=metrics, object_store=object_store
     )
     knowledge_graph_service = KnowledgeGraphService(
         db, settings, audit=audit, metrics=metrics
@@ -254,6 +294,7 @@ def build_container(settings: Settings) -> Container:
             )
         ),
     )
+    outbox_service = OutboxService(db)
     event_bus = EventBusService(
         db,
         settings,
@@ -264,7 +305,12 @@ def build_container(settings: Settings) -> Container:
     webhook_service = WebhookService(
         db, settings, audit=audit, metrics=metrics
     )
+    webhook_delivery_worker = WebhookDeliveryWorker(
+        webhook_service,
+        poll_interval_seconds=settings.webhook_async_poll_interval_seconds,
+    )
     event_bus.attach_webhook_service(webhook_service)
+    event_bus.attach_outbox_service(outbox_service)
     event_bus_info = event_bus.info()
     backend_status.register(
         "event_bus",
@@ -331,7 +377,7 @@ def build_container(settings: Settings) -> Container:
     memory_store = MemoryStore(db)
     timeline_adapter = build_timeline_adapter(settings, memory_store, backend_status)
     reranker = build_reranker(settings, backend_status)
-    video_fingerprinter = build_video_fingerprinter(settings)
+    video_fingerprinter = build_video_fingerprinter(settings, object_store=object_store)
     deduplicator = Deduplicator(
         db,
         vector_store,
@@ -377,6 +423,7 @@ def build_container(settings: Settings) -> Container:
             degraded=True,
             reason=f"unsupported_memory_backend:{requested_memory_backend}",
         )
+    memory_reconciler = MemoryVectorReconciler(memory_store, vector_store)
     memory_service = MemoryService(
         db=db,
         store=memory_store,
@@ -467,6 +514,7 @@ def build_container(settings: Settings) -> Container:
         grayscale_enabled=settings.harness_grayscale_enabled,
     )
     harness_engine.load_profile("seedance_mock")
+    harness_engine.bootstrap_configured_profiles()
     harness_admin = HarnessAdminService(db, harness_engine, audit)
 
     provider_registry = ProviderRegistry(
@@ -489,7 +537,14 @@ def build_container(settings: Settings) -> Container:
                 if provider_name.casefold() == "tencent"
                 else RegistryProviderAdapter
             )
-            provider_registry.register(adapter_cls(provider_name, model_registry, settings))
+            provider_registry.register(
+                adapter_cls(
+                    provider_name,
+                    model_registry,
+                    settings,
+                    credential_resolver=provider_credential_resolver.resolve,
+                )
+            )
     backend_status.register(
         "model_routing",
         requested=(
@@ -535,6 +590,7 @@ def build_container(settings: Settings) -> Container:
         enabled=settings.circuit_breaker_enabled,
         failure_threshold=settings.circuit_breaker_failure_threshold,
         cooldown_seconds=settings.circuit_breaker_cooldown_seconds,
+        state_db=db if settings.circuit_breaker_shared_state else None,
     )
 
     def _circuit_on_open(key: str, info: dict[str, Any]) -> None:
@@ -603,7 +659,9 @@ def build_container(settings: Settings) -> Container:
         max_tokens=settings.quota_max_tokens,
         max_duration_ms=settings.quota_max_duration_ms,
         max_calls=settings.quota_max_calls,
+        max_cost_amount=settings.quota_max_cost_amount,
         fallback_to_mock=settings.quota_fallback_to_mock,
+        audit=audit,
     )
     model_router = DefaultModelRouter(
         registry=model_registry,
@@ -633,6 +691,7 @@ def build_container(settings: Settings) -> Container:
             lease_seconds=settings.task_lease_seconds,
             poll_interval_ms=settings.task_poll_interval_ms,
             audit=audit,
+            auto_start=False,
         )
     elif task_engine_mode == "queue":
         task_engine: TaskEngine = QueueTaskEngine(
@@ -704,12 +763,149 @@ def build_container(settings: Settings) -> Container:
         url_guard=url_guard,
         virus_scan_service=virus_scan_service,
     )
+    generation_job_service = GenerationJobService(
+        task_repository=task_repository,
+        task_engine=task_engine,
+        orchestrator=orchestrator,
+        settings=settings,
+        audit=audit,
+        watermark_service=watermark_service,
+        event_bus=event_bus,
+        outbox_service=outbox_service,
+    )
+    def _dispatch_outbox_event(message: dict[str, Any]) -> Any:
+        payload = dict(message.get("payload") or {})
+        return event_bus.dispatch_event(
+            str(payload.get("event_id") or ""),
+            tenant_id=str(payload.get("tenant_id") or "") or None,
+        )
+
+    outbox_worker = OutboxWorker(
+        outbox_service,
+        {
+            "event.publish": generation_job_service._publish_outbox_event,
+            "event.dispatch": _dispatch_outbox_event,
+        },
+    )
+    scheduler_service = SchedulerService(
+        db, tick_seconds=settings.scheduler_tick_seconds
+    )
+
+    def _run_memory_reconcile_job(job: dict[str, Any]) -> dict[str, Any]:
+        payload = dict(job.get("payload") or {})
+        tenant = str(payload.get("tenant_id") or settings.default_tenant_id)
+        return memory_reconciler.reconcile(tenant, limit=int(payload.get("limit") or 500))
+
+    def _run_memory_decay_job(job: dict[str, Any]) -> dict[str, Any]:
+        payload = dict(job.get("payload") or {})
+        return memory_service.apply_decay(
+            tenant_id=payload.get("tenant_id"),
+            force=bool(payload.get("force", False)),
+        )
+
+    def _run_retention_job(job: dict[str, Any]) -> dict[str, Any]:
+        payload = dict(job.get("payload") or {})
+        return compliance_service.run_retention(
+            tenant_id=str(payload.get("tenant_id") or settings.default_tenant_id),
+            days=payload.get("days"),
+            dry_run=bool(payload.get("dry_run", False)),
+            requested_by="scheduler",
+        )
+
+    def _run_storage_tiering_job(job: dict[str, Any]) -> dict[str, Any]:
+        payload = dict(job.get("payload") or {})
+        return storage_tiering_service.run(
+            tenant_id=str(payload.get("tenant_id") or settings.default_tenant_id),
+            days=payload.get("days"),
+            dry_run=bool(payload.get("dry_run", False)),
+            requested_by="scheduler",
+        )
+
+    def _run_artifact_object_reconcile_job(job: dict[str, Any]) -> dict[str, Any]:
+        payload = dict(job.get("payload") or {})
+        return artifact_object_reconciler.reconcile(
+            str(payload.get("tenant_id") or settings.default_tenant_id),
+            limit=int(payload.get("limit") or 500),
+            repair_metadata=bool(payload.get("repair_metadata", False)),
+            requested_by="scheduler",
+        )
+
+    def _run_alert_notification_job(job: dict[str, Any]) -> dict[str, Any]:
+        from app.core.observability.snapshot import build_metrics_payload
+
+        return alert_notification_service.dispatch(build_metrics_payload(container))
+
+    def _run_webhook_pending_job(job: dict[str, Any]) -> dict[str, Any]:
+        return webhook_delivery_worker.run_once()
+
+    def _run_outbox_dispatch_job(job: dict[str, Any]) -> dict[str, Any]:
+        return outbox_worker.run_once()
+
+    def _run_generation_polling_reconcile_job(job: dict[str, Any]) -> dict[str, Any]:
+        payload = dict(job.get("payload") or {})
+        return generation_job_service.reconcile_pending(limit=int(payload.get("limit") or 20))
+
+    def _run_dlq_replay_job(job: dict[str, Any]) -> dict[str, Any]:
+        payload = dict(job.get("payload") or {})
+        tenant = str(payload.get("tenant_id") or settings.default_tenant_id)
+        listed = event_bus.list_dlq(
+            tenant, status="open", limit=int(payload.get("limit") or 20)
+        )
+        results = [
+            event_bus.replay_dlq(str(item["dlq_id"]), tenant_id=tenant)
+            for item in listed.get("items") or []
+        ]
+        return {
+            "tenant_id": tenant,
+            "attempted": len(results),
+            "replayed": sum(1 for item in results if item.get("success")),
+        }
+
+    scheduler_handlers = {
+        "memory.vector_reconcile": _run_memory_reconcile_job,
+        "storage.object_reconcile": _run_artifact_object_reconcile_job,
+        "memory.decay": _run_memory_decay_job,
+        "compliance.retention": _run_retention_job,
+        "storage.tiering": _run_storage_tiering_job,
+        "events.webhooks.process_pending": _run_webhook_pending_job,
+        "alerts.notify": _run_alert_notification_job,
+        "events.outbox.dispatch": _run_outbox_dispatch_job,
+        "events.dlq.replay": _run_dlq_replay_job,
+        "generation.polling.reconcile": _run_generation_polling_reconcile_job,
+    }
+    scheduler_worker = SchedulerWorker(
+        scheduler_service,
+        scheduler_handlers,
+        poll_interval_seconds=settings.scheduler_tick_seconds,
+    )
+    if settings.scheduler_enabled:
+        for name, job_type, interval, payload in (
+            ("memory-vector-reconcile", "memory.vector_reconcile", 3600, {"tenant_id": settings.default_tenant_id}),
+            ("artifact-object-reconcile", "storage.object_reconcile", 3600, {"tenant_id": settings.default_tenant_id, "limit": 500, "repair_metadata": False}),
+            ("memory-decay", "memory.decay", 86400, {"tenant_id": settings.default_tenant_id}),
+            ("data-retention", "compliance.retention", 86400, {"tenant_id": settings.default_tenant_id, "dry_run": False}),
+            ("storage-tiering", "storage.tiering", 86400, {"tenant_id": settings.default_tenant_id, "dry_run": False}),
+            ("webhook-pending-delivery", "events.webhooks.process_pending", 30, {}),
+            ("alert-notifications", "alerts.notify", 30, {}),
+            ("outbox-dispatch", "events.outbox.dispatch", 10, {}),
+            ("dlq-replay", "events.dlq.replay", 300, {"tenant_id": settings.default_tenant_id, "limit": 20}),
+            ("generation-polling-reconcile", "generation.polling.reconcile", 30, {"limit": 20}),
+        ):
+            scheduler_service.register_job(
+                name=name,
+                job_type=job_type,
+                interval_seconds=interval,
+                payload=payload,
+            )
     if isinstance(task_engine, DurableQueueTaskEngine):
         task_engine.register_handler("video_decompose", video_service.run_durable_job)
+        task_engine.register_handler("generation", generation_job_service.run_durable_job)
+        task_engine.start()
     callback_service = ProviderCallbackService(
         db=db,
         settings=settings,
         audit=audit,
+        wake=task_engine.wake if isinstance(task_engine, DurableQueueTaskEngine) else None,
     )
     _log_degradations(
         audit,
@@ -731,6 +927,7 @@ def build_container(settings: Settings) -> Container:
         memory_store=memory_store,
         deduplicator=deduplicator,
         memory_service=memory_service,
+        memory_reconciler=memory_reconciler,
         timeline_adapter=timeline_adapter,
         reranker=reranker,
         model_registry=model_registry,
@@ -748,6 +945,7 @@ def build_container(settings: Settings) -> Container:
         task_query_service=task_query_service,
         callback_service=callback_service,
         orchestrator=orchestrator,
+        generation_job_service=generation_job_service,
         video_pipeline=video_pipeline,
         video_service=video_service,
         metrics=metrics,
@@ -762,6 +960,11 @@ def build_container(settings: Settings) -> Container:
         rate_limiter=rate_limiter,
         brainid_oidc=brainid_oidc,
         event_bus=event_bus,
+        outbox_service=outbox_service,
+        outbox_worker=outbox_worker,
+        webhook_delivery_worker=webhook_delivery_worker,
+        scheduler_service=scheduler_service,
+        scheduler_worker=scheduler_worker,
         webhook_service=webhook_service,
         canvas_sync_service=canvas_sync_service,
         input_guard=input_guard,
@@ -777,7 +980,15 @@ def build_container(settings: Settings) -> Container:
         knowledge_graph_service=knowledge_graph_service,
         idempotency_service=idempotency_service,
         task_lifecycle_service=task_lifecycle_service,
-        upstream_relay=UpstreamRelay(model_registry),
+        upstream_relay=UpstreamRelay(
+            model_registry,
+            credential_resolver=provider_credential_resolver.resolve,
+        ),
+        tenant_admin=tenant_admin,
+        artifact_object_reconciler=artifact_object_reconciler,
+        provider_credential_service=provider_credential_service,
+        provider_credential_resolver=provider_credential_resolver,
+        alert_notification_service=alert_notification_service,
     )
 
 
