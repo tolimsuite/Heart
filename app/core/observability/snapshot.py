@@ -61,18 +61,20 @@ def quota_snapshot(container: Any) -> dict[str, Any]:
             "max_tokens": int(getattr(settings, "quota_max_tokens", 0) or 0),
             "max_duration_ms": int(getattr(settings, "quota_max_duration_ms", 0) or 0),
             "max_calls": int(getattr(settings, "quota_max_calls", 0) or 0),
+            "max_cost_amount": float(getattr(settings, "quota_max_cost_amount", -1.0) or -1.0),
         }
     window_seconds = max(1, int(getattr(settings, "quota_window_seconds", 86400) or 86400))
     cutoff = (utc_now() - timedelta(seconds=window_seconds)).isoformat(
         timespec="milliseconds"
     )
-    usage = {"calls": 0, "tokens": 0, "duration_ms": 0, "cost_placeholder": 0.0}
+    usage = {"calls": 0, "tokens": 0, "duration_ms": 0, "cost_placeholder": 0.0, "cost_amount": 0.0}
     available = True
     try:
         row = container.db.fetchone(
             "SELECT COUNT(*) AS calls, COALESCE(SUM(token_count), 0) AS tokens, "
             "COALESCE(SUM(duration_ms), 0) AS duration_ms, "
-            "COALESCE(SUM(cost_placeholder), 0) AS cost_placeholder "
+            "COALESCE(SUM(cost_placeholder), 0) AS cost_placeholder, "
+            "COALESCE(SUM(cost_amount), 0) AS cost_amount "
             "FROM model_usage WHERE created_at >= ?",
             (cutoff,),
         ) or {}
@@ -81,6 +83,7 @@ def quota_snapshot(container: Any) -> dict[str, Any]:
             "tokens": int(row.get("tokens") or 0),
             "duration_ms": int(row.get("duration_ms") or 0),
             "cost_placeholder": round(float(row.get("cost_placeholder") or 0.0), 6),
+            "cost_amount": round(float(row.get("cost_amount") or 0.0), 6),
         }
     except Exception:
         available = False
@@ -89,14 +92,15 @@ def quota_snapshot(container: Any) -> dict[str, Any]:
         ("tokens", "max_tokens"),
         ("duration_ms", "max_duration_ms"),
         ("calls", "max_calls"),
+        ("cost_amount", "max_cost_amount"),
     ):
-        limit = int(limits.get(limit_key, 0) or 0)
+        limit = float(limits.get(limit_key, 0) or 0)
         if limit < 0:
             continue
         if limit == 0:
             ratios[key] = 0.0
         else:
-            ratios[key] = round(float(usage.get(key, 0)) / limit, 4)
+            ratios[key] = round(float(usage.get(key, 0) or 0.0) / limit, 4)
     return {
         "available": available,
         "enabled": bool(getattr(settings, "quota_enforcement_enabled", False)),
@@ -160,6 +164,11 @@ def build_metrics_payload(container: Any) -> dict[str, Any]:
         "knowledge_graph": (
             container.knowledge_graph_service.metrics_summary()
             if hasattr(container, "knowledge_graph_service")
+            else {}
+        ),
+        "scheduler": (
+            container.scheduler_service.metrics_summary()
+            if hasattr(container, "scheduler_service")
             else {}
         ),
     }
