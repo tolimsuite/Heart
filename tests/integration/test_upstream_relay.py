@@ -103,6 +103,20 @@ def _registry_file(tmp_path: Path, base_url: str) -> Path:
     models.append(
         {
             "provider": "relay-test",
+            "model_name": "deepseek-flash",
+            "route_key": "tencent:deepseek/deepseek-flash",
+            "status": "active",
+            "priority": 10,
+            "upstream": {
+                "base_url": f"{base_url}/provider/v1",
+                "api_key_env": UPSTREAM_KEY_ENV,
+                "extra_headers": {"X-Upstream-Route": "slash-route-test"},
+            },
+        }
+    )
+    models.append(
+        {
+            "provider": "relay-test",
             "model_name": "relay-model-without-upstream",
             "route_key": "right-hand.text.no-upstream",
             "status": "active",
@@ -206,6 +220,36 @@ def test_relay_forwards_all_modalities_without_leaking_service_identity(
     assert "user_id" not in captured["path"]
 
 
+
+
+def test_relay_forwards_route_key_containing_slash_with_percent_encoded_path(
+    relay_client: TestClient, upstream: _UpstreamServer
+) -> None:
+    response = relay_client.post(
+        "/api/v1/upstream/tencent%3Adeepseek%2Fdeepseek-flash/chat/completions?purpose=slash-relay",
+        headers=_service_headers(**{"Content-Type": "application/json"}),
+        content=b'{"model":"deepseek-flash","messages":[]}',
+    )
+    assert response.status_code == 201, response.text
+    captured = upstream.requests[-1]
+    assert captured["method"] == "POST"
+    assert captured["path"] == "/provider/v1/chat/completions?purpose=slash-relay"
+    assert captured["headers"]["x-upstream-route"] == "slash-route-test"
+    assert captured["body"] == b'{"model":"deepseek-flash","messages":[]}'
+    assert response.json()["echo"] == "/provider/v1/chat/completions?purpose=slash-relay"
+
+
+def test_relay_route_allows_unencoded_slash_in_route_key(
+    relay_client: TestClient, upstream: _UpstreamServer
+) -> None:
+    response = relay_client.get(
+        "/api/v1/upstream/tencent:deepseek/deepseek-flash/models",
+        headers=_service_headers(),
+    )
+    assert response.status_code == 201, response.text
+    assert upstream.requests[-1]["path"] == "/provider/v1/models"
+
+
 def test_relay_supports_get_query_forwarding_and_streaming(
     relay_client: TestClient, upstream: _UpstreamServer
 ) -> None:
@@ -295,3 +339,30 @@ def test_registry_api_hides_upstream_config_and_exposes_relay_ready(
     assert "upstream" not in configured
     assert "api_key_env" not in configured
     assert items["right-hand.text.no-upstream"]["relay_ready"] is False
+
+def test_relay_propagates_child_traceparent_and_returns_server_trace(
+    relay_client: TestClient, upstream: _UpstreamServer
+) -> None:
+    trace_id = "3" * 32
+    inbound_parent = "4" * 16
+    response = relay_client.post(
+        "/api/v1/upstream/right-hand.text.relay-test/chat/completions",
+        headers=_service_headers(
+            **{
+                "Content-Type": "application/json",
+                "traceparent": f"00-{trace_id}-{inbound_parent}-01",
+                "tracestate": "heart=test",
+            }
+        ),
+        content=b'{"model":"m","messages":[]}',
+    )
+    assert response.status_code == 201, response.text
+    server_parent = response.headers["traceparent"]
+    assert server_parent.startswith(f"00-{trace_id}-") and server_parent.endswith("-01")
+    server_span = server_parent.split("-")[2]
+    assert server_span != inbound_parent
+    forwarded = upstream.requests[-1]["headers"]["traceparent"]
+    downstream = forwarded.split("-")
+    assert downstream[0] == "00" and downstream[1] == trace_id and downstream[2] != server_span
+    assert downstream[3] == "01"
+    assert upstream.requests[-1]["headers"]["tracestate"] == "heart=test"

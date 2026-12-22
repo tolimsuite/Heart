@@ -129,6 +129,54 @@ def test_tokenhub_adapter_async_video_builds_content_and_polls_task(tmp_path, mo
     assert response.metadata["poll_attempts"] == 2
 
 
+def test_tokenhub_deferred_submit_returns_pending_and_query_task_resolves(tmp_path, monkeypatch):
+    monkeypatch.setenv("TENCENT_API_KEY", "test-key")
+    registry = load_model_registry(_settings(tmp_path))
+    entry = _entry(registry, "minimax-video-h3-lite")
+    requests = []
+    polls = {"count": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if request.method == "POST":
+            return httpx.Response(200, json={"task_id": "task_runtime_deferred"})
+        polls["count"] += 1
+        if polls["count"] == 1:
+            return httpx.Response(200, json={"task_id": "task_runtime_deferred", "status": "processing"})
+        return httpx.Response(200, json={
+            "task_id": "task_runtime_deferred",
+            "status": "succeeded",
+            "video_url": "https://example.test/video.mp4",
+        })
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    adapter = TokenHubProviderAdapter("tencent", registry, client=client, sleep=lambda _: None)
+    request = _request(
+        entry,
+        "A cat walking through rain",
+        capability_parameters={"resolution": "768P", "duration": 5},
+        params={"duration_ms": 5000, "aspect_ratio": "16:9"},
+    )
+    request.metadata["defer_polling"] = True
+    pending = adapter.invoke(request)
+    assert pending.metadata["pending"] is True
+    assert pending.metadata["provider_task_id"] == "task_runtime_deferred"
+    assert pending.content == ""
+    assert pending.artifact_uri == ""
+    assert len(requests) == 1
+    assert requests[0].method == "POST"
+
+    assert adapter.query_task(request, "task_runtime_deferred") is None
+    resolved = adapter.query_task(request, "task_runtime_deferred")
+    client.close()
+    assert resolved is not None
+    assert resolved.artifact_uri == "https://example.test/video.mp4"
+    assert resolved.metadata["provider_task_id"] == "task_runtime_deferred"
+    assert len(requests) == 3
+    assert requests[1].method == "GET"
+    assert requests[1].url.path == "/v1/wand/minimax-video-v2/tasks/task_runtime_deferred"
+
+
 def test_tokenhub_adapter_async_3d_uses_post_task_query(tmp_path, monkeypatch):
     monkeypatch.setenv("TENCENT_API_KEY", "test-key")
     registry = load_model_registry(_settings(tmp_path))
@@ -190,3 +238,44 @@ def test_generation_task_request_carries_capability_parameters():
     assert request.parameters == {"resolution": "768P", "duration": 5}
     assert request.capability_code == "video_generation"
     assert request.binding_code == "default"
+
+def test_tokenhub_async_poll_parses_list_wrapped_kling_status_and_outputs(tmp_path, monkeypatch):
+    monkeypatch.setenv("TENCENT_API_KEY", "test-key")
+    registry = load_model_registry(_settings(tmp_path))
+    entry = _entry(registry, "kling-video-v4")
+    requests = []
+    polls = {"count": 0}
+    task_id = "1470912044-kling_video_v4-44ca39cf44fd48a6be8ce4eb6e9d585b"
+    final_url = "https://example.test/kling.mp4"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if request.method == "POST":
+            return httpx.Response(200, json={"task_id": task_id})
+        polls["count"] += 1
+        if polls["count"] == 1:
+            return httpx.Response(200, json={"code": 0, "message": "SUCCEED", "data": [{"status": "running"}]})
+        return httpx.Response(200, json={
+            "code": 0,
+            "message": "SUCCEED",
+            "data": [{"status": "succeeded", "outputs": [{"type": "video", "duration": "5.041", "url": final_url}]}],
+        })
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    adapter = TokenHubProviderAdapter("tencent", registry, client=client, sleep=lambda _: None)
+    response = adapter.invoke(
+        _request(
+            entry,
+            "A small blue circle on a plain white background.",
+            capability_parameters={"prompt": "A small blue circle on a plain white background."},
+        )
+    )
+    client.close()
+    assert len(requests) == 3
+    assert requests[1].method == "GET"
+    assert requests[1].url.path == "/v1/wand/kling/tasks/" + task_id
+    assert response.content == final_url
+    assert response.artifact_uri == final_url
+    assert response.metadata["provider_task_id"] == task_id
+    assert response.metadata["poll_attempts"] == 2
+    assert response.metadata["remote_status"] == "succeeded"

@@ -18,6 +18,7 @@ import httpx
 from app.domain.errors import ProviderConfigError, ProviderFailure
 from app.domain.models.model_registry import ModelEntry, ModelRegistry
 from app.domain.models.provider import ProviderRequest, ProviderResponse
+from app.core.observability.tracing import outgoing_trace_headers
 from app.infrastructure.providers.base import ProviderAdapter
 
 
@@ -26,18 +27,66 @@ class RegistryProviderAdapter(ProviderAdapter):
 
     capabilities = {"modalities": ["text", "image", "video", "audio"], "generic": True}
 
-    def __init__(self, provider_name: str, registry: ModelRegistry, settings: Any = None) -> None:
+    def __init__(
+        self,
+        provider_name: str,
+        registry: ModelRegistry,
+        settings: Any = None,
+        *,
+        credential_resolver: Any = None,
+    ) -> None:
         self.provider_name = provider_name
         self.registry = registry
         self.settings = settings
         self._entries = [entry for entry in registry.models if entry.provider == provider_name]
-        envs = {
+        self._credential_envs = {
             entry.upstream.api_key_env
             for entry in self._entries
             if entry.upstream is not None and entry.upstream.api_key_env
         }
-        self.configured = any(os.getenv(name) for name in envs)
-        self.health = "healthy" if self.configured else "unconfigured"
+        self._credential_resolver = credential_resolver
+        self._configured_fallback = any(
+            os.getenv(name) for name in self._credential_envs
+        )
+        self._health_fallback = "healthy" if self._configured_fallback else "unconfigured"
+
+    def _environment_value(self, env_name: str) -> str | None:
+        if self._credential_resolver is not None:
+            try:
+                value = self._credential_resolver(env_name)
+            except Exception:
+                value = None
+            if value:
+                return str(value)
+        if self._credential_resolver is None:
+            value = os.getenv(env_name)
+            return value if value else None
+        # An explicit DB reference is authoritative; if it is unresolvable or
+        # removed the resolver itself falls back to the process environment.
+        return None
+
+    def _is_configured(self) -> bool:
+        if self._credential_resolver is not None:
+            return any(self._environment_value(name) for name in self._credential_envs)
+        return self._configured_fallback
+
+    @property
+    def configured(self) -> bool:
+        return self._is_configured()
+
+    @configured.setter
+    def configured(self, value: bool) -> None:
+        self._configured_fallback = bool(value)
+
+    @property
+    def health(self) -> str:
+        if self._credential_resolver is None:
+            return self._health_fallback
+        return "healthy" if self._is_configured() else "unconfigured"
+
+    @health.setter
+    def health(self, value: str) -> None:
+        self._health_fallback = str(value or "healthy")
 
     def _entry(self, model: str) -> ModelEntry | None:
         for entry in self._entries:
@@ -45,12 +94,11 @@ class RegistryProviderAdapter(ProviderAdapter):
                 return entry
         return self._entries[0] if self._entries else None
 
-    @staticmethod
-    def _api_key(entry: ModelEntry) -> str | None:
+    def _api_key(self, entry: ModelEntry) -> str | None:
         upstream = entry.upstream
         if upstream is None or not upstream.api_key_env:
             return None
-        return os.getenv(upstream.api_key_env)
+        return self._environment_value(upstream.api_key_env)
 
     @staticmethod
     def _base_url(entry: ModelEntry) -> str | None:
@@ -137,6 +185,7 @@ class RegistryProviderAdapter(ProviderAdapter):
         else:
             headers[upstream.auth_header or "Authorization"] = f"{upstream.auth_prefix or 'Bearer '}{api_key}"
         headers.update(upstream.extra_headers or {})
+        headers.update(outgoing_trace_headers())
         started = time.perf_counter()
         try:
             with httpx.Client(timeout=upstream.timeout_seconds) as client:

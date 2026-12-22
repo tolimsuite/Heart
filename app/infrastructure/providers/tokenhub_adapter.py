@@ -14,6 +14,7 @@ from app.domain.models.model_registry import (
     ModelProtocolBinding,
 )
 from app.domain.models.provider import ProviderRequest, ProviderResponse
+from app.core.observability.tracing import outgoing_trace_headers
 from app.infrastructure.providers.base import ProviderConfigError, ProviderFailure
 from app.infrastructure.providers.registry_adapter import RegistryProviderAdapter
 
@@ -98,6 +99,14 @@ def _collect_urls(node: Any, out: list[str]) -> None:
 
 
 def _find_key(node: Any, names: tuple[str, ...], *, recursive: bool = True) -> Any:
+    if isinstance(node, (list, tuple)):
+        if not recursive:
+            return None
+        for item in node:
+            found = _find_key(item, names, recursive=True)
+            if found is not None:
+                return found
+        return None
     if not isinstance(node, dict):
         return None
     wanted = {name.casefold() for name in names}
@@ -139,13 +148,32 @@ def _render_query_body(template: Any, *, task_id: str, model: str) -> Any:
     return template
 
 
+def _chat_completion_content(data: Any) -> str:
+    """Read assistant content from OpenAI-compatible choices without treating reasoning text as the answer."""
+    if not isinstance(data, dict) or not isinstance(data.get("choices"), list):
+        return ""
+    for choice in data["choices"]:
+        if not isinstance(choice, dict):
+            continue
+        message = choice.get("message")
+        if isinstance(message, dict):
+            value = message.get("content")
+            if isinstance(value, str) and value.strip():
+                return value
+        value = choice.get("text")
+        if isinstance(value, str) and value.strip():
+            return value
+    return ""
+
+
 def _describe_response(data: Any, *, request: ProviderRequest, started: float) -> ProviderResponse | None:
     urls: list[str] = []
-    _collect_urls(data, urls)
-    content = ""
+    content = _chat_completion_content(data)
+    if not content:
+        _collect_urls(data, urls)
     if urls:
         content = "\n".join(urls)
-    else:
+    elif not content:
         for key in ("content", "text", "output_text", "output"):
             value = _find_key(data, (key,))
             if isinstance(value, str) and value.strip():
@@ -185,8 +213,14 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
         *,
         client: httpx.Client | None = None,
         sleep=time.sleep,
+        credential_resolver: Any = None,
     ) -> None:
-        super().__init__(provider_name, registry, settings)
+        super().__init__(
+            provider_name,
+            registry,
+            settings,
+            credential_resolver=credential_resolver,
+        )
         self._client = client
         self._sleep = sleep
         self.poll_interval_seconds = max(
@@ -383,7 +417,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                     body[key] = copy.deepcopy(value)
         return body
 
-    def _poll_task(
+    def _query_task_once(
         self,
         client: httpx.Client,
         request: ProviderRequest,
@@ -392,19 +426,17 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
         task_id: str,
         *,
         started: float,
-    ) -> ProviderResponse:
+    ) -> tuple[str, ProviderResponse | None]:
         base_url = self._base_url(entry) or ""
         upstream = entry.upstream
         api_key = self._api_key(entry) or ""
         headers = {"Content-Type": "application/json"}
-        if upstream is not None and upstream.auth_query_param:
-            # Query auth is not expected for polling; keep API-key header as a fallback.
-            pass
         if upstream is not None:
             headers[upstream.auth_header or "Authorization"] = (
                 f"{upstream.auth_prefix or 'Bearer '}{api_key}"
             )
             headers.update(upstream.extra_headers or {})
+        headers.update(outgoing_trace_headers())
         suffix = binding.task_query_suffix.strip()
         if not suffix:
             raise ProviderFailure(
@@ -417,60 +449,77 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
         capability = binding.capability or {}
         method = str(capability.get("taskQueryMethod") or "GET").upper()
         template = capability.get("taskQueryBodyTemplate")
+        path = suffix.replace("{task_id}", quote(task_id, safe=""))
+        url = f"{base_url}{path}"
+        if method == "POST":
+            body = _render_query_body(template or {"task_id": "{task_id}"}, task_id=task_id, model=request.model)
+            response = client.post(url, headers=headers, json=body)
+        else:
+            response = client.get(url, headers=headers)
+        if response.status_code >= 400:
+            raise ProviderFailure(
+                f"{self.provider_name} task query HTTP status {response.status_code}",
+                provider=self.provider_name,
+                code="provider_http_error",
+                status_code=502,
+                retryable=response.status_code >= 500,
+            )
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise ProviderFailure(
+                "TokenHub task query returned non-JSON",
+                provider=self.provider_name,
+                code="provider_protocol_error",
+                status_code=502,
+                retryable=False,
+            ) from exc
+        status = _task_status(data)
+        if status in _SUCCESS_STATUSES:
+            result = _describe_response(data, request=request, started=started)
+            if result is not None:
+                result.metadata["provider_task_id"] = task_id
+                result.metadata["remote_status"] = status
+                return "success", result
+            raise ProviderFailure(
+                "TokenHub task succeeded without a result",
+                provider=self.provider_name,
+                code="provider_protocol_error",
+                status_code=502,
+                retryable=False,
+                details={"task_id": task_id, "status": status},
+            )
+        if status in _FAILED_STATUSES:
+            raise ProviderFailure(
+                f"TokenHub task failed: {status}",
+                provider=self.provider_name,
+                code="provider_job_failed",
+                status_code=502,
+                retryable=False,
+                details={"task_id": task_id, "status": status},
+            )
+        return "pending", None
+
+    def _poll_task(
+        self,
+        client: httpx.Client,
+        request: ProviderRequest,
+        entry: ModelEntry,
+        binding: ModelProtocolBinding,
+        task_id: str,
+        *,
+        started: float,
+    ) -> ProviderResponse:
         deadline = time.monotonic() + self.poll_timeout_seconds
         attempts = 0
         while True:
             attempts += 1
-            path = suffix.replace("{task_id}", quote(task_id, safe=""))
-            url = f"{base_url}{path}"
-            if method == "POST":
-                body = _render_query_body(template or {"task_id": "{task_id}"}, task_id=task_id, model=request.model)
-                response = client.post(url, headers=headers, json=body)
-            else:
-                response = client.get(url, headers=headers)
-            if response.status_code >= 400:
-                raise ProviderFailure(
-                    f"{self.provider_name} task query HTTP status {response.status_code}",
-                    provider=self.provider_name,
-                    code="provider_http_error",
-                    status_code=502,
-                    retryable=response.status_code >= 500,
-                )
-            try:
-                data = response.json()
-            except ValueError as exc:
-                raise ProviderFailure(
-                    "TokenHub task query returned non-JSON",
-                    provider=self.provider_name,
-                    code="provider_protocol_error",
-                    status_code=502,
-                    retryable=False,
-                ) from exc
-            status = _task_status(data)
-            if status in _SUCCESS_STATUSES:
-                result = _describe_response(data, request=request, started=started)
-                if result is not None:
-                    result.metadata["provider_task_id"] = task_id
-                    result.metadata["poll_attempts"] = attempts
-                    result.metadata["remote_status"] = status
-                    return result
-                raise ProviderFailure(
-                    "TokenHub task succeeded without a result",
-                    provider=self.provider_name,
-                    code="provider_protocol_error",
-                    status_code=502,
-                    retryable=False,
-                    details={"task_id": task_id, "status": status},
-                )
-            if status in _FAILED_STATUSES:
-                raise ProviderFailure(
-                    f"TokenHub task failed: {status}",
-                    provider=self.provider_name,
-                    code="provider_job_failed",
-                    status_code=502,
-                    retryable=False,
-                    details={"task_id": task_id, "status": status},
-                )
+            status, result = self._query_task_once(
+                client, request, entry, binding, task_id, started=started
+            )
+            if result is not None:
+                result.metadata["poll_attempts"] = attempts
+                return result
             if time.monotonic() >= deadline:
                 raise ProviderFailure(
                     "TokenHub task polling timed out",
@@ -482,6 +531,56 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 )
             if self.poll_interval_seconds:
                 self._sleep(min(self.poll_interval_seconds, max(0.0, deadline - time.monotonic())))
+
+    def query_task(
+        self, request: ProviderRequest, provider_task_id: str
+    ) -> ProviderResponse | None:
+        entry = self._entry(request.model)
+        if entry is None or entry.upstream is None:
+            raise ProviderConfigError("registry provider has no upstream configuration", provider=self.provider_name)
+        api_key = self._api_key(entry)
+        base_url = self._base_url(entry)
+        if not api_key or not base_url:
+            raise ProviderConfigError("registry provider is not configured", provider=self.provider_name)
+        definition, binding = self._definition_and_binding(entry, request)
+        if binding is None:
+            raise ProviderFailure(
+                "TokenHub async binding is missing",
+                provider=self.provider_name,
+                code="provider_protocol_error",
+                status_code=502,
+                retryable=False,
+            )
+        timeout = float(entry.upstream.timeout_seconds)
+        started = time.perf_counter()
+        client_context = nullcontext(self._client) if self._client is not None else httpx.Client(timeout=timeout)
+        try:
+            with client_context as client:
+                status, result = self._query_task_once(
+                    client, request, entry, binding, provider_task_id, started=started
+                )
+                if result is None:
+                    return None
+                result.metadata["poll_attempts"] = 1
+                return result
+        except ProviderFailure:
+            raise
+        except httpx.TimeoutException as exc:
+            raise ProviderFailure(
+                "provider task query timed out",
+                provider=self.provider_name,
+                code="provider_timeout",
+                status_code=504,
+                retryable=True,
+            ) from exc
+        except httpx.RequestError as exc:
+            raise ProviderFailure(
+                "provider task query failed",
+                provider=self.provider_name,
+                code="provider_unavailable",
+                status_code=502,
+                retryable=True,
+            ) from exc
 
     def invoke(self, request: ProviderRequest) -> ProviderResponse:
         entry = self._entry(request.model)
@@ -514,6 +613,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 f"{upstream.auth_prefix or 'Bearer '}{api_key}"
             )
         headers.update(upstream.extra_headers or {})
+        headers.update(outgoing_trace_headers())
         timeout = float(upstream.timeout_seconds)
         started = time.perf_counter()
         client_context = nullcontext(self._client) if self._client is not None else httpx.Client(timeout=timeout)
@@ -553,6 +653,21 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                             code="provider_protocol_error",
                             status_code=502,
                             retryable=False,
+                        )
+                    if bool(request.metadata.get("defer_polling")):
+                        return ProviderResponse(
+                            content="",
+                            artifact_uri="",
+                            provider=request.provider,
+                            model_version=request.model,
+                            metadata={
+                                "pending": True,
+                                "provider_task_id": task_id,
+                                "remote_status": _task_status(data) or "processing",
+                                "provider_status": "polling",
+                                "degraded": False,
+                                "latency_ms": round((time.perf_counter() - started) * 1000, 2),
+                            },
                         )
                     return self._poll_task(client, request, entry, binding, task_id, started=started)
                 result = _describe_response(data, request=request, started=started)
