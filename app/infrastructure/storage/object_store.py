@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import json
 import importlib.util
+import os
 from pathlib import Path
 from typing import Any, Callable
 
 from app.core.config.settings import Settings
 from app.domain.ports.storage import ObjectStore
-from app.infrastructure.status import DegradationTracker, safe_reason
+from app.infrastructure.status import DegradationTracker, fail_closed_backends, safe_reason
 
 
 class LocalObjectStore(ObjectStore):
@@ -49,6 +50,21 @@ class LocalObjectStore(ObjectStore):
             return self._uri_to_path(uri).exists()
         except ValueError:
             return False
+
+    def healthcheck(self) -> bool:
+        if not self.root.is_dir() or not os.access(self.root, os.R_OK | os.W_OK):
+            raise ObjectStoreUnavailable("local_object_store_root_unavailable")
+        return True
+
+    def delete(self, uri: str) -> bool:
+        try:
+            path = self._uri_to_path(uri)
+        except ValueError:
+            return False
+        if not path.exists() or not path.is_file():
+            return False
+        path.unlink()
+        return True
 
 
 class ObjectStoreUnavailable(RuntimeError):
@@ -170,6 +186,29 @@ class S3ObjectStore(ObjectStore):
                 return False
             raise
 
+    def delete(self, uri: str) -> bool:
+        bucket, object_key = self._parse_uri(uri)
+        if not object_key:
+            return False
+        try:
+            self._get_client().delete_object(Bucket=bucket, Key=object_key)
+            return True
+        except Exception as exc:
+            response = getattr(exc, "response", None)
+            error = response.get("Error", {}) if isinstance(response, dict) else {}
+            if str(error.get("Code") or "") in {"404", "NoSuchKey", "NotFound"}:
+                return False
+            raise
+
+    def healthcheck(self) -> bool:
+        try:
+            self._get_client().head_bucket(Bucket=self.bucket)
+        except Exception as exc:
+            raise ObjectStoreUnavailable(
+                f"s3_healthcheck_failed:{type(exc).__name__}"
+            ) from exc
+        return True
+
 
 class MinioObjectStore(S3ObjectStore):
     """MinIO uses the S3 API with a minio:// logical URI scheme."""
@@ -239,6 +278,22 @@ class FallbackObjectStore(ObjectStore):
         except Exception as exc:
             self._mark_degraded(exc)
             return self.fallback.exists(uri)
+
+    def delete(self, uri: str) -> bool:
+        if uri.startswith(("local://", "local:")):
+            return self.fallback.delete(uri)
+        try:
+            return self.primary.delete(uri)
+        except Exception as exc:
+            self._mark_degraded(exc)
+            return self.fallback.delete(uri)
+
+    def healthcheck(self) -> bool:
+        try:
+            return bool(self.primary.healthcheck())
+        except Exception as exc:
+            self._mark_degraded(exc)
+            raise
 
 
 def build_object_store(
@@ -316,6 +371,16 @@ def build_object_store(
                 f"unsupported_object_store:{requested}"
             )
     except Exception as exc:
+        if fail_closed_backends(settings):
+            if tracker is not None:
+                tracker.register(
+                    "object_store",
+                    requested=requested,
+                    effective="unavailable",
+                    degraded=True,
+                    reason=safe_reason(exc, "object_store_unavailable"),
+                )
+            raise RuntimeError("production object store unavailable") from exc
         if tracker is not None:
             tracker.register(
                 "object_store",
@@ -332,6 +397,8 @@ def build_object_store(
             requested=requested,
             effective=requested,
         )
+    if fail_closed_backends(settings):
+        return store
     return FallbackObjectStore(
         store,
         fallback,
