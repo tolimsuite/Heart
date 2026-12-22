@@ -17,12 +17,28 @@ class StorageTieringService:
         *,
         audit: Any | None = None,
         metrics: Any | None = None,
+        object_store: Any | None = None,
     ) -> None:
         self.db = db
         self.settings = settings
         self.audit = audit
         self.metrics = metrics
+        self.object_store = object_store
         self._tables = ("task_run", "audit_log", "event_store", "artifact", "generation_task")
+        self._compact_fields: dict[str, dict[str, str]] = {
+            "task_run": {"input_json": "{}", "output_json": "{}", "scope_json": "{}"},
+            "generation_task": {
+                "raw_prompt": "[archived]",
+                "enhanced_prompt_json": "{}",
+                "memory_refs_json": "[]",
+                "quality_result_json": "{}",
+                "result_json": "{}",
+                "harness_selection_json": "{}",
+            },
+            "audit_log": {"detail_json": "{}"},
+            "event_store": {"payload_json": "{}"},
+            "artifact": {"metadata_json": "{}"},
+        }
 
     @property
     def enabled(self) -> bool:
@@ -86,21 +102,30 @@ class StorageTieringService:
                         )
                         if not row:
                             continue
-                        archive_uri = (
-                            archive_prefix.rstrip("/") + f"/{tenant_id}/{table}/{source_id}.json"
-                            if archive_prefix
-                            else f"archive://{tenant_id}/{table}/{source_id}.json"
-                        )
+                        archived_json = json.dumps(dict(row), ensure_ascii=False, default=str)
+                        use_object_store = self.object_store is not None and not archive_prefix
+                        if use_object_store:
+                            archive_uri = self.object_store.put_bytes(
+                                f"archive/{tenant_id}/{table}/{source_id}.json",
+                                archived_json.encode("utf-8"),
+                                "application/json",
+                            )
+                        else:
+                            archive_uri = (
+                                archive_prefix.rstrip("/") + f"/{tenant_id}/{table}/{source_id}.json"
+                                if archive_prefix
+                                else f"archive://{tenant_id}/{table}/{source_id}.json"
+                            )
                         existing = self.db.fetchone(
                             "SELECT id FROM storage_archive WHERE tenant_id = ? AND source_table = ? AND source_id = ?",
                             (tenant_id, table, source_id),
                         )
-                        archived_json = json.dumps(dict(row), ensure_ascii=False, default=str)
+                        stored_archive_json = "{}" if use_object_store else archived_json
                         if existing:
                             self.db.execute(
                                 "UPDATE storage_archive SET archived_json = ?, archive_uri = ?, "
                                 "status = 'cold', archived_at = ? WHERE id = ?",
-                                (archived_json, archive_uri, now, existing["id"]),
+                                (stored_archive_json, archive_uri, now, existing["id"]),
                             )
                         else:
                             self.db.execute(
@@ -110,12 +135,22 @@ class StorageTieringService:
                                    archive_uri, status, archived_at)
                                 VALUES (?, ?, ?, ?, ?, ?, 'cold', ?)
                                 """,
-                                (new_id("archive"), tenant_id, table, source_id, archived_json, archive_uri, now),
+                                (new_id("archive"), tenant_id, table, source_id, stored_archive_json, archive_uri, now),
                             )
-                        self.db.execute(
-                            f"UPDATE {table} SET storage_tier = 'cold' WHERE id = ? AND tenant_id = ?",
-                            (source_id, tenant_id),
-                        )
+                        if use_object_store and table in self._compact_fields:
+                            compact = self._compact_fields[table]
+                            assignments = ", ".join(f"{col} = ?" for col in compact)
+                            values = list(compact.values()) + ["cold", source_id, tenant_id]
+                            self.db.execute(
+                                f"UPDATE {table} SET {assignments}, storage_tier = ? "
+                                "WHERE id = ? AND tenant_id = ?",
+                                values,
+                            )
+                        else:
+                            self.db.execute(
+                                f"UPDATE {table} SET storage_tier = 'cold' WHERE id = ? AND tenant_id = ?",
+                                (source_id, tenant_id),
+                            )
                     except Exception as exc:
                         errors.append(f"{table}:{type(exc).__name__}")
         run_id = new_id("tiering")
@@ -248,10 +283,42 @@ class StorageTieringService:
             or str(archive.get("status") or "") != "restored"
         )
         if changed:
-            self.db.execute(
-                f"UPDATE {source_table} SET storage_tier = 'hot' WHERE id = ? AND tenant_id = ?",
-                (source_id, tenant_id),
-            )
+            archive_payload: dict[str, Any] = {}
+            try:
+                parsed = json.loads(archive.get("archived_json") or "{}")
+                if isinstance(parsed, dict):
+                    archive_payload = parsed
+            except (TypeError, ValueError):
+                archive_payload = {}
+            if (
+                not archive_payload.get("id")
+                and self.object_store is not None
+                and archive.get("archive_uri")
+            ):
+                try:
+                    raw = self.object_store.read_bytes(str(archive["archive_uri"]))
+                    parsed = json.loads(raw.decode("utf-8"))
+                    if isinstance(parsed, dict):
+                        archive_payload = parsed
+                except Exception:
+                    archive_payload = {}
+            restore_fields = {
+                key: archive_payload[key]
+                for key in self._compact_fields.get(source_table, {})
+                if key in archive_payload
+            }
+            if restore_fields:
+                assignments = ", ".join(f"{col} = ?" for col in restore_fields)
+                self.db.execute(
+                    f"UPDATE {source_table} SET {assignments}, storage_tier = 'hot' "
+                    "WHERE id = ? AND tenant_id = ?",
+                    [*restore_fields.values(), source_id, tenant_id],
+                )
+            else:
+                self.db.execute(
+                    f"UPDATE {source_table} SET storage_tier = 'hot' WHERE id = ? AND tenant_id = ?",
+                    (source_id, tenant_id),
+                )
             self.db.execute(
                 "UPDATE storage_archive SET status = 'restored' WHERE id = ?",
                 (archive["id"],),
@@ -304,6 +371,12 @@ class StorageTieringService:
             raise KeyError(f"storage archive not found: {source_table}:{source_id}")
         if str(archive.get("status") or "") != "restored":
             raise ValueError("archive must be restored before purge")
+        archived_object_deleted = False
+        if self.object_store is not None and archive.get("archive_uri"):
+            try:
+                archived_object_deleted = bool(self.object_store.delete(str(archive["archive_uri"])))
+            except Exception:
+                archived_object_deleted = False
         self.db.execute("DELETE FROM storage_archive WHERE id = ?", (archive["id"],))
         if self.audit is not None:
             try:
