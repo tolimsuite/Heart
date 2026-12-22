@@ -3,7 +3,10 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Request, Response
 
 from app.api.v1.deps import get_container, get_identity
-from app.api.v1.event_hooks import publish_event
+from app.capabilities.generation.orchestration.lifecycle_events import (
+    publish_generation_finished,
+    publish_generation_submitted,
+)
 from app.core.contracts import GenerationTaskRequest
 
 router = APIRouter(tags=["generation"])
@@ -11,61 +14,25 @@ router = APIRouter(tags=["generation"])
 
 def _publish_generation_events(container, request, payload, result) -> None:
     identity = get_identity(request)
-    task_id = result.get("task_id")
-    trace_id = result.get("trace_id")
-    quality = result.get("quality_result") or {}
-    status = str(result.get("status") or "")
-    payload_base = {
-        "task_type": "generation",
-        "status": status,
-        "product": payload.product,
-        "quality_decision": quality.get("decision"),
-        "quality_score": quality.get("quality_score"),
-        "failure_modes": list(quality.get("failure_modes") or []),
-        "retry_count": result.get("retry_count", 0),
-    }
-    common = dict(
+    event_bus = getattr(container, "event_bus", None)
+    publish_generation_submitted(
+        event_bus,
         tenant_id=identity.tenant_id,
-        user_id=payload.user_id,
-        project_id=payload.project_id,
-        canvas_id=payload.canvas_id,
-        task_id=task_id,
-        trace_id=trace_id,
+        request=payload,
+        result=result,
+        queued=False,
     )
-    for event_type in ("task.created", "task.running"):
-        publish_event(container, event_type, payload=payload_base, source="generation", **common)
-    outcome = {
-        "succeeded": "task.succeeded",
-        "partial": "task.partial",
-        "timeout": "task.timeout",
-    }.get(status, "task.failed")
-    publish_event(container, outcome, payload=payload_base, source="generation", **common)
-    publish_event(container, "generation.completed", payload=payload_base, source="generation", **common)
-    if status == "failed_quality_gate" or quality.get("decision") == "fail":
-        publish_event(
-            container,
-            "generation.quality_failed",
-            payload=payload_base,
-            source="generation",
-            **common,
-        )
-    if quality.get("human_review_required") or quality.get("decision") in {"fail", "suspect"}:
-        publish_event(
-            container,
-            "quality.review.required",
-            payload={
-                "target_type": "generation",
-                "target_id": task_id,
-                "task_id": task_id,
-                "decision": quality.get("decision"),
-                "failure_modes": list(quality.get("failure_modes") or []),
-            },
-            source="generation",
-            **common,
-        )
+    publish_generation_finished(
+        event_bus,
+        tenant_id=identity.tenant_id,
+        request=payload,
+        result=result,
+    )
 
 
 def _execute_generation(container, request: Request, payload: GenerationTaskRequest):
+    if payload.async_mode:
+        return container.generation_job_service.submit(payload)
     result = container.orchestrator.run_generation(payload)
     identity = get_identity(request)
     telemetry = result.get("provider_telemetry") or {}
@@ -85,7 +52,10 @@ def _execute_generation(container, request: Request, payload: GenerationTaskRequ
     return result
 
 
-@router.post("/generation/tasks")
+@router.post(
+    "/generation/tasks",
+    responses={202: {"description": "Accepted for durable asynchronous generation"}},
+)
 def create_generation_task(
     payload: GenerationTaskRequest,
     request: Request,
@@ -102,7 +72,10 @@ def create_generation_task(
     idempotency_key = request.headers.get("Idempotency-Key")
     service = getattr(container, "idempotency_service", None)
     if service is None or idempotency_key is None or not str(idempotency_key).strip():
-        return _execute_generation(container, request, payload)
+        result = _execute_generation(container, request, payload)
+        if payload.async_mode:
+            response.status_code = 202
+        return result
     identity = get_identity(request)
     result, replayed = service.execute(
         tenant_id=identity.tenant_id,
@@ -114,4 +87,6 @@ def create_generation_task(
     )
     if replayed:
         response.headers["Idempotency-Replayed"] = "true"
+    if payload.async_mode:
+        response.status_code = 202
     return result

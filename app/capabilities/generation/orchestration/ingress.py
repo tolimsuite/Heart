@@ -51,12 +51,13 @@ class IngressGateway:
         user_id: str,
         operation: str,
         task_id: str | None = None,
+        trace_id: str | None = None,
     ) -> RequestContext:
         self.ensure_principal(tenant_id, user_id)
         context = RequestContext(
             tenant_id=tenant_id,
             user_id=user_id,
-            trace_id=new_id("trace"),
+            trace_id=trace_id or new_id("trace"),
             task_id=task_id or new_id("task"),
         )
         self.audit.log(
