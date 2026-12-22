@@ -13,19 +13,28 @@ from app.domain.ports import (
     ProviderResolverPort,
     TaskRepositoryPort,
 )
-from app.capabilities.generation.orchestration.ingress import IngressGateway
+from app.capabilities.generation.orchestration.ingress import IngressGateway, RequestContext
+from app.capabilities.generation.orchestration.pending_generation import GenerationPendingStore
 from app.capabilities.generation.prompt.enhancer import PromptEnhancer
-from app.capabilities.generation.prompt.harness import HarnessEngine
+from app.capabilities.generation.prompt.harness import (
+    HarnessEngine,
+    HarnessProfile,
+    HarnessResult,
+    HarnessSelection,
+)
 from app.capabilities.generation.prompt.mapper import ProviderRequestMapper
-from app.capabilities.generation.prompt.parser import PromptParser
+from app.capabilities.generation.prompt.parser import PromptParser, PromptSchema
 from app.capabilities.generation.prompt.validator import PromptValidationError, PromptValidator
 from app.capabilities.governance.compliance.guards import PromptInjectionGuard
 from app.capabilities.media.quality.failure_modes import FailureModeLibrary
 from app.capabilities.media.quality.gate import QualityGate
+from app.domain.models.memory import MemoryRef
+from app.domain.models.provider import ProviderRequest
 from app.domain.models.quality import QualityResult
 from app.capabilities.generation.response.postprocess import ResponsePostProcessor
 from app.core.contracts import GenerationTaskRequest
 from app.capabilities.generation.routing.quota import estimate_tokens
+from app.capabilities.generation.routing.pricing import compute_usage_cost
 from app.domain.models.model_routing import (
     RoutingCandidate,
     RoutingContext,
@@ -89,6 +98,7 @@ class GenerationOrchestrator:
         )
         self.shadow_eval_service = shadow_eval_service
         self.input_guard = input_guard or PromptInjectionGuard(settings)
+        self.pending_store = GenerationPendingStore(db)
         self.parser = PromptParser()
         self.enhancer = PromptEnhancer()
         self.validator = PromptValidator()
@@ -302,15 +312,16 @@ class GenerationOrchestrator:
             or None
         )
         audio = getattr(enhanced, "audio", None) or {}
-        sync_rules = getattr(profile, "sync_rules", None) or {}
+        # sync_rules are post-generation guidance for the prompt harness (for
+        # example audio/subtitle alignment). They do not make an audio track a
+        # hard model capability requirement; only explicit user/prompt audio
+        # intent does that. Otherwise a silent video request would be excluded
+        # from models whose capabilities correctly report supports_audio=false.
         requirements = RoutingRequirements(
             duration_ms=getattr(enhanced, "duration_ms", None),
             resolution=str(resolution) if resolution else None,
             aspect_ratio=getattr(enhanced, "aspect_ratio", None),
-            requires_audio=bool(
-                (isinstance(audio, dict) and audio.get("enabled"))
-                or sync_rules.get("require_audio_track")
-            ),
+            requires_audio=bool(isinstance(audio, dict) and audio.get("enabled")),
             requires_reference_image=bool(
                 getattr(enhanced, "references", None) or []
             ),
@@ -557,14 +568,747 @@ class GenerationOrchestrator:
             },
         )
 
-    def run_generation(self, request: GenerationTaskRequest) -> dict[str, Any]:
+    def _require_managed_task_active(
+        self, task_id: str, managed_task: bool
+    ) -> None:
+        if not managed_task:
+            return
+        current = self.tasks.get(task_id)
+        if current is None or str(current.get("status") or "") == "canceled":
+            raise GatewayError(
+                "generation task was canceled",
+                code="task_canceled",
+                status_code=409,
+                details={"task_id": task_id},
+            )
+
+    def _settle_generation_quota(
+        self,
+        *,
+        request: GenerationTaskRequest,
+        task_id: str,
+        provider_response: Any,
+        provider_request: Any,
+        selected_candidate: Any,
+        enhanced: Any,
+        profile: Any,
+        reservation_id: str | None,
+    ) -> None:
+        if self.quota_service is None:
+            return
+        try:
+            usage_meta = provider_response.metadata.get("usage") or {}
+            tokens_used = estimate_tokens(
+                usage_meta, provider_request.prompt
+            )
+            duration_placeholder = int(
+                provider_request.params.get("duration_ms")
+                or getattr(enhanced, "duration_ms", 0)
+                or 0
+            )
+            model_entry = None
+            if self.model_registry is not None:
+                try:
+                    model_entry = self.model_registry.find(
+                        selected_candidate.key
+                    )
+                except Exception:
+                    model_entry = None
+            price = dict(
+                getattr(model_entry, "price", None)
+                or selected_candidate.price
+                or {}
+            )
+            usage_cost = compute_usage_cost(
+                price,
+                usage_meta,
+                duration_ms=duration_placeholder,
+            )
+            provider_name = getattr(
+                provider_response, "provider", selected_candidate.provider
+            )
+            model_name = getattr(
+                provider_response, "model_version", selected_candidate.model
+            )
+            settled_id = None
+            if reservation_id:
+                settled_id = self.quota_service.settle(
+                    reservation_id,
+                    tokens=tokens_used,
+                    duration_ms=duration_placeholder,
+                    cost_amount=float(usage_cost["cost"] or 0.0),
+                    provider=provider_name,
+                    model=model_name,
+                    task_id=task_id,
+                    harness_version=getattr(profile, "version", None),
+                    canvas_id=getattr(request, "canvas_id", None),
+                    currency=str(usage_cost.get("currency") or "CNY"),
+                )
+            if settled_id is None:
+                self.quota_service.record(
+                    tenant_id=request.tenant_id,
+                    user_id=request.user_id,
+                    project_id=request.project_id,
+                    provider=provider_name,
+                    model=model_name,
+                    tokens=tokens_used,
+                    duration_ms=duration_placeholder,
+                    cost_placeholder=float(
+                        selected_candidate.estimated_cost or 0.0
+                    ),
+                    cost_amount=usage_cost["cost"],
+                    status="ok",
+                    task_id=task_id,
+                    harness_version=getattr(profile, "version", None),
+                    canvas_id=getattr(request, "canvas_id", None),
+                    currency=str(usage_cost.get("currency") or "CNY"),
+                )
+        except Exception:
+            pass
+
+    def _suspend_for_provider_poll(
+        self, *, provider_response: Any, finish_args: dict[str, Any]
+    ) -> dict[str, Any]:
+        provider_task_id = str(provider_response.metadata.get("provider_task_id") or "")
+        if not provider_task_id:
+            raise GatewayError(
+                "provider pending response has no task id",
+                code="provider_protocol_error",
+                status_code=502,
+            )
+        request = finish_args["request"]
+        task_id = str(finish_args["task_id"])
+        state = {
+            "enhanced": finish_args["enhanced"].model_dump(mode="json"),
+            "memory_refs": [_as_dict(ref) for ref in finish_args["memory_refs"]],
+            "profile": finish_args["profile"].model_dump(mode="json"),
+            "selection": finish_args["selection"].model_dump(mode="json"),
+            "selection_summary": finish_args["selection_summary"],
+            "harness_result": finish_args["harness_result"].model_dump(mode="json"),
+            "gate_context": finish_args["gate_context"],
+            "precheck": finish_args["precheck"].model_dump(mode="json"),
+            "provider_request": finish_args["provider_request"].model_dump(mode="json"),
+            "provider_latency_ms": finish_args["provider_latency_ms"],
+            "selected_candidate": finish_args["selected_candidate"].model_dump(mode="json"),
+            "routing_summary": finish_args["routing_summary"],
+            "routing_degraded": finish_args["routing_degraded"],
+            "quota_state": finish_args["quota_state"],
+            "reservation_id": finish_args["reservation_id"],
+            "retry_count": finish_args["retry_count"],
+            "retry_parent_task_id": finish_args["retry_parent_task_id"],
+            "retry_root_task_id": finish_args["retry_root_task_id"],
+            "request_options": finish_args["request_options"],
+            "input_guard_result": finish_args["input_guard_result"],
+        }
+        self.pending_store.save(
+            task_id=task_id,
+            tenant_id=str(request.tenant_id),
+            provider=str(provider_response.provider or finish_args["selected_candidate"].provider),
+            provider_task_id=provider_task_id,
+            state=state,
+        )
+        self.audit.log(
+            "generation.polling.deferred",
+            tenant_id=str(request.tenant_id),
+            user_id=str(request.user_id),
+            trace_id=str(finish_args["trace_id"]),
+            resource_type="task",
+            resource_id=task_id,
+            detail={
+                "provider": str(provider_response.provider),
+                "provider_task_id": provider_task_id,
+            },
+        )
+        return {
+            "task_id": task_id,
+            "trace_id": finish_args["trace_id"],
+            "status": "polling",
+            "provider": str(provider_response.provider),
+            "provider_task_id": provider_task_id,
+            "accepted": True,
+        }
+
+    def _resume_pending_generation(
+        self,
+        *,
+        request: GenerationTaskRequest,
+        task_id: str,
+        trace_id: str,
+        pending: dict[str, Any],
+    ) -> dict[str, Any]:
+        started_perf = time.perf_counter()
+        outcome = "failed"
+        state = pending.get("state") or {}
+        provider_task_id = str(pending.get("provider_task_id") or "")
+        try:
+            self._require_managed_task_active(task_id, True)
+            provider_request = ProviderRequest.model_validate(state.get("provider_request") or {})
+            provider_name = str(pending.get("provider") or provider_request.provider)
+            finder = getattr(self.providers, "find", None)
+            provider = finder(provider_name) if callable(finder) else self.providers.get(provider_name)
+            query_task = getattr(provider, "query_task", None)
+            if provider is None or not callable(query_task):
+                raise GatewayError(
+                    "provider does not support asynchronous task queries",
+                    code="provider_polling_unsupported",
+                    status_code=409,
+                )
+            try:
+                provider_response = query_task(provider_request, provider_task_id)
+            except ProviderFailure as exc:
+                self.pending_store.delete(task_id)
+                self.audit.log(
+                    "provider.call.failed",
+                    tenant_id=str(request.tenant_id),
+                    user_id=str(request.user_id),
+                    trace_id=trace_id,
+                    resource_type="task",
+                    resource_id=task_id,
+                    status="error",
+                    detail={**exc.to_dict(), "provider_task_id": provider_task_id},
+                )
+                raise GatewayError(
+                    "provider asynchronous task failed",
+                    code=exc.code or "provider_job_failed",
+                    status_code=exc.status_code or 502,
+                    details={**exc.to_dict(), "provider_task_id": provider_task_id},
+                ) from exc
+            if provider_response is None:
+                self.pending_store.record_poll(task_id)
+                outcome = "polling"
+                return {
+                    "task_id": task_id,
+                    "trace_id": trace_id,
+                    "status": "polling",
+                    "provider": provider_name,
+                    "provider_task_id": provider_task_id,
+                    "accepted": True,
+                }
+            finish_args = {
+                "request": request,
+                "task_id": task_id,
+                "trace_id": trace_id,
+                "provider_request": provider_request,
+                "enhanced": PromptSchema.model_validate(state.get("enhanced") or {}),
+                "memory_refs": [MemoryRef.model_validate(item) for item in (state.get("memory_refs") or [])],
+                "profile": HarnessProfile.model_validate(state.get("profile") or {}),
+                "selection": HarnessSelection.model_validate(state.get("selection") or {}),
+                "selection_summary": state.get("selection_summary") or {},
+                "harness_result": HarnessResult.model_validate(state.get("harness_result") or {}),
+                "gate_context": state.get("gate_context") or {},
+                "precheck": QualityResult.model_validate(state.get("precheck") or {}),
+                "provider_latency_ms": float(state.get("provider_latency_ms") or 0.0),
+                "selected_candidate": RoutingCandidate.model_validate(state.get("selected_candidate") or {}),
+                "routing_summary": state.get("routing_summary") or {},
+                "routing_degraded": bool(state.get("routing_degraded")),
+                "quota_state": state.get("quota_state"),
+                "reservation_id": state.get("reservation_id"),
+                "retry_count": int(state.get("retry_count") or 0),
+                "retry_parent_task_id": state.get("retry_parent_task_id"),
+                "retry_root_task_id": state.get("retry_root_task_id"),
+                "request_options": state.get("request_options") or {},
+                "input_guard_result": state.get("input_guard_result"),
+                "managed_task": True,
+            }
+            response = self._finish_generation(provider_response=provider_response, **finish_args)
+            self.pending_store.delete(task_id)
+            outcome = str(response.get("status") or "succeeded")
+            return response
+        except GatewayError:
+            self.pending_store.delete(task_id)
+            log_event(
+                "task.generation.failed",
+                level="error",
+                task_id=task_id,
+                error_type="gateway_error",
+            )
+            raise
+        except Exception as exc:
+            self.pending_store.delete(task_id)
+            self.audit.log(
+                "generation.failed",
+                tenant_id=str(request.tenant_id),
+                user_id=str(request.user_id),
+                trace_id=trace_id,
+                resource_type="task",
+                resource_id=task_id,
+                status="error",
+                detail={"error": type(exc).__name__},
+            )
+            raise GatewayError(
+                "generation pipeline failed", code="internal_error", status_code=500
+            ) from exc
+        finally:
+            duration_ms = (time.perf_counter() - started_perf) * 1000
+            if self.metrics is not None:
+                try:
+                    self.metrics.record_task("generation", outcome, duration_ms)
+                except Exception:
+                    pass
+            log_event(
+                "task.generation.finished",
+                task_id=task_id,
+                status=outcome,
+                duration_ms=round(duration_ms, 2),
+            )
+
+    def _finish_generation(
+        self,
+        *,
+        request: GenerationTaskRequest,
+        task_id: str,
+        trace_id: str,
+        provider_response: Any,
+        provider_request: Any,
+        enhanced: Any,
+        memory_refs: list[Any],
+        profile: Any,
+        selection: Any,
+        selection_summary: dict[str, Any],
+        harness_result: Any,
+        gate_context: dict[str, Any],
+        precheck: Any,
+        provider_latency_ms: float,
+        selected_candidate: Any,
+        routing_summary: dict[str, Any],
+        routing_degraded: bool,
+        quota_state: dict[str, Any] | None,
+        reservation_id: str | None,
+        retry_count: int,
+        retry_parent_task_id: Any,
+        retry_root_task_id: Any,
+        request_options: dict[str, Any],
+        input_guard_result: dict[str, Any] | None,
+        managed_task: bool,
+    ) -> dict[str, Any]:
+        context = RequestContext(
+            tenant_id=request.tenant_id,
+            user_id=request.user_id,
+            trace_id=trace_id,
+            task_id=task_id,
+        )
+        self._settle_generation_quota(
+            request=request,
+            task_id=task_id,
+            provider_response=provider_response,
+            provider_request=provider_request,
+            selected_candidate=selected_candidate,
+            enhanced=enhanced,
+            profile=profile,
+            reservation_id=reservation_id,
+        )
+        options = getattr(request, "options", None) or {}
+        priority_requested = (
+            options.get("deep_judge") is True
+            or options.get("deep_judge_requested") is True
+            or str(options.get("priority") or "").casefold()
+            in {"high", "critical"}
+        )
+        if priority_requested:
+            try:
+                provider_response.metadata["deep_judge_requested"] = True
+            except Exception:
+                pass
+
+        self._require_managed_task_active(task_id, managed_task)
+        quality_result = self.quality.evaluate(
+            provider_response=provider_response,
+            prompt_schema=enhanced,
+            profile=profile,
+            context=gate_context,
+        )
+        if (
+            getattr(self.settings, "compliance_enabled", True)
+            and getattr(self.settings, "prompt_injection_guard_enabled", True)
+            and self.input_guard is not None
+        ):
+            try:
+                output_guard = self.input_guard.check_output(
+                    str(getattr(provider_response, "content", "") or "")
+                )
+            except Exception:
+                output_guard = None
+            if output_guard and output_guard.get("decision") in {"block", "suspect"}:
+                self.audit.log(
+                    "safety.output.flagged",
+                    tenant_id=request.tenant_id,
+                    user_id=request.user_id,
+                    trace_id=context.trace_id,
+                    resource_type="task",
+                    resource_id=task_id,
+                    status="warning",
+                    detail={
+                        "risk_level": output_guard.get("risk_level"),
+                        "decision": output_guard.get("decision"),
+                        "categories": output_guard.get("categories") or [],
+                        "rule_hits": output_guard.get("rule_hits") or [],
+                        "findings": output_guard.get("findings") or {},
+                        "stage": "output",
+                    },
+                )
+                if self.metrics is not None:
+                    try:
+                        self.metrics.incr(
+                            "compliance.prompt_injection.output_blocked"
+                            if output_guard.get("blocked")
+                            else "compliance.prompt_injection.output_suspect"
+                        )
+                    except Exception:
+                        pass
+                modes = list(quality_result.failure_modes)
+                if "内容安全风险" not in modes:
+                    modes.append("内容安全风险")
+                details = dict(quality_result.details or {})
+                details["output_guard"] = output_guard
+                quality_result = quality_result.model_copy(
+                    update={
+                        "failure_modes": modes,
+                        "decision": "fail"
+                        if output_guard.get("blocked")
+                        else (
+                            "fail"
+                            if quality_result.decision == "fail"
+                            else "suspect"
+                        ),
+                        "retry_action": "human_review",
+                        "human_review_required": True,
+                        "details": details,
+                    }
+                )
+        quality_id = self.quality.persist(
+            tenant_id=request.tenant_id,
+            task_id=task_id,
+            target_type="generation",
+            target_id=task_id,
+            result=quality_result,
+        )
+        self.audit.log(
+            "quality.evaluated",
+            tenant_id=request.tenant_id,
+            user_id=request.user_id,
+            trace_id=context.trace_id,
+            resource_type="quality_evaluation",
+            resource_id=quality_id,
+            status="ok" if quality_result.decision == "pass" else "warning",
+            detail={
+                "decision": quality_result.decision,
+                "quality_score": quality_result.quality_score,
+                "failure_modes": quality_result.failure_modes,
+                "retry_action": quality_result.retry_action,
+            },
+        )
+        log_event(
+            "quality.evaluated",
+            task_id=task_id,
+            decision=quality_result.decision,
+            quality_score=quality_result.quality_score,
+            fast_gate_executed=bool(
+                (quality_result.details.get("fast_gate") or {}).get("executed")
+            ),
+            deep_judge_executed=bool(
+                (quality_result.details.get("deep_judge") or {}).get("executed")
+            ),
+            degraded=bool(quality_result.details.get("degraded")),
+        )
+
+        response = self.postprocessor.build(
+            task_id=task_id,
+            trace_id=context.trace_id,
+            enhanced_schema=enhanced,
+            memory_refs=memory_refs,
+            harness_result=harness_result,
+            provider_response=provider_response,
+            quality=quality_result,
+        )
+        response["provider_telemetry"] = {
+            "provider": getattr(provider_response, "provider", "mock"),
+            "model": getattr(provider_response, "model_version", provider_request.model),
+            "latency_ms": provider_latency_ms,
+            "cost_placeholder": 0.0,
+            "worker_cost_placeholder": 0.0,
+            "total_cost_placeholder": 0.0,
+            "degraded": bool(provider_response.metadata.get("degraded")),
+            "routing_reason": routing_summary["reason"],
+            "routing_candidate_reason": selected_candidate.reason,
+            "route_target_provider": selected_candidate.provider,
+            "route_target_model": selected_candidate.model,
+            "routing_cost_placeholder": float(
+                selected_candidate.estimated_cost or 0.0
+            ),
+            "routing_degraded": bool(routing_degraded),
+        }
+        response["routing"] = routing_summary
+        response["harness_version"] = getattr(profile, "version", None)
+        response["harness_selection"] = selection_summary
+        response["quota_state"] = quota_state
+        response["degraded"] = bool(
+            provider_response.metadata.get("degraded")
+            or getattr(selection, "degraded", False)
+        )
+        failure_resolution = None
+        if quality_result.failure_modes:
+            try:
+                failure_resolution = self._retry_resolution(quality_result)
+            except Exception:
+                failure_resolution = None
+        max_retry_attempts = max(
+            0, int(self.settings.auto_retry_max_attempts or 0)
+        )
+        retry_action = (
+            str(failure_resolution.get("retry_action") or "none")
+            if failure_resolution
+            else "none"
+        )
+        will_retry = bool(
+            self.settings.auto_retry_enabled
+            and response["status"] == "failed_quality_gate"
+            and failure_resolution
+            and failure_resolution.get("retryable")
+            and retry_action not in {"none", "human_review"}
+            and retry_count < max_retry_attempts
+        )
+        response["retry_count"] = retry_count
+        response["retry_reason"] = request_options.get("retry_reason")
+        response["auto_retry"] = {
+            "enabled": bool(self.settings.auto_retry_enabled),
+            "attempt": retry_count,
+            "max_attempts": max_retry_attempts,
+            "retry_reason": request_options.get("retry_reason"),
+            "retry_action": retry_action,
+            "retryable": bool(
+                failure_resolution.get("retryable")
+                if failure_resolution
+                else False
+            ),
+            "will_retry": will_retry,
+        }
+        if retry_parent_task_id:
+            response["parent_task_id"] = str(retry_parent_task_id)
+        if retry_root_task_id:
+            response["root_task_id"] = str(retry_root_task_id)
+        response["precheck"] = precheck.model_dump()
+        if input_guard_result and input_guard_result.get("decision") == "suspect":
+            response["safety_review"] = {
+                "required": True,
+                "decision": "suspect",
+                "risk_level": input_guard_result.get("risk_level"),
+                "categories": input_guard_result.get("categories") or [],
+                "reason": "prompt_injection_suspect",
+            }
+        response["cost_placeholder"] = {
+            "provider": {
+                "cost_placeholder": 0.0,
+                "calls": 1,
+                "currency": "placeholder",
+            },
+            "worker": {
+                "cost_placeholder": 0.0,
+                "unit": "task",
+                "currency": "placeholder",
+            },
+            "total_cost_placeholder": 0.0,
+            "note": "V2-4 cost fields are placeholders only.",
+        }
+
+        with self.db.transaction():
+            memory_text, memory_type = self._build_memory_text(
+                request=request,
+                enhanced=enhanced,
+                provider_response=provider_response,
+                quality_result=quality_result,
+            )
+            self._require_managed_task_active(task_id, managed_task)
+            previous_memory_events: list[dict[str, Any]] = []
+            if managed_task:
+                previous_memory_events = self.db.fetchall(
+                    "SELECT memory_id, candidate_id, decision FROM memory_write_event "
+                    "WHERE tenant_id = ? AND (task_id = ? OR batch_id = ?) ORDER BY created_at",
+                    (request.tenant_id, task_id, task_id),
+                )
+            if previous_memory_events:
+                previous_memory = previous_memory_events[-1]
+                response["memory_write"] = {
+                    "written": bool(previous_memory.get("memory_id")),
+                    "memory_id": previous_memory.get("memory_id"),
+                    "candidate_id": previous_memory.get("candidate_id"),
+                    "decision": previous_memory.get("decision"),
+                    "dedup_decision": None,
+                    "dedup_relation_id": None,
+                    "idempotent_replay": True,
+                }
+            else:
+                memory_write = self.memory.write(
+                    content=memory_text,
+                    tenant_id=request.tenant_id,
+                    user_id=request.user_id,
+                    project_id=request.project_id,
+                    canvas_id=request.canvas_id,
+                    memory_type=memory_type,
+                    scope="project",
+                    metadata={
+                        "task_id": task_id,
+                        "trace_id": context.trace_id,
+                        "quality_decision": quality_result.decision,
+                        "quality_score": quality_result.quality_score,
+                        "confidence": quality_result.quality_score,
+                        "failure_modes": quality_result.failure_modes,
+                        "batch_id": task_id,
+                    },
+                    source_type="generation_task",
+                    source_id=task_id,
+                    task_id=task_id,
+                    title=f"生成任务 {task_id}",
+                    batch_id=task_id,
+                )
+                candidate = getattr(memory_write, "candidate", None)
+                response["memory_write"] = {
+                    "written": getattr(memory_write, "written", False),
+                    "memory_id": getattr(getattr(memory_write, "memory", None), "id", None),
+                    "candidate_id": (
+                        candidate.get("id") if isinstance(candidate, dict) else None
+                    ),
+                    "decision": getattr(
+                        getattr(memory_write, "evaluation", None), "decision", None
+                    ),
+                    "dedup_decision": getattr(
+                        getattr(memory_write, "dedup", None), "decision", None
+                    ),
+                    "dedup_relation_id": getattr(
+                        getattr(memory_write, "dedup", None), "relation_id", None
+                    ),
+                }
+            self.audit.log(
+                "memory.write.evaluated",
+                tenant_id=request.tenant_id,
+                user_id=request.user_id,
+                trace_id=context.trace_id,
+                resource_type="generation_task",
+                resource_id=task_id,
+                detail=response["memory_write"],
+            )
+
+            self._save_generation_task(
+                task_id=task_id,
+                request=request,
+                enhanced=enhanced,
+                memory_refs=memory_refs,
+                profile=profile,
+                provider_response=provider_response,
+                quality_result=quality_result,
+                response=response,
+            )
+
+        final_status = (
+            "failed"
+            if response["status"] == "failed_quality_gate"
+            else response["status"]
+        )
+        if not managed_task:
+            self.tasks.update(
+                task_id,
+                status=final_status,
+                output=response,
+                finished=True,
+                error=None
+                if response["status"] != "failed_quality_gate"
+                else "quality gate failed",
+            )
+        self.audit.log(
+            "response.ready",
+            tenant_id=request.tenant_id,
+            user_id=request.user_id,
+            trace_id=context.trace_id,
+            resource_type="task",
+            resource_id=task_id,
+            status="ok" if response["status"] != "failed_quality_gate" else "error",
+            detail={
+                "status": response["status"],
+                "routing": {
+                    "selected_provider": routing_summary.get(
+                        "selected_provider"
+                    ),
+                    "selected_model": routing_summary.get("selected_model"),
+                    "reason": routing_summary.get("reason"),
+                },
+                "harness_version": getattr(profile, "version", None),
+                "degraded": bool(response.get("degraded")),
+            },
+        )
+        try:
+            self._maybe_record_shadow_eval(
+                request=request,
+                context=context,
+                task_id=task_id,
+                response=response,
+                enhanced=enhanced,
+                profile=profile,
+                provider_response=provider_response,
+                quality_result=quality_result,
+            )
+        except Exception:
+            pass
+        _outcome = response.get("status") or "failed"
+        log_event(
+            "task.generation.completed",
+            task_id=task_id,
+            status=_outcome,
+            quality_decision=quality_result.decision,
+        )
+        retried_response = None
+        if not managed_task:
+            retried_response = self._maybe_auto_retry(
+                request=request,
+                context=context,
+                task_id=task_id,
+                response=response,
+                quality_result=quality_result,
+                retry_count=retry_count,
+                retry_root_task_id=retry_root_task_id,
+            )
+        if retried_response is not None:
+            return retried_response
+        return response
+
+    def run_generation(
+        self,
+        request: GenerationTaskRequest,
+        *,
+        task_id: str | None = None,
+        trace_id: str | None = None,
+        managed_task: bool = False,
+    ) -> dict[str, Any]:
+        if managed_task:
+            if not task_id:
+                raise ValueError("managed_task requires task_id")
+            existing_task = self.tasks.get(task_id)
+            if (
+                existing_task is None
+                or str(existing_task.get("tenant_id")) != str(request.tenant_id)
+            ):
+                raise GatewayError(
+                    "generation task not found",
+                    code="task_not_found",
+                    status_code=404,
+                    details={"task_id": task_id},
+                )
         context = self.ingress.begin(
             tenant_id=request.tenant_id,
             user_id=request.user_id,
             operation="generation.create",
+            task_id=task_id,
+            trace_id=trace_id,
         )
         task_id = context.task_id
         set_trace_id(context.trace_id)
+        if managed_task:
+            pending = self.pending_store.load(task_id)
+            if pending is not None:
+                return self._resume_pending_generation(
+                    request=request,
+                    task_id=task_id,
+                    trace_id=context.trace_id,
+                    pending=pending,
+                )
         _metric_started = time.perf_counter()
         _outcome = "failed"
         request_options = dict(getattr(request, "options", None) or {})
@@ -575,54 +1319,63 @@ class GenerationOrchestrator:
             retry_count = 0
         retry_parent_task_id = request_options.get("retry_parent_task_id")
         retry_root_task_id = request_options.get("retry_root_task_id") or retry_parent_task_id
-        self.tasks.create(
-            tenant_id=request.tenant_id,
-            user_id=request.user_id,
-            task_type="generation",
-            status="running",
-            parent_task_id=(
-                str(retry_parent_task_id) if retry_parent_task_id else None
-            ),
-            depth=retry_count,
-            input_data={**request.model_dump(), "trace_id": context.trace_id},
-            task_id=task_id,
-            pipeline_version="generation-pipeline-v1",
-            trigger_type="auto_retry" if retry_parent_task_id else "initial",
-        )
-        if retry_parent_task_id:
-            try:
-                from app.domain.ids import new_id as _new_id
 
-                self.db.execute(
-                    """
-                    INSERT INTO lineage
-                      (id, tenant_id, child_type, child_id, parent_type, parent_id,
-                       relation, depth, metadata_json, created_at)
-                    VALUES (?, ?, 'task', ?, 'task', ?, 'auto_retry_of', ?, ?, datetime('now'))
-                    """,
-                    (
-                        _new_id("lineage"),
-                        request.tenant_id,
-                        task_id,
-                        str(retry_parent_task_id),
-                        retry_count,
-                        json.dumps(
-                            {
-                                "retry_count": retry_count,
-                                "retry_reason": request_options.get("retry_reason"),
-                            },
-                            ensure_ascii=False,
-                        ),
-                    ),
+        def _mark_failed(message: str) -> None:
+            if not managed_task:
+                self.tasks.update(
+                    task_id, status="failed", error=message, finished=True
                 )
-            except Exception:
-                pass
-        self.tasks.update(task_id, started=True)
+
+        if not managed_task:
+            self.tasks.create(
+                tenant_id=request.tenant_id,
+                user_id=request.user_id,
+                task_type="generation",
+                status="running",
+                parent_task_id=(
+                    str(retry_parent_task_id) if retry_parent_task_id else None
+                ),
+                depth=retry_count,
+                input_data={**request.model_dump(), "trace_id": context.trace_id},
+                task_id=task_id,
+                pipeline_version="generation-pipeline-v1",
+                trigger_type="auto_retry" if retry_parent_task_id else "initial",
+            )
+            if retry_parent_task_id:
+                try:
+                    from app.domain.ids import new_id as _new_id
+
+                    self.db.execute(
+                        """
+                        INSERT INTO lineage
+                          (id, tenant_id, child_type, child_id, parent_type, parent_id,
+                           relation, depth, metadata_json, created_at)
+                        VALUES (?, ?, 'task', ?, 'task', ?, 'auto_retry_of', ?, ?, datetime('now'))
+                        """,
+                        (
+                            _new_id("lineage"),
+                            request.tenant_id,
+                            task_id,
+                            str(retry_parent_task_id),
+                            retry_count,
+                            json.dumps(
+                                {
+                                    "retry_count": retry_count,
+                                    "retry_reason": request_options.get("retry_reason"),
+                                },
+                                ensure_ascii=False,
+                            ),
+                        ),
+                    )
+                except Exception:
+                    pass
+            self.tasks.update(task_id, started=True)
         log_event(
             "task.generation.started",
             task_id=task_id,
             task_type="generation",
         )
+        self._require_managed_task_active(task_id, managed_task)
 
         try:
             overrides: dict[str, Any] = {}
@@ -708,12 +1461,7 @@ class GenerationOrchestrator:
                                 "quality_evaluation_id": guard_eval_id,
                             },
                         )
-                        self.tasks.update(
-                            task_id,
-                            status="failed",
-                            error="input safety blocked",
-                            finished=True,
-                        )
+                        _mark_failed("input safety blocked")
                         raise ValidationError(
                             "内容安全风险",
                             details={
@@ -867,12 +1615,7 @@ class GenerationOrchestrator:
                     checks=checks,
                     selection=selection,
                 )
-                self.tasks.update(
-                    task_id,
-                    status="failed",
-                    error="prompt validation failed: " + "; ".join(exc.errors),
-                    finished=True,
-                )
+                _mark_failed("prompt validation failed: " + "; ".join(exc.errors))
                 self.audit.log(
                     "prompt.validation.failed",
                     tenant_id=request.tenant_id,
@@ -945,12 +1688,7 @@ class GenerationOrchestrator:
                 },
             )
             if precheck.decision == "fail":
-                self.tasks.update(
-                    task_id,
-                    status="failed",
-                    error="pre-generation quality gate failed",
-                    finished=True,
-                )
+                _mark_failed("pre-generation quality gate failed")
                 raise ValidationError(
                     "pre-generation quality gate failed",
                     details={"failure_modes": precheck.failure_modes},
@@ -970,6 +1708,7 @@ class GenerationOrchestrator:
                 provider_request.params["simulation_mode"] = simulation_mode
                 provider_request.metadata["simulation_mode"] = simulation_mode
             provider_request.metadata["orchestration_options"] = dict(request.options or {})
+            provider_request.metadata["defer_polling"] = bool(managed_task)
 
             routing_context = self._build_routing_context(
                 request=request,
@@ -988,12 +1727,7 @@ class GenerationOrchestrator:
                 and (self.settings.model_routing_enabled or bool(preferred_route_key))
             )
             if preferred_route_key and not routing_enabled:
-                self.tasks.update(
-                    task_id,
-                    status="failed",
-                    error="model routing is disabled for route_key requests",
-                    finished=True,
-                )
+                _mark_failed("model routing is disabled for route_key requests")
                 raise GatewayError(
                     "route_key requires MEMORY_GATEWAY_MODEL_ROUTING_ENABLED=true",
                     code="model_routing_disabled",
@@ -1008,12 +1742,7 @@ class GenerationOrchestrator:
                 if registry is not None and not registry.has_route_key(
                     preferred_route_key
                 ):
-                    self.tasks.update(
-                        task_id,
-                        status="failed",
-                        error=f"route_key not found: {preferred_route_key}",
-                        finished=True,
-                    )
+                    _mark_failed(f"route_key not found: {preferred_route_key}")
                     raise GatewayError(
                         f"route_key not found: {preferred_route_key}",
                         code="route_key_not_found",
@@ -1089,15 +1818,10 @@ class GenerationOrchestrator:
                                 "quota_state": quota_state,
                             },
                         )
-                        self.tasks.update(
-                            task_id,
-                            status="failed",
-                            error=(
-                                "quota_exceeded"
-                                if quota_blocked
-                                else "provider_unavailable"
-                            ),
-                            finished=True,
+                        _mark_failed(
+                            "quota_exceeded"
+                            if quota_blocked
+                            else "provider_unavailable"
                         )
                         raise GatewayError(
                             "no eligible provider or model",
@@ -1162,12 +1886,7 @@ class GenerationOrchestrator:
                                 status="error",
                                 detail=quota_state,
                             )
-                            self.tasks.update(
-                                task_id,
-                                status="failed",
-                                error="quota exceeded",
-                                finished=True,
-                            )
+                            _mark_failed("quota exceeded")
                             raise GatewayError(
                                 "quota exceeded",
                                 code="quota_exceeded",
@@ -1175,6 +1894,41 @@ class GenerationOrchestrator:
                                 details={"quota_state": quota_state},
                             )
 
+            reservation_id: str | None = None
+            quota_fallback_active = bool(
+                quota_state
+                and quota_state.get("exceeded")
+                and self.quota_service is not None
+                and getattr(self.quota_service, "fallback_to_mock", False)
+            )
+            if (
+                self.quota_service is not None
+                and getattr(self.quota_service, "enabled", False)
+                and candidates
+                and not quota_fallback_active
+            ):
+                primary = candidates[0]
+                estimated_duration = int(
+                    provider_request.params.get("duration_ms")
+                    or getattr(enhanced, "duration_ms", 0)
+                    or 0
+                )
+                try:
+                    reservation = self.quota_service.reserve(
+                        tenant_id=request.tenant_id,
+                        user_id=request.user_id,
+                        project_id=request.project_id,
+                        task_id=task_id,
+                        calls=1,
+                        tokens=estimate_tokens({}, provider_request.prompt),
+                        duration_ms=estimated_duration,
+                        cost_amount=float(primary.estimated_cost or 0.0),
+                    )
+                    reservation_id = str(reservation.get("id") or "") or None
+                except GatewayError as exc:
+                    if exc.code == "quota_exceeded":
+                        _mark_failed("quota exceeded")
+                    raise
             attempted_keys: set[str] = set()
 
             def _attempt_candidate(candidate: RoutingCandidate) -> None:
@@ -1388,6 +2142,7 @@ class GenerationOrchestrator:
             for _candidate in list(candidates):
                 if provider_response is not None or len(attempted_keys) >= 6:
                     break
+                self._require_managed_task_active(task_id, managed_task)
                 _attempt_candidate(_candidate)
 
             if provider_response is None and bool(
@@ -1420,16 +2175,16 @@ class GenerationOrchestrator:
                         )
 
             if provider_response is None:
+                if reservation_id and self.quota_service is not None:
+                    try:
+                        self.quota_service.release(reservation_id)
+                    except Exception:
+                        pass
                 error = last_failure
                 error_message = (
                     error.message if error is not None else "provider unavailable"
                 )
-                self.tasks.update(
-                    task_id,
-                    status="failed",
-                    error=error_message,
-                    finished=True,
-                )
+                _mark_failed(error_message)
                 enriched = bool(
                     routing_enabled
                     or (
@@ -1500,48 +2255,6 @@ class GenerationOrchestrator:
                 degraded_reason = provider_response.metadata.get(
                     "degraded_reason"
                 ) or "provider_degraded"
-
-            if self.quota_service is not None:
-                try:
-                    usage_meta = provider_response.metadata.get("usage") or {}
-                    tokens_used = estimate_tokens(
-                        usage_meta, provider_request.prompt
-                    )
-                    duration_placeholder = int(
-                        provider_request.params.get("duration_ms")
-                        or getattr(enhanced, "duration_ms", 0)
-                        or 0
-                    )
-                    self.quota_service.record(
-                        tenant_id=request.tenant_id,
-                        user_id=request.user_id,
-                        project_id=request.project_id,
-                        provider=getattr(
-                            provider_response,
-                            "provider",
-                            selected_candidate.provider,
-                        ),
-                        model=getattr(
-                            provider_response,
-                            "model_version",
-                            selected_candidate.model,
-                        ),
-                        tokens=tokens_used,
-                        duration_ms=duration_placeholder,
-                        cost_placeholder=float(
-                            selected_candidate.estimated_cost or 0.0
-                        ),
-                        status="ok",
-                        task_id=task_id,
-                        harness_version=getattr(profile, "version", None),
-                        canvas_id=getattr(request, "canvas_id", None),
-                        currency=str(
-                            "USD"
-                            or "USD"
-                        ),
-                    )
-                except Exception:
-                    pass
 
             if routing_decision is not None:
                 routing_fallbacks = [
@@ -1670,351 +2383,42 @@ class GenerationOrchestrator:
                     "routing_strategy": routing_summary["strategy"],
                 },
             )
-
-            options = getattr(request, "options", None) or {}
-            priority_requested = (
-                options.get("deep_judge") is True
-                or options.get("deep_judge_requested") is True
-                or str(options.get("priority") or "").casefold()
-                in {"high", "critical"}
-            )
-            if priority_requested:
-                try:
-                    provider_response.metadata["deep_judge_requested"] = True
-                except Exception:
-                    pass
-
-            quality_result = self.quality.evaluate(
-                provider_response=provider_response,
-                prompt_schema=enhanced,
-                profile=profile,
-                context=gate_context,
-            )
-            if (
-                getattr(self.settings, "compliance_enabled", True)
-                and getattr(self.settings, "prompt_injection_guard_enabled", True)
-                and self.input_guard is not None
-            ):
-                try:
-                    output_guard = self.input_guard.check_output(
-                        str(getattr(provider_response, "content", "") or "")
-                    )
-                except Exception:
-                    output_guard = None
-                if output_guard and output_guard.get("decision") in {"block", "suspect"}:
-                    self.audit.log(
-                        "safety.output.flagged",
-                        tenant_id=request.tenant_id,
-                        user_id=request.user_id,
-                        trace_id=context.trace_id,
-                        resource_type="task",
-                        resource_id=task_id,
-                        status="warning",
-                        detail={
-                            "risk_level": output_guard.get("risk_level"),
-                            "decision": output_guard.get("decision"),
-                            "categories": output_guard.get("categories") or [],
-                            "rule_hits": output_guard.get("rule_hits") or [],
-                            "findings": output_guard.get("findings") or {},
-                            "stage": "output",
-                        },
-                    )
-                    if self.metrics is not None:
-                        try:
-                            self.metrics.incr(
-                                "compliance.prompt_injection.output_blocked"
-                                if output_guard.get("blocked")
-                                else "compliance.prompt_injection.output_suspect"
-                            )
-                        except Exception:
-                            pass
-                    modes = list(quality_result.failure_modes)
-                    if "内容安全风险" not in modes:
-                        modes.append("内容安全风险")
-                    details = dict(quality_result.details or {})
-                    details["output_guard"] = output_guard
-                    quality_result = quality_result.model_copy(
-                        update={
-                            "failure_modes": modes,
-                            "decision": "fail"
-                            if output_guard.get("blocked")
-                            else (
-                                "fail"
-                                if quality_result.decision == "fail"
-                                else "suspect"
-                            ),
-                            "retry_action": "human_review",
-                            "human_review_required": True,
-                            "details": details,
-                        }
-                    )
-            quality_id = self.quality.persist(
-                tenant_id=request.tenant_id,
-                task_id=task_id,
-                target_type="generation",
-                target_id=task_id,
-                result=quality_result,
-            )
-            self.audit.log(
-                "quality.evaluated",
-                tenant_id=request.tenant_id,
-                user_id=request.user_id,
-                trace_id=context.trace_id,
-                resource_type="quality_evaluation",
-                resource_id=quality_id,
-                status="ok" if quality_result.decision == "pass" else "warning",
-                detail={
-                    "decision": quality_result.decision,
-                    "quality_score": quality_result.quality_score,
-                    "failure_modes": quality_result.failure_modes,
-                    "retry_action": quality_result.retry_action,
-                },
-            )
-            log_event(
-                "quality.evaluated",
-                task_id=task_id,
-                decision=quality_result.decision,
-                quality_score=quality_result.quality_score,
-                fast_gate_executed=bool(
-                    (quality_result.details.get("fast_gate") or {}).get("executed")
-                ),
-                deep_judge_executed=bool(
-                    (quality_result.details.get("deep_judge") or {}).get("executed")
-                ),
-                degraded=bool(quality_result.details.get("degraded")),
-            )
-
-            response = self.postprocessor.build(
+            finish_args = dict(
+                request=request,
                 task_id=task_id,
                 trace_id=context.trace_id,
-                enhanced_schema=enhanced,
+                provider_request=provider_request,
+                enhanced=enhanced,
                 memory_refs=memory_refs,
+                profile=profile,
+                selection=selection,
+                selection_summary=selection_summary,
                 harness_result=harness_result,
-                provider_response=provider_response,
-                quality=quality_result,
-            )
-            response["provider_telemetry"] = {
-                "provider": getattr(provider_response, "provider", "mock"),
-                "model": getattr(provider_response, "model_version", provider_request.model),
-                "latency_ms": provider_latency_ms,
-                "cost_placeholder": 0.0,
-                "worker_cost_placeholder": 0.0,
-                "total_cost_placeholder": 0.0,
-                "degraded": bool(provider_response.metadata.get("degraded")),
-                "routing_reason": routing_summary["reason"],
-                "routing_candidate_reason": selected_candidate.reason,
-                "route_target_provider": selected_candidate.provider,
-                "route_target_model": selected_candidate.model,
-                "routing_cost_placeholder": float(
-                    selected_candidate.estimated_cost or 0.0
-                ),
-                "routing_degraded": bool(routing_degraded),
-            }
-            response["routing"] = routing_summary
-            response["harness_version"] = getattr(profile, "version", None)
-            response["harness_selection"] = selection_summary
-            response["quota_state"] = quota_state
-            response["degraded"] = bool(
-                provider_response.metadata.get("degraded")
-                or getattr(selection, "degraded", False)
-            )
-            failure_resolution = None
-            if quality_result.failure_modes:
-                try:
-                    failure_resolution = self._retry_resolution(quality_result)
-                except Exception:
-                    failure_resolution = None
-            max_retry_attempts = max(
-                0, int(self.settings.auto_retry_max_attempts or 0)
-            )
-            retry_action = (
-                str(failure_resolution.get("retry_action") or "none")
-                if failure_resolution
-                else "none"
-            )
-            will_retry = bool(
-                self.settings.auto_retry_enabled
-                and response["status"] == "failed_quality_gate"
-                and failure_resolution
-                and failure_resolution.get("retryable")
-                and retry_action not in {"none", "human_review"}
-                and retry_count < max_retry_attempts
-            )
-            response["retry_count"] = retry_count
-            response["retry_reason"] = request_options.get("retry_reason")
-            response["auto_retry"] = {
-                "enabled": bool(self.settings.auto_retry_enabled),
-                "attempt": retry_count,
-                "max_attempts": max_retry_attempts,
-                "retry_reason": request_options.get("retry_reason"),
-                "retry_action": retry_action,
-                "retryable": bool(
-                    failure_resolution.get("retryable")
-                    if failure_resolution
-                    else False
-                ),
-                "will_retry": will_retry,
-            }
-            if retry_parent_task_id:
-                response["parent_task_id"] = str(retry_parent_task_id)
-            if retry_root_task_id:
-                response["root_task_id"] = str(retry_root_task_id)
-            response["precheck"] = precheck.model_dump()
-            if input_guard_result and input_guard_result.get("decision") == "suspect":
-                response["safety_review"] = {
-                    "required": True,
-                    "decision": "suspect",
-                    "risk_level": input_guard_result.get("risk_level"),
-                    "categories": input_guard_result.get("categories") or [],
-                    "reason": "prompt_injection_suspect",
-                }
-            response["cost_placeholder"] = {
-                "provider": {
-                    "cost_placeholder": 0.0,
-                    "calls": 1,
-                    "currency": "placeholder",
-                },
-                "worker": {
-                    "cost_placeholder": 0.0,
-                    "unit": "task",
-                    "currency": "placeholder",
-                },
-                "total_cost_placeholder": 0.0,
-                "note": "V2-4 cost fields are placeholders only.",
-            }
-
-            memory_text, memory_type = self._build_memory_text(
-                request=request,
-                enhanced=enhanced,
-                provider_response=provider_response,
-                quality_result=quality_result,
-            )
-            memory_write = self.memory.write(
-                content=memory_text,
-                tenant_id=request.tenant_id,
-                user_id=request.user_id,
-                project_id=request.project_id,
-                canvas_id=request.canvas_id,
-                memory_type=memory_type,
-                scope="project",
-                metadata={
-                    "task_id": task_id,
-                    "trace_id": context.trace_id,
-                    "quality_decision": quality_result.decision,
-                    "quality_score": quality_result.quality_score,
-                    "confidence": quality_result.quality_score,
-                    "failure_modes": quality_result.failure_modes,
-                    "batch_id": task_id,
-                },
-                source_type="generation_task",
-                source_id=task_id,
-                title=f"生成任务 {task_id}",
-                batch_id=task_id,
-            )
-            candidate = getattr(memory_write, "candidate", None)
-            response["memory_write"] = {
-                "written": getattr(memory_write, "written", False),
-                "memory_id": getattr(getattr(memory_write, "memory", None), "id", None),
-                "candidate_id": (
-                    candidate.get("id") if isinstance(candidate, dict) else None
-                ),
-                "decision": getattr(
-                    getattr(memory_write, "evaluation", None), "decision", None
-                ),
-                "dedup_decision": getattr(
-                    getattr(memory_write, "dedup", None), "decision", None
-                ),
-                "dedup_relation_id": getattr(
-                    getattr(memory_write, "dedup", None), "relation_id", None
-                ),
-            }
-            self.audit.log(
-                "memory.write.evaluated",
-                tenant_id=request.tenant_id,
-                user_id=request.user_id,
-                trace_id=context.trace_id,
-                resource_type="generation_task",
-                resource_id=task_id,
-                detail=response["memory_write"],
-            )
-
-            self._save_generation_task(
-                task_id=task_id,
-                request=request,
-                enhanced=enhanced,
-                memory_refs=memory_refs,
-                profile=profile,
-                provider_response=provider_response,
-                quality_result=quality_result,
-                response=response,
-            )
-            final_status = (
-                "failed"
-                if response["status"] == "failed_quality_gate"
-                else response["status"]
-            )
-            self.tasks.update(
-                task_id,
-                status=final_status,
-                output=response,
-                finished=True,
-                error=None
-                if response["status"] != "failed_quality_gate"
-                else "quality gate failed",
-            )
-            self.audit.log(
-                "response.ready",
-                tenant_id=request.tenant_id,
-                user_id=request.user_id,
-                trace_id=context.trace_id,
-                resource_type="task",
-                resource_id=task_id,
-                status="ok" if response["status"] != "failed_quality_gate" else "error",
-                detail={
-                    "status": response["status"],
-                    "routing": {
-                        "selected_provider": routing_summary.get(
-                            "selected_provider"
-                        ),
-                        "selected_model": routing_summary.get("selected_model"),
-                        "reason": routing_summary.get("reason"),
-                    },
-                    "harness_version": getattr(profile, "version", None),
-                    "degraded": bool(response.get("degraded")),
-                },
-            )
-            _outcome = response["status"]
-            try:
-                self._maybe_record_shadow_eval(
-                    request=request,
-                    context=context,
-                    task_id=task_id,
-                    response=response,
-                    enhanced=enhanced,
-                    profile=profile,
-                    provider_response=provider_response,
-                    quality_result=quality_result,
-                )
-            except Exception:
-                pass
-            log_event(
-                "task.generation.completed",
-                task_id=task_id,
-                status=_outcome,
-                quality_decision=quality_result.decision,
-            )
-            retried_response = self._maybe_auto_retry(
-                request=request,
-                context=context,
-                task_id=task_id,
-                response=response,
-                quality_result=quality_result,
+                gate_context=gate_context,
+                precheck=precheck,
+                provider_latency_ms=provider_latency_ms,
+                selected_candidate=selected_candidate,
+                routing_summary=routing_summary,
+                routing_degraded=routing_degraded,
+                quota_state=quota_state,
+                reservation_id=reservation_id,
                 retry_count=retry_count,
+                retry_parent_task_id=retry_parent_task_id,
                 retry_root_task_id=retry_root_task_id,
+                request_options=request_options,
+                input_guard_result=input_guard_result,
+                managed_task=managed_task,
             )
-            if retried_response is not None:
-                _outcome = retried_response.get("status", _outcome)
-                return retried_response
+            if managed_task and bool(provider_response.metadata.get("pending")):
+                _outcome = "polling"
+                return self._suspend_for_provider_poll(
+                    provider_response=provider_response,
+                    finish_args=finish_args,
+                )
+            response = self._finish_generation(
+                provider_response=provider_response, **finish_args
+            )
+            _outcome = response.get("status") or "failed"
             return response
         except GatewayError:
             log_event(
@@ -2025,9 +2429,7 @@ class GenerationOrchestrator:
             )
             raise
         except Exception as exc:
-            self.tasks.update(
-                task_id, status="failed", error=str(exc), finished=True
-            )
+            _mark_failed(str(exc))
             self.audit.log(
                 "generation.failed",
                 tenant_id=request.tenant_id,

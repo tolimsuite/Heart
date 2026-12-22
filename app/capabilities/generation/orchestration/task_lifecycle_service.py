@@ -25,10 +25,17 @@ class TaskLifecycleService:
         self.audit = audit
 
     def request_cancel(
-        self, task_id: str, *, tenant_id: str, user_id: str | None = None
+        self,
+        task_id: str,
+        *,
+        tenant_id: str,
+        user_id: str | None = None,
+        privileged: bool = True,
     ) -> dict[str, Any]:
         task = self.tasks.get(task_id)
         if not task or str(task.get("tenant_id")) != str(tenant_id):
+            raise NotFoundError("task not found", details={"task_id": task_id})
+        if not privileged and str(task.get("user_id") or "") != str(user_id or ""):
             raise NotFoundError("task not found", details={"task_id": task_id})
         current = str(task.get("status") or "")
         if current == "canceled":

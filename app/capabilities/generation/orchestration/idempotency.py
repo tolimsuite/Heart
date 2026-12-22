@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Mapping
 
 from app.domain.errors import GatewayError
@@ -182,6 +182,32 @@ class IdempotencyService:
         )
         return result, False
 
+    def _in_progress_timeout_seconds(self) -> int:
+        return max(
+            1,
+            min(
+                3600,
+                int(
+                    getattr(
+                        self.settings,
+                        "idempotency_in_progress_timeout_seconds",
+                        300,
+                    )
+                    or 300
+                ),
+            ),
+        )
+
+    def _is_stale_claim(self, created_at: Any) -> bool:
+        try:
+            parsed = datetime.fromisoformat(str(created_at).replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            return True
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        threshold = utc_now() - timedelta(seconds=self._in_progress_timeout_seconds())
+        return parsed <= threshold
+
     def _fetch(self, tenant: str, operation: str, key: str) -> dict[str, Any] | None:
         return self.db.fetchone(
             "SELECT * FROM idempotency_record "
@@ -202,6 +228,17 @@ class IdempotencyService:
                         "DELETE FROM idempotency_record "
                         "WHERE tenant_id = ? AND operation = ? AND idempotency_key = ?",
                         (tenant, operation, key),
+                    )
+                    row = None
+                elif (
+                    str(row.get("status") or "") == "in_progress"
+                    and self._is_stale_claim(row.get("created_at"))
+                ):
+                    self.db.execute(
+                        "DELETE FROM idempotency_record "
+                        "WHERE tenant_id = ? AND operation = ? AND idempotency_key = ? "
+                        "AND status = 'in_progress' AND created_at = ?",
+                        (tenant, operation, key, row.get("created_at")),
                     )
                     row = None
                 else:

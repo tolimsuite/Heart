@@ -21,11 +21,22 @@ class TaskQueryService:
         self.tasks = task_repository
         self.audit = audit
 
-    def get_task(self, task_id: str, *, tenant_id: str | None = None) -> dict[str, Any]:
+    def get_task(
+        self,
+        task_id: str,
+        *,
+        tenant_id: str | None = None,
+        requester_user_id: str | None = None,
+        privileged: bool = True,
+    ) -> dict[str, Any]:
         task = self.tasks.get(task_id)
         if not task:
             raise NotFoundError("task not found", details={"task_id": task_id})
         if tenant_id is not None and task.get("tenant_id") != tenant_id:
+            raise NotFoundError("task not found", details={"task_id": task_id})
+        if not privileged and str(task.get("user_id") or "") != str(
+            requester_user_id or ""
+        ):
             raise NotFoundError("task not found", details={"task_id": task_id})
 
         response: dict[str, Any] = {
@@ -94,11 +105,22 @@ class TaskQueryService:
             )["count"]
         return response
 
-    def get_audit(self, task_id: str, *, tenant_id: str | None = None) -> dict[str, Any]:
+    def get_audit(
+        self,
+        task_id: str,
+        *,
+        tenant_id: str | None = None,
+        requester_user_id: str | None = None,
+        privileged: bool = True,
+    ) -> dict[str, Any]:
         task = self.tasks.get(task_id)
         if not task:
             raise NotFoundError("task not found", details={"task_id": task_id})
         if tenant_id is not None and task.get("tenant_id") != tenant_id:
+            raise NotFoundError("task not found", details={"task_id": task_id})
+        if not privileged and str(task.get("user_id") or "") != str(
+            requester_user_id or ""
+        ):
             raise NotFoundError("task not found", details={"task_id": task_id})
         row = self.db.fetchone(
             """

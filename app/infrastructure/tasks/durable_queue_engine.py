@@ -102,6 +102,9 @@ class DurableQueueTaskEngine(TaskEngine):
             raise TypeError("job handler must be callable")
         self._handlers[str(job_type)] = handler
 
+    def wake(self, task_id: str | None = None) -> None:
+        self._wake.set()
+
     def submit(self, task_id: str, run: Callable[[], Any]) -> Any:
         """Durable jobs cannot be represented by in-process closures."""
         raise RuntimeError(
@@ -488,6 +491,9 @@ class DurableQueueTaskEngine(TaskEngine):
     def _handle_success(self, job: DurableJob, result: Any) -> None:
         status = self._status_from_result(result)
         output = result if isinstance(result, dict) else {"result": result}
+        if status == TaskState.POLLING.value:
+            self._handle_polling(job, output)
+            return
         finished = self.db.fetchone(
             "UPDATE task_run SET status = ?, output_json = ?, error = NULL, finished_at = ? "
             "WHERE id = ? AND status IN ('running', 'polling') RETURNING id",
@@ -507,6 +513,29 @@ class DurableQueueTaskEngine(TaskEngine):
             )
         else:
             self._audit_discard(job)
+
+    def _handle_polling(self, job: DurableJob, output: dict[str, Any]) -> None:
+        now = iso_now()
+        finished = self.db.fetchone(
+            "UPDATE task_run SET status = ?, output_json = ?, error = NULL, finished_at = NULL "
+            "WHERE id = ? AND status IN ('running', 'polling') RETURNING id",
+            (
+                TaskState.POLLING.value,
+                json.dumps(output, ensure_ascii=False, default=str),
+                job.task_id,
+            ),
+        )
+        if finished is None:
+            self._audit_discard(job)
+            return
+        self.db.execute(
+            "UPDATE task_queue_job SET state = 'polling', lease_owner = NULL, "
+            "lease_expires_at = NULL, available_at = NULL, last_error = NULL, "
+            "updated_at = ? WHERE task_id = ? AND state = 'leased' "
+            "AND lease_owner = ?",
+            (now, job.task_id, job.lease_owner),
+        )
+        self._audit(job.task_id, "task.polling", {"execution_mode": self.mode})
 
     def _handle_timeout(self, job: DurableJob) -> None:
         error = f"task exceeded {self.task_timeout_ms} ms"
@@ -631,6 +660,8 @@ class DurableQueueTaskEngine(TaskEngine):
         if not isinstance(result, dict):
             return TaskState.SUCCESS.value
         value = str(result.get("status") or "").casefold()
+        if value == "polling":
+            return TaskState.POLLING.value
         if value in {"failed", "failed_quality_gate", "error"}:
             return TaskState.FAILED.value
         if value in {"partial", "succeeded_with_suspect", "suspect"}:

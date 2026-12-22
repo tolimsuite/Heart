@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request
 
 from app.api.v1.deps import get_container, get_identity
 from app.api.v1.event_hooks import publish_event
+from app.capabilities.governance.security.access import has_cross_user_access
 
 router = APIRouter(tags=["tasks"])
 
@@ -12,7 +13,10 @@ router = APIRouter(tags=["tasks"])
 def get_task(task_id: str, request: Request, container=Depends(get_container)):
     identity = get_identity(request)
     return container.task_query_service.get_task(
-        task_id, tenant_id=identity.tenant_id
+        task_id,
+        tenant_id=identity.tenant_id,
+        requester_user_id=identity.user_id,
+        privileged=has_cross_user_access(identity),
     )
 
 
@@ -22,7 +26,10 @@ def get_task_audit(
 ):
     identity = get_identity(request)
     return container.task_query_service.get_audit(
-        task_id, tenant_id=identity.tenant_id
+        task_id,
+        tenant_id=identity.tenant_id,
+        requester_user_id=identity.user_id,
+        privileged=has_cross_user_access(identity),
     )
 
 
@@ -48,7 +55,10 @@ def cancel_task(task_id: str, request: Request, container=Depends(get_container)
 
     identity = get_identity(request)
     outcome = container.task_lifecycle_service.request_cancel(
-        task_id, tenant_id=identity.tenant_id, user_id=identity.user_id
+        task_id,
+        tenant_id=identity.tenant_id,
+        user_id=identity.user_id,
+        privileged=has_cross_user_access(identity),
     )
     task = outcome["task"]
     previous_status = outcome["previous_status"]

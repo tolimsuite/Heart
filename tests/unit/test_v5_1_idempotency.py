@@ -10,6 +10,7 @@ from app.core.contracts import GenerationTaskRequest
 from app.capabilities.generation.orchestration.idempotency import IdempotencyService
 from app.core.config.settings import Settings, get_settings
 from app.domain.errors import GatewayError
+from app.domain.ids import utc_now
 from app.infrastructure.persistence.database import Database
 
 
@@ -226,7 +227,7 @@ def test_in_progress_record_is_rejected_without_second_call(tmp_path: Path) -> N
             "generation.create",
             "key-progress",
             IdempotencyService.fingerprint(payload),
-            "2026-01-01T00:00:00.000+00:00",
+            utc_now().isoformat(timespec="milliseconds"),
             "2999-01-01T00:00:00.000+00:00",
         ),
     )
@@ -317,6 +318,46 @@ def test_expired_record_is_replaced_and_executes_again(tmp_path: Path) -> None:
     assert json.loads(row["response_json"])["task_id"] == "task_2"
     assert row["expires_at"] > "2026-01-01"
     assert row["status"] == "completed"
+
+
+
+
+def test_stale_in_progress_claim_is_reclaimed(tmp_path: Path) -> None:
+    db = _database(tmp_path)
+    audit = RecordingAudit()
+    metrics = RecordingMetrics()
+    service = _service(db, audit=audit, metrics=metrics)
+    payload = _payload()
+    db.execute(
+        "INSERT INTO idempotency_record "
+        "(tenant_id, operation, idempotency_key, request_fingerprint, status, created_at, expires_at) "
+        "VALUES (?, ?, ?, ?, 'in_progress', ?, ?)",
+        (
+            "tenant_a",
+            "generation.create",
+            "key-stale",
+            IdempotencyService.fingerprint(payload),
+            "2020-01-01T00:00:00.000+00:00",
+            "2999-01-01T00:00:00.000+00:00",
+        ),
+    )
+    calls: list[int] = []
+    result, replayed = service.execute(
+        tenant_id="tenant_a",
+        user_id="user_a",
+        operation="generation.create",
+        idempotency_key="key-stale",
+        payload=payload,
+        call=lambda: calls.append(1) or {"task_id": "task_reclaimed", "status": "succeeded"},
+    )
+    assert replayed is False
+    assert result["task_id"] == "task_reclaimed"
+    assert calls == [1]
+    row = db.fetchone(
+        "SELECT status, completed_at FROM idempotency_record WHERE idempotency_key = ?",
+        ("key-stale",),
+    )
+    assert row is not None and row["status"] == "completed" and row["completed_at"]
 
 
 def test_disabled_switch_and_absent_key_execute_without_records(tmp_path: Path) -> None:
