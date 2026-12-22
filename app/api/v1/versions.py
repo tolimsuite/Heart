@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request
 
 from app.api.v1.deps import get_container, get_identity
 from app.api.v1.event_hooks import publish_event
+from app.capabilities.governance.security.access import has_cross_user_access
 from app.domain.errors import ValidationError
 
 router = APIRouter(tags=["versions"])
@@ -14,22 +15,32 @@ router = APIRouter(tags=["versions"])
 @router.get("/videos/{video_id}/version-tree")
 def video_version_tree(
     video_id: str,
+    request: Request,
     tenant_id: str | None = None,
     container=Depends(get_container),
 ):
+    identity = get_identity(request)
     return container.video_version_service.version_tree(
-        video_id=video_id, tenant_id=tenant_id
+        video_id=video_id,
+        tenant_id=identity.tenant_id,
+        requester_user_id=identity.user_id,
+        privileged=has_cross_user_access(identity),
     )
 
 
 @router.get("/tasks/{task_id}/version-tree")
 def task_version_tree(
     task_id: str,
+    request: Request,
     tenant_id: str | None = None,
     container=Depends(get_container),
 ):
+    identity = get_identity(request)
     return container.video_version_service.version_tree(
-        task_id=task_id, tenant_id=tenant_id
+        task_id=task_id,
+        tenant_id=identity.tenant_id,
+        requester_user_id=identity.user_id,
+        privileged=has_cross_user_access(identity),
     )
 
 
@@ -51,7 +62,11 @@ def task_diff(
         )
     identity = get_identity(request)
     result = container.video_version_service.diff(
-        task_id, other, tenant_id=identity.tenant_id
+        task_id,
+        other,
+        tenant_id=identity.tenant_id,
+        requester_user_id=identity.user_id,
+        privileged=has_cross_user_access(identity),
     )
     publish_event(
         container,

@@ -38,8 +38,9 @@ def _jwt_payload(token: str) -> dict[str, Any]:
 class BrainIdOidcService:
     """Discovery, login state, and signed BrainID principal sessions."""
 
-    def __init__(self, settings: Any) -> None:
+    def __init__(self, settings: Any, db: Any | None = None) -> None:
         self.settings = settings
+        self.db = db
         self._states: dict[str, float] = {}
         self._discovery_cache: dict[str, Any] | None = None
 
@@ -89,9 +90,20 @@ class BrainIdOidcService:
         endpoints = self.discovery()
         state = secrets.token_urlsafe(32)
         ttl = max(30, int(getattr(self.settings, "brainid_oidc_state_ttl_seconds", 300)))
-        now = time.time()
-        self._states = {key: expiry for key, expiry in self._states.items() if expiry > now}
-        self._states[state] = now + ttl
+        now = int(time.time())
+        expiry = now + ttl
+        if self.db is not None:
+            self.db.execute(
+                "DELETE FROM oidc_login_state WHERE expires_at <= ?", (now,)
+            )
+            self.db.execute(
+                "INSERT INTO oidc_login_state (state, expires_at, created_at) "
+                "VALUES (?, ?, ?)",
+                (state, expiry, now),
+            )
+        else:
+            self._states = {key: value for key, value in self._states.items() if value > now}
+            self._states[state] = float(expiry)
         query = urlencode(
             {
                 "response_type": "code",
@@ -114,8 +126,18 @@ class BrainIdOidcService:
                 code="brainid_oidc_state_invalid",
                 status_code=400,
             )
-        expiry = self._states.pop(state, None)
-        if expiry is None or expiry < time.time():
+        now = int(time.time())
+        if self.db is not None:
+            consumed = self.db.fetchone(
+                "DELETE FROM oidc_login_state WHERE state = ? AND expires_at > ? "
+                "RETURNING expires_at",
+                (state, now),
+            )
+            valid_state = consumed is not None
+        else:
+            expiry = self._states.pop(state, None)
+            valid_state = expiry is not None and expiry >= now
+        if not valid_state:
             raise GatewayError(
                 "BrainID OIDC state is invalid or expired",
                 code="brainid_oidc_state_invalid",
@@ -186,13 +208,18 @@ class BrainIdOidcService:
             claims.setdefault(key, value)
 
         user_type = str(claims.get("usertype") or claims.get("user_type") or "").strip().casefold()
+        allow_non_admin = bool(
+            getattr(self.settings, "brainid_oidc_allow_non_admin_sessions", False)
+        )
         if user_type != "admin":
-            raise GatewayError(
-                "BrainID usertype must be admin",
-                code="brainid_admin_required",
-                status_code=403,
-                details={"usertype": user_type or "missing"},
-            )
+            if not allow_non_admin:
+                raise GatewayError(
+                    "BrainID usertype must be admin",
+                    code="brainid_admin_required",
+                    status_code=403,
+                    details={"usertype": user_type or "missing"},
+                )
+            user_type = user_type or "user"
         subject = str(claims.get("sub") or claims.get("id") or claims.get("username") or "").strip()
         if not subject:
             raise GatewayError(
@@ -244,7 +271,11 @@ class BrainIdOidcService:
             return None
         if int(payload.get("exp") or 0) < int(time.time()):
             return None
-        if str(payload.get("usertype") or "").casefold() != "admin":
+        user_type = str(payload.get("usertype") or "").casefold()
+        allow_non_admin = bool(
+            getattr(self.settings, "brainid_oidc_allow_non_admin_sessions", False)
+        )
+        if user_type != "admin" and not (allow_non_admin and user_type):
             return None
         return payload
 
