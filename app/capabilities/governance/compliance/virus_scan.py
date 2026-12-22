@@ -85,7 +85,7 @@ class VirusScanService:
         if self.backend == "mock":
             result = {
                 **base,
-                "allowed": True,
+                "allowed": False,
                 "status": "unscanned",
                 "scanned": False,
                 "degraded": True,
@@ -97,7 +97,7 @@ class VirusScanService:
             host = getattr(self.settings, "clamav_host", None)
             port = getattr(self.settings, "clamav_port", None)
             if not host or not port:
-                result = {**base, "allowed": True, "status": "unscanned", "degraded": True, "reason": "missing_config:clamav"}
+                result = {**base, "allowed": False, "status": "unscanned", "degraded": True, "reason": "missing_config:clamav"}
                 self._audit("virus.scan.degraded", tenant_id, {"status": "unscanned", "backend": "clamav", "reason": "missing_config:clamav"})
                 return result
             try:
@@ -113,10 +113,10 @@ class VirusScanService:
                     return result
                 return {**base, "allowed": True, "status": "clean", "scanned": True, "degraded": False, "reason": None}
             except Exception as exc:
-                result = {**base, "allowed": True, "status": "unscanned", "degraded": True, "reason": f"clamav_unavailable:{type(exc).__name__}"}
+                result = {**base, "allowed": False, "status": "unscanned", "degraded": True, "reason": f"clamav_unavailable:{type(exc).__name__}"}
                 self._audit("virus.scan.degraded", tenant_id, {"status": "unscanned", "backend": "clamav", "reason": result["reason"]})
                 return result
-        result = {**base, "allowed": True, "status": "unscanned", "degraded": True, "reason": f"unsupported_virus_scan_backend:{self.backend}"}
+        result = {**base, "allowed": False, "status": "unscanned", "degraded": True, "reason": f"unsupported_virus_scan_backend:{self.backend}"}
         self._audit("virus.scan.degraded", tenant_id, {"status": "unscanned", "backend": self.backend, "reason": result["reason"]})
         return result
 

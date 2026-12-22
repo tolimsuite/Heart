@@ -51,6 +51,20 @@ def get_deletion_request(
     )
 
 
+
+
+@router.post("/compliance/deletion-requests/{request_id}/retry")
+def retry_deletion_request(
+    request_id: str,
+    request: Request,
+    container=Depends(get_container),
+):
+    identity = get_identity(request)
+    return container.compliance_service.retry_deletion_request(
+        request_id, tenant_id=identity.tenant_id, requested_by=identity.user_id
+    )
+
+
 @router.post("/compliance/retention/run")
 def run_data_retention(
     payload: RetentionRunRequest,

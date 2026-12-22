@@ -389,7 +389,7 @@ def test_ssrf_virus_scan_stream_moderation_endpoints(tmp_path: Path) -> None:
             json={"content": "normal local file content", "filename": "a.txt"},
         ).json()
         assert normal["enabled"] is True
-        assert normal["allowed"] is True
+        assert normal["allowed"] is False
         assert normal["status"] == "unscanned"
         assert normal["degraded"] is True
         assert normal["reason"] == "mock_placeholder"

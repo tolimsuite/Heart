@@ -33,14 +33,71 @@ class ComplianceDeletionService:
         settings: Any,
         *,
         vector_store: Any | None = None,
+        object_store: Any | None = None,
         audit: Any | None = None,
         metrics: Any | None = None,
     ) -> None:
         self.db = db
         self.settings = settings
         self.vector_store = vector_store
+        self.object_store = object_store
         self.audit = audit
         self.metrics = metrics
+
+    def _delete_objects(
+        self, uris: list[str], *, failures: list[dict[str, str]] | None = None
+    ) -> int:
+        if self.object_store is None:
+            return 0
+        deleted = 0
+        for uri in uris:
+            if not uri or not str(uri).strip():
+                continue
+            try:
+                if self.object_store.delete(str(uri)):
+                    deleted += 1
+                else:
+                    try:
+                        still_exists = self.object_store.exists(str(uri))
+                    except Exception:
+                        still_exists = False
+                    if still_exists and failures is not None:
+                        failures.append({"uri": str(uri), "error": "object_still_exists"})
+            except Exception as exc:
+                if failures is not None:
+                    failures.append(
+                        {"uri": str(uri), "error": f"{type(exc).__name__}:{str(exc)[:160]}"}
+                    )
+                continue
+        return deleted
+
+
+    def _purge_task_archives(
+        self,
+        tenant_id: str,
+        *,
+        all_task_ids: list[str],
+        video_ids: list[str],
+        failures: list[dict[str, str]] | None = None,
+    ) -> int:
+        if not all_task_ids:
+            return 0
+        placeholders = _in_clause(all_task_ids)
+        rows = self.db.fetchall(
+            "SELECT id, archive_uri FROM storage_archive WHERE tenant_id = ? AND "
+            f"((source_table = 'task_run' AND source_id IN ({placeholders})) OR "
+            f"(source_table = 'generation_task' AND source_id IN ({placeholders})))",
+            [tenant_id, *all_task_ids, *all_task_ids],
+        )
+        if not rows:
+            return 0
+        uris = [str(row.get("archive_uri") or "") for row in rows]
+        deleted = self._delete_objects(uris, failures=failures)
+        ids = [str(row["id"]) for row in rows]
+        self.db.execute(
+            f"DELETE FROM storage_archive WHERE id IN ({_in_clause(ids)})", ids
+        )
+        return deleted
 
     def _public_request(self, row: Mapping[str, Any]) -> dict[str, Any]:
         return {
@@ -282,6 +339,7 @@ class ComplianceDeletionService:
         video_ids: list[str],
         hard: bool,
         now: str,
+        failures: list[dict[str, str]] | None = None,
     ) -> dict[str, int]:
         counts = {
             "tasks": 0,
@@ -395,11 +453,22 @@ class ComplianceDeletionService:
                 ) or {}).get("n") or 0
             )
             if hard:
+                artifact_rows = self.db.fetchall(
+                    f"SELECT uri FROM artifact WHERE tenant_id = ? AND ({where})",
+                    params,
+                )
+                artifact_uris = [str(item.get("uri") or "") for item in artifact_rows]
                 self.db.execute(
                     f"DELETE FROM artifact WHERE tenant_id = ? AND ({where})", params
                 )
                 self.db.execute(
                     f"DELETE FROM segment WHERE tenant_id = ? AND ({where})", params
+                )
+                counts["artifact_objects_deleted"] = self._delete_objects(
+                    artifact_uris, failures=failures
+                )
+                counts["archived_objects_deleted"] = self._purge_task_archives(
+                    tenant_id, all_task_ids=task_ids, video_ids=video_ids, failures=failures
                 )
             else:
                 self.db.execute(
@@ -451,6 +520,7 @@ class ComplianceDeletionService:
             hard=hard,
             now=now,
         )
+        object_failures: list[dict[str, str]] = []
         counts.update(
             self._delete_related(
                 tenant_id,
@@ -458,15 +528,29 @@ class ComplianceDeletionService:
                 video_ids=sorted(collected["video_ids"]),
                 hard=hard,
                 now=now,
+                failures=object_failures,
             )
         )
         request_id = new_id("delreq")
+        status_value = "partial_failed" if object_failures else "completed"
+        result_payload = {
+            "counts": counts,
+            "reason": reason,
+            "object_delete_failures": object_failures,
+            "proof": {
+                "request_id": request_id,
+                "mode": normalized_mode,
+                "selectors": selectors,
+                "object_failures": len(object_failures),
+                "completed_at": now,
+            },
+        }
         self.db.execute(
             """
             INSERT INTO compliance_deletion_request
               (id, tenant_id, requested_by, scope_json, mode, status,
                result_json, created_at, completed_at)
-            VALUES (?, ?, ?, ?, ?, 'completed', ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 request_id,
@@ -474,9 +558,10 @@ class ComplianceDeletionService:
                 requested_by,
                 json.dumps(selectors, ensure_ascii=False),
                 normalized_mode,
-                json.dumps({"counts": counts, "reason": reason}, ensure_ascii=False),
+                status_value,
+                json.dumps(result_payload, ensure_ascii=False),
                 now,
-                now,
+                now if not object_failures else None,
             ),
         )
         if self.audit is not None:
@@ -501,6 +586,72 @@ class ComplianceDeletionService:
         if self.metrics is not None:
             try:
                 self.metrics.incr("compliance.deletion.completed", mode=normalized_mode)
+            except Exception:
+                pass
+        return self.get_request(request_id, tenant_id=tenant_id)
+
+
+    def retry_deletion_request(
+        self,
+        request_id: str,
+        *,
+        tenant_id: str,
+        requested_by: str = "compliance-retry",
+    ) -> dict[str, Any]:
+        row = self.db.fetchone(
+            "SELECT * FROM compliance_deletion_request WHERE id = ? AND tenant_id = ?",
+            (request_id, tenant_id),
+        )
+        if row is None:
+            raise NotFoundError(
+                "deletion request not found", details={"request_id": request_id}
+            )
+        try:
+            result_payload = json.loads(row.get("result_json") or "{}")
+        except (TypeError, ValueError):
+            result_payload = {}
+        previous = list(result_payload.get("object_delete_failures") or [])
+        remaining: list[dict[str, str]] = []
+        deleted = self._delete_objects(
+            [str(item.get("uri") or "") for item in previous if isinstance(item, dict)],
+            failures=remaining,
+        )
+        result_payload["object_delete_failures"] = remaining
+        counts = dict(result_payload.get("counts") or {})
+        counts["retried_objects_deleted"] = int(counts.get("retried_objects_deleted") or 0) + deleted
+        result_payload["counts"] = counts
+        now = iso_now()
+        status_value = "partial_failed" if remaining else "completed"
+        proof = dict(result_payload.get("proof") or {})
+        proof["object_failures"] = len(remaining)
+        proof["retried_at"] = now
+        proof["completed_at"] = now if not remaining else None
+        result_payload["proof"] = proof
+        self.db.execute(
+            "UPDATE compliance_deletion_request SET status = ?, result_json = ?, completed_at = ? WHERE id = ?",
+            (
+                status_value,
+                json.dumps(result_payload, ensure_ascii=False),
+                now if not remaining else None,
+                request_id,
+            ),
+        )
+        if self.audit is not None:
+            try:
+                self.audit.log(
+                    "compliance.deletion.retried",
+                    tenant_id=tenant_id,
+                    user_id=requested_by,
+                    trace_id=request_id,
+                    resource_type="compliance_deletion_request",
+                    resource_id=request_id,
+                    status="ok" if not remaining else "warning",
+                    detail={
+                        "retried": len(previous),
+                        "deleted": deleted,
+                        "remaining_failures": len(remaining),
+                    },
+                )
             except Exception:
                 pass
         return self.get_request(request_id, tenant_id=tenant_id)
