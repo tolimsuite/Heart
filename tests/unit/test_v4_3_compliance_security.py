@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import socket
 from pathlib import Path
 
 import pytest
@@ -115,8 +116,21 @@ def test_prompt_injection_guard_high_medium_benign_and_output(tmp_path: Path) ->
 
 
 def test_url_guard_ssrf_and_localhost_whitelist(tmp_path: Path) -> None:
-    guard = UrlGuard(_settings(tmp_path))
+    def resolver(host: str, port: int, **kwargs):
+        if host == "rebind.example":
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", port))]
+        if host == "unresolved.example":
+            raise socket.gaierror("not found")
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))]
+
+    guard = UrlGuard(_settings(tmp_path), resolver=resolver)
     assert guard.validate("https://example.com/hook")["allowed"] is True
+    assert guard.validate("https://example.com/hook")["resolved_ips"] == ["93.184.216.34"]
+    assert guard.validate("https://rebind.example/hook")["allowed"] is False
+    assert guard.validate("https://rebind.example/hook")["reason"] == "resolved_loopback_not_whitelisted"
+    unresolved = guard.validate("https://unresolved.example/hook")
+    assert unresolved["allowed"] is False
+    assert unresolved["reason"] == "dns_resolution_failed"
     assert guard.validate("http://127.0.0.1:8080/hook")["allowed"] is True
     assert guard.validate("http://localhost:8080/hook")["allowed"] is True
     for blocked in (
@@ -154,7 +168,7 @@ def test_virus_scan_mock_clmov_and_eicar(tmp_path: Path) -> None:
 
     mock = VirusScanService(_settings(tmp_path, virus_scan_enabled=True, virus_scan_backend="mock"))
     scanned = mock.scan("normal file content", filename="a.txt")
-    assert scanned["allowed"] is True
+    assert scanned["allowed"] is False
     assert scanned["status"] == "unscanned"
     assert scanned["degraded"] is True
     assert scanned["reason"] == "mock_placeholder"

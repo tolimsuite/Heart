@@ -1,16 +1,25 @@
-"""V4-3 URL fetch guard (SSRF placeholder) for webhooks and video URLs."""
-
 from __future__ import annotations
 
 import ipaddress
-from typing import Any
+import socket
+from typing import Any, Callable
 from urllib.parse import urlsplit
 
 
 class UrlGuard:
-    def __init__(self, settings: Any | None = None) -> None:
+    def __init__(
+        self,
+        settings: Any | None = None,
+        *,
+        resolver: Callable[..., Any] | None = None,
+    ) -> None:
         self.settings = settings
-        self.enabled = bool(getattr(settings, "url_fetch_guard_enabled", True)) if settings is not None else True
+        self.resolver = resolver or socket.getaddrinfo
+        self.enabled = (
+            bool(getattr(settings, "url_fetch_guard_enabled", True))
+            if settings is not None
+            else True
+        )
 
     def _allow_localhost(self) -> bool:
         if self.settings is None:
@@ -18,11 +27,27 @@ class UrlGuard:
         return bool(getattr(self.settings, "url_fetch_allow_localhost", True))
 
     def _allowed_hosts(self) -> set[str]:
-        raw = getattr(self.settings, "url_fetch_allowed_hosts", None) if self.settings is not None else None
-        return {item.strip().casefold() for item in str(raw or "").split(",") if item.strip()}
+        raw = (
+            getattr(self.settings, "url_fetch_allowed_hosts", None)
+            if self.settings is not None
+            else None
+        )
+        return {
+            item.strip().casefold()
+            for item in str(raw or "").split(",")
+            if item.strip()
+        }
 
     @staticmethod
-    def _result(allowed: bool, *, host: str | None = None, scheme: str | None = None, reason: str | None = None, guard_enabled: bool = True) -> dict[str, Any]:
+    def _result(
+        allowed: bool,
+        *,
+        host: str | None = None,
+        scheme: str | None = None,
+        reason: str | None = None,
+        guard_enabled: bool = True,
+        resolved_ips: list[str] | None = None,
+    ) -> dict[str, Any]:
         return {
             "allowed": allowed,
             "guard_enabled": guard_enabled,
@@ -31,7 +56,31 @@ class UrlGuard:
             "reason": reason,
             "protocol_whitelist": ["http", "https"],
             "redirect_limit": 3,
+            "resolved_ips": list(resolved_ips or []),
         }
+
+    @staticmethod
+    def _check_address(raw: str, *, allow_localhost: bool) -> str | None:
+        try:
+            addr = ipaddress.ip_address(str(raw).split("%", 1)[0])
+        except ValueError:
+            return "invalid_ip_address"
+        if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
+            addr = addr.ipv4_mapped
+        if addr.is_loopback:
+            return None if allow_localhost else "loopback_not_whitelisted"
+        if (
+            not addr.is_global
+            or addr.is_private
+            or addr.is_link_local
+            or addr.is_multicast
+            or addr.is_reserved
+            or addr.is_unspecified
+        ):
+            if addr.is_link_local or addr.is_reserved or addr.is_unspecified:
+                return "link_local_or_reserved"
+            return "private_network"
+        return None
 
     def validate(self, url: str, *, purpose: str = "webhook") -> dict[str, Any]:
         value = str(url or "").strip()
@@ -59,26 +108,54 @@ class UrlGuard:
         }
         if host in blocked_names or host.endswith(".internal") or host.endswith(".local"):
             return self._result(False, host=host, scheme=scheme, reason="metadata_or_internal_host")
-        is_localhost = host == "localhost" or host.endswith(".localhost")
-        if is_localhost:
+        if host == "localhost" or host.endswith(".localhost"):
             if self._allow_localhost():
                 return self._result(True, host=host, scheme=scheme)
             return self._result(False, host=host, scheme=scheme, reason="loopback_not_whitelisted")
         try:
-            addr = ipaddress.ip_address(host)
+            literal = ipaddress.ip_address(host)
         except ValueError:
-            # Hostnames are allowed; DNS resolution/rebinding protection is a
-            # deployment-level placeholder. Literal private/metadata IPs blocked.
-            return self._result(True, host=host, scheme=scheme)
-        if addr.is_loopback:
-            if self._allow_localhost():
-                return self._result(True, host=host, scheme=scheme)
-            return self._result(False, host=host, scheme=scheme, reason="loopback_not_whitelisted")
-        if addr.is_link_local or addr.is_multicast or addr.is_reserved or addr.is_unspecified:
-            return self._result(False, host=host, scheme=scheme, reason="link_local_or_reserved")
-        if addr.is_private:
-            return self._result(False, host=host, scheme=scheme, reason="private_network")
-        return self._result(True, host=host, scheme=scheme)
+            literal = None
+        if literal is not None:
+            reason = self._check_address(host, allow_localhost=self._allow_localhost())
+            if reason:
+                return self._result(False, host=host, scheme=scheme, reason=reason)
+            return self._result(
+                True,
+                host=host,
+                scheme=scheme,
+                resolved_ips=[str(literal)],
+            )
+        try:
+            port = parts.port or (443 if scheme == "https" else 80)
+        except ValueError:
+            return self._result(False, host=host, scheme=scheme, reason="invalid_port")
+        try:
+            infos = self.resolver(host, port, type=socket.SOCK_STREAM)
+        except (OSError, ValueError):
+            return self._result(False, host=host, scheme=scheme, reason="dns_resolution_failed")
+        resolved: list[str] = []
+        for info in infos or []:
+            sockaddr = info[4] if len(info) > 4 else ()
+            if not sockaddr:
+                continue
+            ip_text = str(sockaddr[0])
+            if ip_text not in resolved:
+                resolved.append(ip_text)
+        if not resolved:
+            return self._result(False, host=host, scheme=scheme, reason="dns_resolution_failed")
+        for address in resolved:
+            # A public hostname resolving to loopback/private space is a rebinding attempt.
+            reason = self._check_address(address, allow_localhost=False)
+            if reason:
+                return self._result(
+                    False,
+                    host=host,
+                    scheme=scheme,
+                    reason=f"resolved_{reason}",
+                    resolved_ips=resolved,
+                )
+        return self._result(True, host=host, scheme=scheme, resolved_ips=resolved)
 
     def validate_redirects(self, urls: list[str]) -> dict[str, Any]:
         limit = 3
