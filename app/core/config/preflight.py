@@ -10,6 +10,15 @@ from typing import Any
 
 _PRODUCTION_PROFILES = {"production", "prod"}
 _NON_PRODUCTION_DB_PREFIXES = ("postgresql://", "postgres://")
+_READINESS_BLOCKING_WARNINGS = {
+    "mock_provider",
+    "mock_media",
+    "rule_quality",
+    "synchronous_task_engine",
+    "local_object_store",
+    "policy_engine_disabled",
+    "redis_url_missing",
+}
 
 
 def is_production_profile(profile: str | None) -> bool:
@@ -42,6 +51,29 @@ class ProductionPreflightReport:
             "errors": [finding.as_dict() for finding in self.errors],
             "warnings": [finding.as_dict() for finding in self.warnings],
         }
+
+
+def evaluate_production_readiness(settings: Any) -> ProductionPreflightReport:
+    baseline = evaluate_production_preflight(settings)
+    errors = list(baseline.errors)
+    warnings: list[PreflightFinding] = []
+    for finding in baseline.warnings:
+        if finding.code in _READINESS_BLOCKING_WARNINGS:
+            errors.append(
+                PreflightFinding(
+                    f"readiness_{finding.code}",
+                    finding.message,
+                )
+            )
+        else:
+            warnings.append(finding)
+    errors.sort(key=lambda finding: finding.code)
+    warnings.sort(key=lambda finding: finding.code)
+    return ProductionPreflightReport(
+        profile=baseline.profile,
+        errors=tuple(errors),
+        warnings=tuple(warnings),
+    )
 
 
 def evaluate_production_preflight(settings: Any) -> ProductionPreflightReport:
@@ -114,8 +146,26 @@ def evaluate_production_preflight(settings: Any) -> ProductionPreflightReport:
         warn("mock_provider", "provider is still mock")
     elif not getattr(settings, "callback_signing_secret", None):
         warn("callback_signing_secret_missing", "real providers should configure a callback signing secret")
-    if str(getattr(settings, "media_backend", "mock") or "mock").strip().casefold() == "mock":
-        warn("mock_media", "media backend is still mock")
+    mock_media_nodes = sorted(
+        name
+        for name in (
+            "preprocess_backend",
+            "scene_backend",
+            "keyframe_backend",
+            "ocr_backend",
+            "asr_backend",
+            "caption_backend",
+            "summary_backend",
+            "embedding_backend",
+            "video_fingerprinter",
+        )
+        if str(getattr(settings, name, "mock") or "mock").strip().casefold() == "mock"
+    )
+    if mock_media_nodes:
+        warn(
+            "mock_media",
+            "media backend is still mock: " + ", ".join(mock_media_nodes),
+        )
     if str(getattr(settings, "quality_backend", "rule") or "rule").strip().casefold() == "rule" or str(getattr(settings, "quality_judge", "mock") or "mock").strip().casefold() == "mock":
         warn("rule_quality", "quality evaluator/judge is still rule or mock")
     task_engine = str(getattr(settings, "task_engine", "synchronous") or "synchronous").strip().casefold()
@@ -141,5 +191,6 @@ __all__ = [
     "PreflightFinding",
     "ProductionPreflightReport",
     "evaluate_production_preflight",
+    "evaluate_production_readiness",
     "is_production_profile",
 ]

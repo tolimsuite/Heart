@@ -11,6 +11,7 @@ import pytest
 
 from app.core.config.preflight import (
     evaluate_production_preflight,
+    evaluate_production_readiness,
     is_production_profile,
 )
 from app.core.config.settings import Settings
@@ -91,6 +92,96 @@ def test_secure_production_settings_pass_with_only_warnings(monkeypatch, tmp_pat
         "local_object_store",
         "redis_url_missing",
     } <= warning_codes
+
+
+
+
+def test_production_readiness_promotes_runtime_warnings_to_errors(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("MEMORY_GATEWAY_API_KEY_PEPPER", "unit-test-pepper-value")
+    baseline = evaluate_production_preflight(_secure_production_settings(tmp_path))
+    assert baseline.ok
+    readiness = evaluate_production_readiness(_secure_production_settings(tmp_path))
+    assert not readiness.ok
+    codes = {finding.code for finding in readiness.errors}
+    assert {
+        "readiness_mock_provider",
+        "readiness_mock_media",
+        "readiness_rule_quality",
+        "readiness_synchronous_task_engine",
+        "readiness_local_object_store",
+        "readiness_redis_url_missing",
+    } <= codes
+
+    with pytest.raises(RuntimeError, match="production readiness failed"):
+        create_app(
+            _secure_production_settings(
+                tmp_path / "strict",
+                production_readiness_strict=True,
+            )
+        )
+    assert not (tmp_path / "strict" / "data").exists()
+
+
+def test_production_readiness_passes_when_real_runtime_backends_are_selected(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("MEMORY_GATEWAY_API_KEY_PEPPER", "unit-test-pepper-value")
+    settings = _secure_production_settings(
+        tmp_path,
+        provider="doubao",
+        callback_signing_secret="unit-callback-secret",
+        preprocess_backend="pyav",
+        scene_backend="pyav",
+        keyframe_backend="heuristic",
+        ocr_backend="openai_compatible",
+        asr_backend="openai_compatible",
+        caption_backend="openai_compatible",
+        summary_backend="openai_compatible",
+        embedding_backend="doubao",
+        video_fingerprinter="provena_audit",
+        quality_backend="ayase",
+        quality_judge="llm",
+        task_engine="durable",
+        object_store="s3",
+        s3_bucket="unit-bucket",
+        s3_access_key="unit-access",
+        s3_secret_key="unit-secret",
+        redis_url="redis://127.0.0.1:6379/0",
+    )
+    report = evaluate_production_readiness(settings)
+    assert report.ok, report.as_dict()
+    assert report.errors == ()
+
+
+def test_readiness_rejects_legacy_media_backend_field_without_real_nodes(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("MEMORY_GATEWAY_API_KEY_PEPPER", "unit-test-pepper-value")
+    settings = _secure_production_settings(
+        tmp_path,
+        provider="doubao",
+        callback_signing_secret="unit-callback-secret",
+        media_backend="doubao",
+        quality_backend="ayase",
+        quality_judge="llm",
+        task_engine="durable",
+        object_store="s3",
+        s3_bucket="unit-bucket",
+        s3_access_key="unit-access",
+        s3_secret_key="unit-secret",
+        redis_url="redis://127.0.0.1:6379/0",
+    )
+    report = evaluate_production_readiness(settings)
+    assert not report.ok
+    by_code = {finding.code: finding.message for finding in report.errors}
+    assert "readiness_mock_media" in by_code
+    for node in ("ocr_backend", "asr_backend", "embedding_backend", "video_fingerprinter"):
+        assert node in by_code["readiness_mock_media"]
+
+
+def test_production_readiness_strict_is_the_default(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("MEMORY_GATEWAY_API_KEY_PEPPER", "unit-test-pepper-value")
+    monkeypatch.delenv("MEMORY_GATEWAY_PRODUCTION_READINESS_STRICT", raising=False)
+    settings = _secure_production_settings(tmp_path)
+    assert settings.production_readiness_strict is True
+    with pytest.raises(RuntimeError, match="production readiness failed"):
+        create_app(settings)
 
 
 @pytest.mark.parametrize(
