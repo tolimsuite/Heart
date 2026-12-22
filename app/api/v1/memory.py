@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request
 
 from app.api.v1.deps import get_container, get_identity
 from app.api.v1.event_hooks import publish_event
+from app.capabilities.governance.security.access import can_access_owned_resource
 from app.domain.errors import NotFoundError
 from app.core.contracts import (
     DedupReviewRequest,
@@ -23,6 +24,22 @@ def _as_dict(value: Any) -> dict[str, Any]:
     if hasattr(value, "model_dump"):
         return value.model_dump()
     return dict(value)
+
+
+def _require_memory_access(container: Any, identity: Any, memory_id: str) -> dict[str, Any]:
+    memory = container.memory_service.get_memory(
+        memory_id, tenant_id=identity.tenant_id
+    )
+    if not memory:
+        raise NotFoundError("memory not found", details={"memory_id": memory_id})
+    item = _as_dict(memory)
+    if not can_access_owned_resource(
+        identity,
+        tenant_id=item.get("tenant_id"),
+        owner_user_id=item.get("user_id"),
+    ):
+        raise NotFoundError("memory not found", details={"memory_id": memory_id})
+    return item
 
 
 @router.post("/memory/search")
@@ -289,12 +306,7 @@ def get_memory(
     memory_id: str, request: Request, container=Depends(get_container)
 ):
     identity = get_identity(request)
-    memory = container.memory_service.get_memory(
-        memory_id, tenant_id=identity.tenant_id
-    )
-    if not memory:
-        raise NotFoundError("memory not found", details={"memory_id": memory_id})
-    return _as_dict(memory)
+    return _require_memory_access(container, identity, memory_id)
 
 
 @router.get("/memory/{memory_id}/lineage")
@@ -302,14 +314,10 @@ def get_memory_lineage(
     memory_id: str, request: Request, container=Depends(get_container)
 ):
     identity = get_identity(request)
-    memory = container.memory_service.get_memory(
-        memory_id, tenant_id=identity.tenant_id
-    )
-    if not memory:
-        raise NotFoundError("memory not found", details={"memory_id": memory_id})
+    memory = _require_memory_access(container, identity, memory_id)
     return {
         "memory_id": memory_id,
-        "memory": _as_dict(memory),
+        "memory": memory,
         "lineage": container.memory_service.get_lineage(
             memory_id, tenant_id=identity.tenant_id
         ),
@@ -324,6 +332,7 @@ def update_memory(
     container=Depends(get_container),
 ):
     identity = get_identity(request)
+    _require_memory_access(container, identity, memory_id)
     try:
         memory = container.memory_service.update_merge(
             memory_id, payload.content, tenant_id=identity.tenant_id
@@ -338,6 +347,7 @@ def forget_memory(
     memory_id: str, request: Request, container=Depends(get_container)
 ):
     identity = get_identity(request)
+    _require_memory_access(container, identity, memory_id)
     try:
         memory = container.memory_service.forget(
             memory_id, tenant_id=identity.tenant_id

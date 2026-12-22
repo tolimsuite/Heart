@@ -4,7 +4,9 @@ from fastapi import APIRouter, Depends, Request
 
 from app.api.v1.deps import get_container, get_identity
 from app.api.v1.event_hooks import publish_event
+from app.capabilities.governance.security.access import can_access_owned_resource
 from app.core.contracts import DecomposeTaskRequest, VideoCreateRequest
+from app.domain.errors import NotFoundError
 
 router = APIRouter(tags=["video"])
 
@@ -98,6 +100,14 @@ def get_video_segments(
     video_id: str, request: Request, container=Depends(get_container)
 ):
     identity = get_identity(request)
-    return container.video_service.list_video_segments(
+    result = container.video_service.list_video_segments(
         video_id, tenant_id=identity.tenant_id
     )
+    video = result.get("video") or {}
+    if not can_access_owned_resource(
+        identity,
+        tenant_id=video.get("tenant_id"),
+        owner_user_id=video.get("user_id"),
+    ):
+        raise NotFoundError("video not found", details={"video_id": video_id})
+    return result

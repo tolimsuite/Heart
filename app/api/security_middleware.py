@@ -36,11 +36,13 @@ _INJECT_EXACT = {
 # AI runtime endpoints (generation, memory, videos, tasks, quality, upstream,
 # review workflow and model registry reads) are ordinary authenticated use.
 _ADMIN_CONFIG_PREFIXES = (
+    "/api/v1/admin",
     "/api/v1/compliance",
     "/api/v1/calibration",
     "/api/v1/eval",
     "/api/v1/events",
     "/api/v1/harness",
+    "/api/v1/maintenance",
     "/api/v1/policies",
     "/api/v1/providers",
     "/api/v1/quota",
@@ -172,16 +174,67 @@ class SecurityContextMiddleware:
             await self._deny(send, status_code=403, code="admin_required")
             return
 
-        if tenant_claims:
-            identity.tenant_id = tenant_claims[0]
-        if user_claims:
-            identity.user_id = user_claims[0]
+        auth_method = str(identity.auth_method or "").casefold()
+        admin_config_request = _is_admin_config_path(path)
+        can_select_context = auth_method in {"service_token", "local"} or (
+            auth_method == "brainid_oidc"
+            and str(identity.role).casefold() == "admin"
+            and admin_config_request
+        )
+        if not can_select_context:
+            mismatched = any(
+                claim != str(identity.tenant_id) for claim in tenant_claims
+            ) or any(claim != str(identity.user_id) for claim in user_claims)
+            if mismatched:
+                await self._deny(
+                    send,
+                    status_code=403,
+                    code="identity_scope_forbidden",
+                )
+                return
+        if can_select_context:
+            if tenant_claims:
+                identity.tenant_id = tenant_claims[0]
+            if user_claims:
+                identity.user_id = user_claims[0]
+            if tenant_claims or user_claims:
+                identity.is_default_local = False
         if len(project_claims) == 1:
             identity.project_id = project_claims[0]
         if len(canvas_claims) == 1:
             identity.canvas_id = canvas_claims[0]
-        if tenant_claims or user_claims:
-            identity.is_default_local = False
+
+        if auth_method == "service_token":
+            allowed_raw = str(
+                getattr(settings, "service_token_allowed_tenants", "") or ""
+            )
+            allowed_tenants = {
+                item.strip().casefold()
+                for item in allowed_raw.split(",")
+                if item.strip()
+            }
+            if allowed_tenants and str(identity.tenant_id).casefold() not in allowed_tenants:
+                audit = getattr(container, "audit", None)
+                if audit is not None:
+                    try:
+                        audit.log(
+                            "auth.service_tenant_forbidden",
+                            tenant_id=str(identity.tenant_id),
+                            user_id=str(identity.user_id),
+                            trace_id="service-token-scope",
+                            resource_type="auth",
+                            resource_id=str(identity.user_id),
+                            status="denied",
+                            detail={"path": path},
+                        )
+                    except Exception:
+                        pass
+                await self._deny(
+                    send,
+                    status_code=403,
+                    code="service_tenant_forbidden",
+                )
+                return
 
         if bool(getattr(settings, "rate_limit_enabled", False)):
             try:
@@ -284,6 +337,8 @@ class SecurityContextMiddleware:
         messages = {
             "auth_required": "a BrainID session or service token is required",
             "admin_required": "BrainID administrator (usertype=admin) is required for this configuration API",
+            "identity_scope_forbidden": "the requested tenant or user does not match the authenticated identity",
+            "service_tenant_forbidden": "the requested tenant is outside the service token's delegated scope",
             "rate_limited": "rate limit exceeded",
         }
         response = JSONResponse(
