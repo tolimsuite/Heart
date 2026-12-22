@@ -14,6 +14,10 @@ from app.domain.models.model_routing import (
     RoutingRequirements,
 )
 from app.domain.ports.model_router import ModelRouter
+from app.capabilities.generation.routing.pricing import (
+    estimate_normalized_cost,
+    normalize_model_price,
+)
 
 
 _NON_GENERATION_TASKS = frozenset(
@@ -65,7 +69,9 @@ def capability_mismatches(
             minimum_int = int(minimum) if minimum is not None else 0
         except (TypeError, ValueError):
             minimum_int = 0
-        if maximum_int is not None and int(duration) > maximum_int:
+        # max_duration_ms=0 means the capability has no duration limit (for example text/chat routes).
+
+        if maximum_int is not None and maximum_int > 0 and int(duration) > maximum_int:
             reasons.append(f"duration_ms_exceeds:{int(duration)}>{maximum_int}")
         if minimum_int and int(duration) < minimum_int:
             reasons.append(f"duration_ms_below_min:{int(duration)}<{minimum_int}")
@@ -116,18 +122,22 @@ def _number(value: Any) -> float | None:
 
 def estimate_cost(entry: ModelEntry, requirements: RoutingRequirements) -> float:
     price = dict(entry.price or {})
-    total = 0.0
-    per_second = _number(price.get("per_second"))
-    if per_second is not None:
-        seconds = float(requirements.duration_ms or 0) / 1000.0
-        total += max(0.0, per_second) * max(0.0, seconds)
-    per_1k = _number(
-        price.get("per_1k_tokens", price.get("per_1000_tokens"))
+    has_legacy_flat = any(
+        key in price for key in ("per_second", "per_1k_tokens", "per_1000_tokens")
     )
-    if per_1k is not None:
-        # Placeholder: one 1k-token unit for comparison when usage is unknown.
-        total += max(0.0, per_1k)
-    return round(total, 6)
+    if has_legacy_flat:
+        total = 0.0
+        per_second = _number(price.get("per_second"))
+        if per_second is not None:
+            seconds = float(requirements.duration_ms or 0) / 1000.0
+            total += max(0.0, per_second) * max(0.0, seconds)
+        per_1k = _number(price.get("per_1k_tokens", price.get("per_1000_tokens")))
+        if per_1k is not None:
+            total += max(0.0, per_1k)
+        if per_second is not None or per_1k is not None:
+            return round(total, 6)
+    normalized = normalize_model_price(price)
+    return estimate_normalized_cost(normalized, requirements)
 
 
 def _availability_state(

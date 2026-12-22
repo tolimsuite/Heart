@@ -26,13 +26,21 @@ class VideoVersionService:
     # Version tree
     # ------------------------------------------------------------------
     def _tasks_for_video(
-        self, video_id: str, tenant_id: str | None = None
+        self,
+        video_id: str,
+        tenant_id: str | None = None,
+        *,
+        requester_user_id: str | None = None,
+        privileged: bool = True,
     ) -> list[dict[str, Any]]:
         conditions = ["task_type = 'video_decompose'", "video_id = ?"]
         params: list[Any] = [video_id]
         if tenant_id is not None:
             conditions.append("tenant_id = ?")
             params.append(tenant_id)
+        if not privileged:
+            conditions.append("user_id = ?")
+            params.append(str(requester_user_id or ""))
         return self.db.fetchall(
             "SELECT * FROM task_run WHERE "
             + " AND ".join(conditions)
@@ -88,6 +96,8 @@ class VideoVersionService:
         video_id: str | None = None,
         task_id: str | None = None,
         tenant_id: str | None = None,
+        requester_user_id: str | None = None,
+        privileged: bool = True,
     ) -> dict[str, Any]:
         base_task = None
         if task_id:
@@ -102,11 +112,22 @@ class VideoVersionService:
                 raise NotFoundError(
                     "task not found", details={"task_id": task_id}
                 )
+            if not privileged and str(base_task.get("user_id") or "") != str(
+                requester_user_id or ""
+            ):
+                raise NotFoundError(
+                    "task not found", details={"task_id": task_id}
+                )
             video_id = base_task.get("video_id")
             tenant_id = tenant_id or base_task.get("tenant_id")
         if not video_id:
             raise NotFoundError("video_id or task_id is required")
-        rows = self._tasks_for_video(video_id, tenant_id)
+        rows = self._tasks_for_video(
+            video_id,
+            tenant_id,
+            requester_user_id=requester_user_id,
+            privileged=privileged,
+        )
         nodes = [self._node(row) for row in rows]
         task_ids = [node["task_id"] for node in nodes]
         edges: list[dict[str, Any]] = []
@@ -206,6 +227,8 @@ class VideoVersionService:
         other_task_id: str,
         *,
         tenant_id: str | None = None,
+        requester_user_id: str | None = None,
+        privileged: bool = True,
     ) -> dict[str, Any]:
         base = self.db.fetchone(
             "SELECT * FROM task_run WHERE id = ?", (task_id,)
@@ -224,6 +247,14 @@ class VideoVersionService:
         if tenant_id is not None and (
             base.get("tenant_id") != tenant_id
             or target.get("tenant_id") != tenant_id
+        ):
+            raise NotFoundError(
+                "task not found",
+                details={"task_id": task_id, "other_task_id": other_task_id},
+            )
+        if not privileged and (
+            str(base.get("user_id") or "") != str(requester_user_id or "")
+            or str(target.get("user_id") or "") != str(requester_user_id or "")
         ):
             raise NotFoundError(
                 "task not found",

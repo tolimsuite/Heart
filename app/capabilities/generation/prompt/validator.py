@@ -128,13 +128,17 @@ class PromptValidator:
             details={"aspect_ratio": aspect_values, "allowed": allowed_ratios},
         )
 
-        resolution = str(params.get("resolution", "")).strip()
+        raw_resolution = str(params.get("resolution", "")).strip()
+        resolution = self._normalize_resolution(raw_resolution)
         allowed_resolutions = self._allowed_values(
             profile.capabilities,
             ("resolutions", "resolution", "video_resolutions"),
         )
+        normalized_allowed_resolutions = {
+            self._normalize_resolution(value) for value in allowed_resolutions
+        }
         resolution_supported = (
-            resolution in {self._normalize_resolution(value) for value in allowed_resolutions}
+            resolution in normalized_allowed_resolutions
             if allowed_resolutions
             else True
         )
@@ -146,9 +150,14 @@ class PromptValidator:
             message=(
                 "not applicable: harness has no resolution capability"
                 if not allowed_resolutions
-                else f"resolution {resolution!r} is not supported by capabilities {allowed_resolutions!r}"
+                else f"resolution {raw_resolution!r} is not supported by capabilities {allowed_resolutions!r}"
             ),
-            details={"resolution": resolution, "allowed": allowed_resolutions},
+            details={
+                "resolution": raw_resolution,
+                "normalized_resolution": resolution,
+                "allowed": allowed_resolutions,
+                "normalized_allowed": sorted(normalized_allowed_resolutions),
+            },
         )
 
         capabilities = (

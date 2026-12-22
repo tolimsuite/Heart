@@ -297,6 +297,8 @@ class QualityGate:
         metadata: dict[str, Any] | None,
         context: dict[str, Any],
         stage: str,
+        media: list[str] | None = None,
+        media_diagnostics: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         judge = self.deep_judge
         if judge is None:
@@ -315,6 +317,8 @@ class QualityGate:
                 decision=decision,
                 metadata=metadata or {},
                 stage=stage,
+                media=media,
+                media_diagnostics=media_diagnostics,
             )
         except Exception as exc:
             report = {
@@ -458,6 +462,20 @@ class QualityGate:
         self._fast_report_degradation(fast_report, ctx, stage="post_generation")
         decision, retry_action = _decision_for(failures, bundle.overall_score, **self._policy_thresholds(ctx))
 
+        media_inputs: list[str] = []
+        media_diagnostics: list[dict[str, Any]] = []
+        artifact_uri = getattr(provider_response, "artifact_uri", None)
+        media_loader = getattr(self.deep_judge, "media_loader", None)
+        if isinstance(artifact_uri, str) and artifact_uri and callable(media_loader):
+            try:
+                prepared = media_loader(artifact_uri)
+                if isinstance(prepared, tuple) and len(prepared) == 2:
+                    media_inputs = list(prepared[0] or [])
+                    media_diagnostics = list(prepared[1] or [])
+            except Exception as exc:
+                media_diagnostics = [
+                    {"available": False, "reason": f"media_loader_error:{type(exc).__name__}"}
+                ]
         deep_report = self._run_deep_judge(
             prompt_schema=schema,
             content=content,
@@ -465,6 +483,8 @@ class QualityGate:
             metadata=metadata,
             context=ctx,
             stage="post_generation",
+            media=media_inputs,
+            media_diagnostics=media_diagnostics,
         )
         if deep_report.get("executed") and not deep_report.get("degraded"):
             failures = _merge_failures(failures, deep_report.get("failure_modes"))

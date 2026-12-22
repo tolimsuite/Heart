@@ -429,6 +429,7 @@ class VideoPipeline:
                     KeyframeInput(
                         task_id=task_id,
                         video_id=video_id,
+                        video_uri=preprocess.uri,
                         scene_index=scene.index,
                         shot=shot,
                         run_id=run_id,
@@ -474,7 +475,7 @@ class VideoPipeline:
                         scene_index=scene.index,
                         shot_index=shot.index,
                         description=shot.description,
-                        audio_uri=keyframe.uri,
+                        audio_uri=preprocess.uri,
                     ),
                 )
                 ocr_result = self._execute(

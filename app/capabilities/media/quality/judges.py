@@ -186,6 +186,7 @@ class DeepJudge:
         sample_rate: float = 0.1,
         sampler: Callable[[], float] | None = None,
         degraded_judges: Mapping[str, str] | None = None,
+        media_loader: Callable[[str], Any] | None = None,
     ) -> None:
         normalized = (mode or "off").strip().casefold()
         self.mode = normalized if normalized in DEEP_JUDGE_MODES else "off"
@@ -205,6 +206,7 @@ class DeepJudge:
         self.degraded_judges = {
             str(key): str(value) for key, value in (degraded_judges or {}).items()
         }
+        self.media_loader = media_loader
 
     def should_run(
         self,
@@ -245,6 +247,8 @@ class DeepJudge:
         decision: str,
         metadata: Mapping[str, Any] | None = None,
         stage: str = "post_generation",
+        media: list[str] | None = None,
+        media_diagnostics: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         started = time.perf_counter()
         triggered, reason = self.should_run(
@@ -264,6 +268,10 @@ class DeepJudge:
             "aspects": {},
             "failure_modes": [],
             "judges": {},
+            "media": {
+                "input_count": len(media or []),
+                "inputs": list(media_diagnostics or []),
+            },
             "backends": {
                 "text": getattr(self.text_judge, "backend", "mock"),
                 "vlm": getattr(self.vlm_judge, "backend", "mock"),
@@ -300,8 +308,14 @@ class DeepJudge:
             if judge is None:
                 continue
             try:
-                verdict = normalize_verdict(judge.judge(prompt_text, content), name)
+                if media and bool(getattr(judge, "supports_media", False)):
+                    raw_verdict = judge.judge(prompt_text, content, media=media)
+                else:
+                    raw_verdict = judge.judge(prompt_text, content)
+                verdict = normalize_verdict(raw_verdict, name)
                 verdict["backend"] = getattr(judge, "backend", "unknown")
+                if media and bool(getattr(judge, "supports_media", False)):
+                    verdict["media_inputs"] = len(media)
                 verdicts[name] = verdict
             except Exception as exc:
                 failed = True

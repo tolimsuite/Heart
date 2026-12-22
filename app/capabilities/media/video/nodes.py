@@ -90,6 +90,7 @@ class SceneDetectOutput(NodeModel):
 class KeyframeInput(NodeModel):
     task_id: str = ""
     video_id: str = ""
+    video_uri: str | None = None
     scenes: list[Scene] = Field(default_factory=list)
     scene_index: int | None = None
     shot: Shot | None = None
