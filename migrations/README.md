@@ -20,7 +20,7 @@
 - 默认 `MEMORY_GATEWAY_PROFILE=local`、`MEMORY_GATEWAY_DB_URL=`（空）：使用 SQLite，`init_schema()` 自动创建全量表/索引；已有 SQLite 文件通过可重复的 `CREATE TABLE IF NOT EXISTS` 与 `_ensure_columns` 兼容补列。
 - SQLite 为本地开发/测试路径；生产持久化与 pgvector 见下文。
 
-## PostgreSQL 迁移清单（001–012）
+## PostgreSQL 迁移清单（001–023）
 
 所有迁移均只做加法、使用 `IF NOT EXISTS` / 可重复执行；新增列可空或带非空默认值，不改名/不删除既有必需列。执行前备份；回滚只针对本次新增对象（或恢复备份），不得回滚 V1 既有数据。
 
@@ -39,6 +39,16 @@
 | 011 | `011_v5_1_task_idempotency.sql` | 新增 `idempotency_record`（`status` 默认 `in_progress`；`response_json`/`task_id`/`completed_at` 可空；主键 `tenant_id+operation+idempotency_key`）与 `expires_at` 索引；不改既有表。 | 部署迁移器；回滚见下。 |
 | 012 | `012_v5_3_durable_task_queue.sql` | 新增 `task_queue_job` 持久任务队列（`state`、`attempts`、`max_attempts`、`available_at`、`lease_owner`、`lease_expires_at`、`last_error` 等，均可空或有默认）及 claim 索引；不改既有表。 | 迁移执行器；`task_engine=durable` 使用。 |
 | 013 | `013_drop_legacy_api_key.sql` | 删除已退休 V4-1 API Key 鉴权遗留的 `api_key` 表及索引；不触碰业务数据。 | 迁移执行器。 |
+| 014 | `014_oidc_login_state.sql` | 新增 `oidc_login_state` 表及过期索引，用于多实例共享、单次消费的 OIDC 登录 state。 | 迁移执行器；生产部署必须执行，SQLite 自动建表。 |
+| 015 | `015_outbox_message.sql` | 新增 `outbox_message` 事务 Outbox 表、幂等唯一索引与租约 claim 索引。 | 迁移执行器；SQLite 自动建表。 |
+| 016 | `016_model_usage_cost_amount.sql` | `model_usage` 追加 `cost_amount`（非空默认 0），记录按归一化价目和真实 usage 计算的成本。 | 迁移执行器；SQLite `_ensure_columns` 自动补列。 |
+| 017 | `017_quota_reservations.sql` | 新增 `quota_limit`（租户/项目级额度覆盖）和 `quota_reservation`（原子预留/结算/释放）表及活跃预留索引。 | 迁移执行器；SQLite 自动建表。 |
+| 018 | `018_scheduled_job.sql` | 新增通用调度任务表 `scheduled_job`（间隔/单次、租约、重试）及到期索引。 | 迁移执行器；SQLite 自动建表。 |
+| 019 | `019_event_delivery_leases.sql` | `event_delivery` 追加 `lease_owner`、`lease_expires_at`，用于多实例 Webhook 投递租约防重复。 | 迁移执行器；SQLite `_ensure_columns` 自动补列。 |
+| 020 | `020_provider_credential_references.sql` | 新增 `provider_credential` 表（env_name 主键、provider、secret_reference、status、version、rotated_at）及 `(provider,status)` 索引；只保存 KMS 引用，不保存密钥值。 | 迁移执行器；SQLite 自动建表与建索引。 |
+| 021 | `021_alert_notification.sql` | 新增 `alert_notification` 表，持久化告警指纹、通知状态、重试次数/退避时间与最近错误，用于冷却和恢复通知。 | 迁移执行器；SQLite 自动建表。 |
+| 022 | `022_circuit_breaker_state.sql` | 新增 `circuit_breaker_state` 表（breaker_key 主键、状态、失败/成功计数、打开/最近失败/成功时间戳与原因），供多实例共享熔断状态。 | 迁移执行器；SQLite 自动建表；仅 `MEMORY_GATEWAY_CIRCUIT_BREAKER_SHARED_STATE=true` 时读写。 |
+| 023 | `023_generation_pending.sql` | 新增 `generation_pending` 表（task_id 主键、tenant_id、provider、provider_task_id、state_json、callback_event_id、poll_attempts、时间戳）及 `(provider,provider_task_id)` 索引，保存延迟轮询的续跑上下文，供回调唤醒与丢失回调后的轮询补偿使用。 | 迁移执行器；SQLite 自动建表；durable 任务引擎的异步 Provider 生成路径使用。 |
 
 ### 011 回滚
 

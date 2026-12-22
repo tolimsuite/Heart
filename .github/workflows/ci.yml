@@ -1,0 +1,25 @@
+name: Heart CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install runtime and test dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[v2_3,v2_4,media]" pytest
+      - name: Check SQLite / PostgreSQL schema parity
+        run: python scripts/check_schema_parity.py
+      - name: Run full test suite
+        run: python -m pytest -q
