@@ -1442,7 +1442,18 @@ class MemoryService:
             content, memory_type, filtered, allow_general=allow_general
         )
 
-    def write(
+    def write(self, *args: Any, **kwargs: Any) -> MemoryWriteResult:
+        transaction = getattr(self.db, "transaction", None)
+        if callable(transaction) and not getattr(self, "_in_write_transaction", False):
+            self._in_write_transaction = True
+            try:
+                with transaction():
+                    return self._write(*args, **kwargs)
+            finally:
+                self._in_write_transaction = False
+        return self._write(*args, **kwargs)
+
+    def _write(
         self,
         content: str,
         tenant_id: str,
@@ -1872,6 +1883,7 @@ class MemoryService:
                         "created_at": memory.created_at,
                         "updated_at": memory.updated_at,
                     },
+                    vector=embedding or None,
                 )
             except Exception:
                 pass

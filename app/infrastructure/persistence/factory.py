@@ -9,7 +9,7 @@ from app.infrastructure.persistence.postgres import (
     PostgresDatabase,
     PostgresUnavailable,
 )
-from app.infrastructure.status import DegradationTracker, safe_reason
+from app.infrastructure.status import DegradationTracker, fail_closed_backends, safe_reason
 
 
 def build_database(settings: Settings, tracker: DegradationTracker) -> Any:
@@ -32,6 +32,15 @@ def build_database(settings: Settings, tracker: DegradationTracker) -> Any:
             if isinstance(exc, PostgresUnavailable)
             else safe_reason(exc, "postgres_unavailable")
         )
+        if fail_closed_backends(settings):
+            tracker.register(
+                "database",
+                requested="postgresql",
+                effective="unavailable",
+                degraded=True,
+                reason=reason,
+            )
+            raise RuntimeError("production database unavailable") from exc
         tracker.register(
             "database",
             requested="postgresql",
