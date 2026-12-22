@@ -88,9 +88,12 @@ class SeedanceProviderAdapter(ProviderAdapter):
         return httpx.Client(timeout=self.timeout_ms / 1000.0)
 
     def _headers(self) -> dict[str, str]:
+        from app.core.observability.tracing import outgoing_trace_headers
+
         return {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
+            **outgoing_trace_headers(),
         }
 
     def _degraded_response(self, request: ProviderRequest) -> ProviderResponse:

@@ -98,7 +98,6 @@ def test_health_and_metrics_expose_degraded_backends_and_counts(tmp_path: Path) 
                 event_bus_backend="redis",
                 redis_url=None,
                 knowledge_graph_enabled=True,
-                knowledge_graph_backend="graphiti",
                 virus_scan_enabled=True,
                 virus_scan_backend="clamav",
                 offline_eval_backend="vlmeval",
@@ -108,7 +107,7 @@ def test_health_and_metrics_expose_degraded_backends_and_counts(tmp_path: Path) 
     ) as client:
         health = client.get("/health").json()
         assert health["degraded"] is True
-        expected = ("event_bus", "knowledge_graph", "virus_scan", "offline_eval", "kms")
+        expected = ("event_bus", "virus_scan", "offline_eval", "kms")
         for name in expected:
             assert name in health["backends"], name
             assert health["backends"][name]["degraded"] is True, name

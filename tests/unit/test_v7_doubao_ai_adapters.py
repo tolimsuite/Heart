@@ -114,8 +114,8 @@ def test_doubao_embedding_real_adapter_contract(tmp_path: Path) -> None:
     class _VectorStore:
         def __init__(self) -> None:
             self.calls: list[tuple] = []
-        def upsert(self, embedding_id, text, metadata):
-            self.calls.append((embedding_id, text, metadata))
+        def upsert(self, embedding_id, text, metadata, vector=None):
+            self.calls.append((embedding_id, text, metadata, vector))
 
     store = _VectorStore()
     client = _mock_client(handler)
@@ -135,6 +135,7 @@ def test_doubao_embedding_real_adapter_contract(tmp_path: Path) -> None:
     assert len(store.calls) == 1
     assert store.calls[0][1] == "雨夜上海的霓虹街头"
     assert store.calls[0][2]["video_id"] == "video_1"
+    assert store.calls[0][3] == [0.1, 0.2, 0.3, 0.4]
 
 
 def test_doubao_ai_missing_credentials_or_http_error_degrades_explicitly(tmp_path: Path) -> None:

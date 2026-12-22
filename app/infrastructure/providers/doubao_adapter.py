@@ -113,6 +113,9 @@ class DoubaoProviderAdapter(ProviderAdapter):
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
         }
+        from app.core.observability.tracing import outgoing_trace_headers
+
+        headers.update(outgoing_trace_headers())
         try:
             client = self._http_client()
             try:
