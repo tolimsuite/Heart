@@ -34,8 +34,8 @@ def provider_callback(
     publish_event(
         container,
         "provider.callback.received",
-        tenant_id=identity.tenant_id,
-        user_id=identity.user_id,
+        tenant_id=str(safe_result.get("tenant_id") or identity.tenant_id),
+        user_id=str(safe_result.get("user_id") or identity.user_id),
         project_id=safe_result.get("project_id"),
         task_id=safe_result.get("task_id"),
         payload={
@@ -43,6 +43,7 @@ def provider_callback(
             "received": True,
             "callback_status": safe_result.get("status"),
             "task_id": safe_result.get("task_id"),
+            "task_applied": bool(safe_result.get("task_applied")),
         },
         source="provider-callback",
     )
