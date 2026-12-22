@@ -211,6 +211,7 @@ class QdrantVectorStore(VectorStore):
         client: Any | None = None,
         timeout_seconds: float = 2.0,
         on_degrade: Callable[[str], None] | None = None,
+        fail_closed: bool = False,
     ) -> None:
         self.url = (url or "").strip().rstrip("/") or None
         self.api_key = (api_key or "").strip() or None
@@ -220,6 +221,7 @@ class QdrantVectorStore(VectorStore):
         self._client = client
         self.timeout_seconds = max(0.1, float(timeout_seconds or 2.0))
         self.on_degrade = on_degrade
+        self.fail_closed = bool(fail_closed)
         self.requested_backend = "qdrant"
         self.effective_backend = "qdrant"
         self._degraded = False
@@ -241,7 +243,7 @@ class QdrantVectorStore(VectorStore):
 
     def _mark_degraded(self, reason: str) -> None:
         self._degraded = True
-        self.effective_backend = "local"
+        self.effective_backend = "unavailable" if self.fail_closed else "local"
         self._degradation_reason = reason[:200]
         if self.on_degrade is not None and not self._notified:
             self._notified = True
@@ -249,6 +251,8 @@ class QdrantVectorStore(VectorStore):
                 self.on_degrade(self._degradation_reason)
             except Exception:
                 pass
+        if self.fail_closed:
+            raise RuntimeError("production vector store unavailable")
 
     def _get_client(self) -> Any:
         if self._client is not None:
@@ -325,11 +329,13 @@ class QdrantVectorStore(VectorStore):
         item_id: str,
         text: str,
         metadata: dict[str, Any] | None = None,
+        vector: list[float] | None = None,
     ) -> None:
         metadata = dict(metadata or {})
+        values = list(vector) if vector is not None else self.embed(text)
         if self.fallback is not None:
             try:
-                self.fallback.upsert(item_id, text, metadata)
+                self.fallback.upsert(item_id, text, metadata, vector=values)
             except Exception:
                 pass
         if self._degraded:
@@ -339,7 +345,7 @@ class QdrantVectorStore(VectorStore):
             self._ensure_collection(client)
             point_id = _point_id(item_id)
             payload = _payload_for(item_id, text, metadata)
-            vector = self.embed(text)
+            vector = values
             point = self._point(point_id, vector, payload)
             client.upsert(
                 collection_name=self.collection_name,
@@ -386,13 +392,14 @@ class QdrantVectorStore(VectorStore):
         query_text: str,
         top_k: int = 10,
         filters: dict | None = None,
+        query_vector: list[float] | None = None,
     ) -> list[VectorHit]:
         if self._degraded:
-            return self._fallback_search(query_text, top_k, filters)
+            return self._fallback_search(query_text, top_k, filters, query_vector)
         try:
             client = self._get_client()
             qfilter = build_qdrant_filter(filters)
-            vector = self.embed(query_text)
+            vector = list(query_vector) if query_vector is not None else self.embed(query_text)
             limit = max(1, int(top_k))
             if callable(getattr(client, "query_points", None)):
                 response = client.query_points(
@@ -419,7 +426,7 @@ class QdrantVectorStore(VectorStore):
             return hits[:limit]
         except Exception as exc:
             self._mark_degraded(safe_reason(exc, "qdrant_search_failed"))
-            return self._fallback_search(query_text, top_k, filters)
+            return self._fallback_search(query_text, top_k, filters, query_vector)
 
     def filter_search(
         self, filters: dict | None = None, top_k: int = 100
@@ -467,10 +474,18 @@ class QdrantVectorStore(VectorStore):
     # Fallback delegation
     # ------------------------------------------------------------------
     def _fallback_search(
-        self, query_text: str, top_k: int, filters: dict | None
+        self,
+        query_text: str,
+        top_k: int,
+        filters: dict | None,
+        query_vector: list[float] | None = None,
     ) -> list[VectorHit]:
         if self.fallback is None:
             return []
+        if query_vector is not None:
+            return self.fallback.search(
+                query_text, top_k=top_k, filters=filters, query_vector=query_vector
+            )
         return self.fallback.search(query_text, top_k=top_k, filters=filters)
 
     def _fallback_filter_search(

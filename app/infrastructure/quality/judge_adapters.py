@@ -60,29 +60,57 @@ class _OpenAICompatibleJudge:
 
     backend = "llm"
 
-    def __init__(self, client: Any, *, model: str, name: str, aspects: tuple[str, ...]) -> None:
+    def __init__(
+        self,
+        client: Any,
+        *,
+        model: str,
+        name: str,
+        aspects: tuple[str, ...],
+        supports_media: bool = False,
+    ) -> None:
         self._client = client
         self.model = model
         self.name = name
         self.aspects = aspects
+        self.supports_media = supports_media
 
-    def judge(self, prompt: str, content: str) -> dict[str, Any]:
+    def judge(
+        self,
+        prompt: str,
+        content: str,
+        *,
+        media: list[str] | None = None,
+    ) -> dict[str, Any]:
         aspect_hint = ", ".join(self.aspects)
+        user_text = (
+            f"Aspects to score: {aspect_hint}\n"
+            f"PROMPT:\n{prompt[:6000]}\nCONTENT:\n{content[:12000]}"
+        )
+        blocks: list[dict[str, Any]] = [{"type": "text", "text": user_text}]
+        if self.supports_media and media:
+            blocks.extend(
+                {"type": "image_url", "image_url": {"url": item}}
+                for item in media
+            )
+            user_content: Any = blocks
+        else:
+            user_content = user_text
         messages = [
             {"role": "system", "content": JUDGE_ADVISORY},
-            {
-                "role": "user",
-                "content": (
-                    f"Aspects to score: {aspect_hint}\n"
-                    f"PROMPT:\n{prompt[:6000]}\nCONTENT:\n{content[:12000]}"
-                ),
-            },
+            {"role": "user", "content": user_content},
         ]
-        completion = self._client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            temperature=0,
-        )
+        from app.core.observability.tracing import outgoing_trace_headers
+
+        kwargs: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": 0,
+        }
+        trace_headers = outgoing_trace_headers()
+        if trace_headers:
+            kwargs["extra_headers"] = trace_headers
+        completion = self._client.chat.completions.create(**kwargs)
         choices = getattr(completion, "choices", None)
         if not choices:
             raise ValueError("judge_response_missing_choices")
@@ -150,6 +178,7 @@ def build_optional_judge(
             model=model or "llm-judge",
             name="llm_text_judge",
             aspects=("instruction_following", "hallucination_free", "topic_relevance"),
+            supports_media=False,
         )
     else:
         judge = _OpenAICompatibleJudge(
@@ -163,6 +192,7 @@ def build_optional_judge(
                 "style_consistency",
                 "first_last_frame_consistency",
             ),
+            supports_media=True,
         )
         judge.backend = "vlm"
     return JudgeBuild(

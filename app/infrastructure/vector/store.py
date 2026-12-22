@@ -52,10 +52,16 @@ class JsonVectorStore(VectorStore):
             return 0.0
         return max(-1.0, min(1.0, sum(a * b for a, b in zip(left, right))))
 
-    def upsert(self, item_id: str, text: str, metadata: dict[str, Any] | None = None) -> None:
+    def upsert(
+        self,
+        item_id: str,
+        text: str,
+        metadata: dict[str, Any] | None = None,
+        vector: list[float] | None = None,
+    ) -> None:
         self._items[item_id] = {
             "text": text,
-            "vector": self.embed(text),
+            "vector": list(vector) if vector is not None else self.embed(text),
             "metadata": metadata or {},
         }
         self._persist()
@@ -65,8 +71,9 @@ class JsonVectorStore(VectorStore):
         query_text: str,
         top_k: int = 10,
         filters: dict[str, Any] | None = None,
+        query_vector: list[float] | None = None,
     ) -> list[VectorHit]:
-        query_vector = self.embed(query_text)
+        query_vector = list(query_vector) if query_vector is not None else self.embed(query_text)
         hits: list[VectorHit] = []
         for item_id, item in self._items.items():
             metadata = item.get("metadata", {})
@@ -168,7 +175,13 @@ class SqliteVectorStore(VectorStore):
                     return False
         return True
 
-    def upsert(self, item_id: str, text: str, metadata: dict[str, Any] | None = None) -> None:
+    def upsert(
+        self,
+        item_id: str,
+        text: str,
+        metadata: dict[str, Any] | None = None,
+        vector: list[float] | None = None,
+    ) -> None:
         metadata = metadata or {}
         self.db.execute(
             """
@@ -195,7 +208,7 @@ class SqliteVectorStore(VectorStore):
                 metadata.get("canvas_id"),
                 metadata.get("memory_type"),
                 text,
-                json.dumps(self.embed(text)),
+                json.dumps(list(vector) if vector is not None else self.embed(text)),
                 json.dumps(metadata, ensure_ascii=False, default=str),
             ),
         )
@@ -205,8 +218,9 @@ class SqliteVectorStore(VectorStore):
         query_text: str,
         top_k: int = 10,
         filters: dict[str, Any] | None = None,
+        query_vector: list[float] | None = None,
     ) -> list[VectorHit]:
-        query_vector = self.embed(query_text)
+        query_vector = list(query_vector) if query_vector is not None else self.embed(query_text)
         rows = self.db.fetchall("SELECT * FROM vector_index")
         hits: list[VectorHit] = []
         for row in rows:

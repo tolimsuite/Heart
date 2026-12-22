@@ -139,10 +139,14 @@ class PgVectorStore(VectorStore):
         return clauses, params
 
     def upsert(
-        self, item_id: str, text: str, metadata: dict[str, Any] | None = None
+        self,
+        item_id: str,
+        text: str,
+        metadata: dict[str, Any] | None = None,
+        vector: list[float] | None = None,
     ) -> None:
         metadata = dict(metadata or {})
-        vector = self.embed(text)
+        vector = list(vector) if vector is not None else self.embed(text)
         vector_json = json.dumps(vector)
         vector_literal = self._vector_literal(vector)
         now = iso_now()
@@ -185,9 +189,11 @@ class PgVectorStore(VectorStore):
         query_text: str,
         top_k: int = 10,
         filters: dict | None = None,
+        query_vector: list[float] | None = None,
     ) -> list[VectorHit]:
         where, where_params = self._where(filters)
-        query_vector = self._vector_literal(self.embed(query_text))
+        raw_vector = list(query_vector) if query_vector is not None else self.embed(query_text)
+        query_vector = self._vector_literal(raw_vector)
         where.append("embedding IS NOT NULL")
         sql = f"""
             SELECT id, text, metadata_json,
