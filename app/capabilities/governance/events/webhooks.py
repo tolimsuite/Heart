@@ -4,15 +4,44 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import ipaddress
 import json
+import random
+import threading
 import time
+from datetime import timedelta
 from typing import Any, Mapping
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
+from app.core.observability.logging import log_event
 from app.domain.errors import NotFoundError, ValidationError
-from app.domain.ids import iso_now, new_id
+from app.domain.ids import iso_now, new_id, utc_now
 
 _SENSITIVE_SECRET_REF = "env:MEMORY_GATEWAY_WEBHOOK_SIGNING_SECRET"
+
+
+def _pinned_target(url: str, resolved_ips: list[str]) -> tuple[str, dict[str, str], dict[str, Any]]:
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    try:
+        ipaddress.ip_address(host)
+        literal = True
+    except ValueError:
+        literal = False
+    if literal or not resolved_ips:
+        return url, {}, {}
+    ip = resolved_ips[0]
+    ip_host = f"[{ip}]" if ":" in ip else ip
+    port = parts.port
+    target = urlunsplit(
+        (parts.scheme, ip_host + (f":{port}" if port else ""), parts.path or "/", parts.query, "")
+    )
+    default_port = 443 if parts.scheme == "https" else 80
+    host_header = host if port in (None, default_port) else f"{host}:{port}"
+    host_header = f"[{host_header}]" if ":" in host and not host_header.startswith("[") else host_header
+    extra_headers = {"Host": host_header}
+    extensions = {"sni_hostname": host} if parts.scheme == "https" else {}
+    return target, extra_headers, extensions
 
 
 class WebhookService:
@@ -34,7 +63,7 @@ class WebhookService:
         self.sleep_fn = sleep_fn or time.sleep
 
     # -- subscription management ---------------------------------------
-    def _validate_url(self, url: str) -> str:
+    def _validate_url_result(self, url: str) -> tuple[str, dict[str, Any]]:
         value = str(url or "").strip()
         try:
             parts = urlsplit(value)
@@ -42,6 +71,10 @@ class WebhookService:
             raise ValidationError("invalid webhook url")
         if parts.scheme not in {"http", "https"} or not parts.hostname:
             raise ValidationError("webhook url must be http(s) with a host")
+        try:
+            parts.port
+        except ValueError:
+            raise ValidationError("webhook url has an invalid port") from None
         host = parts.hostname.lower()
         if host in {"169.254.169.254", "metadata.google.internal", "fd00:ec2::254"}:
             raise ValidationError("webhook url is not allowed")
@@ -55,7 +88,10 @@ class WebhookService:
                 "webhook url is not allowed",
                 details={"reason": guard_result.get("reason")},
             )
-        return value
+        return value, guard_result
+
+    def _validate_url(self, url: str) -> str:
+        return self._validate_url_result(url)[0]
 
     def _safe_secret_ref(self, secret_ref: str | None) -> str | None:
         configured = getattr(self.settings, "webhook_signing_secret", None)
@@ -197,16 +233,28 @@ class WebhookService:
         return f"sha256={digest}"
 
     def _send(self, url: str, body: bytes, headers: dict[str, str]) -> int:
+        safe_url, guard_result = self._validate_url_result(url)
         timeout = max(0.1, float(getattr(self.settings, "webhook_timeout_ms", 5000)) / 1000.0)
         if self.http_client is not None:
             response = self.http_client.post(
-                url, content=body, headers=headers, timeout=timeout
+                safe_url, content=body, headers=headers, timeout=timeout
             )
         else:
             import httpx  # lazy optional transport
 
-            with httpx.Client(timeout=timeout) as client:
-                response = client.post(url, content=body, headers=headers, timeout=timeout)
+            target, pinned_headers, extensions = _pinned_target(
+                safe_url, list(guard_result.get("resolved_ips") or [])
+            )
+            request_headers = {**headers, **pinned_headers}
+            with httpx.Client(timeout=timeout, follow_redirects=False) as client:
+                request = client.build_request(
+                    "POST",
+                    target,
+                    content=body,
+                    headers=request_headers,
+                    extensions=extensions or None,
+                )
+                response = client.send(request, follow_redirects=False)
         return int(getattr(response, "status_code", 0) or 0)
 
     @staticmethod
@@ -361,7 +409,8 @@ class WebhookService:
             except Exception as exc:
                 last_error = f"{type(exc).__name__}:{str(exc)[:200]}"
             if attempt <= max_retries:
-                delay = backoff_ms / 1000.0 * attempt
+                base_delay = backoff_ms / 1000.0 * (2 ** (attempt - 1))
+                delay = base_delay + random.uniform(0.0, base_delay * 0.25) if base_delay > 0 else 0.0
                 if delay > 0:
                     try:
                         self.sleep_fn(delay)
@@ -376,7 +425,7 @@ class WebhookService:
                 UPDATE event_delivery
                    SET status = 'success', attempts = ?, response_status = ?,
                        error = NULL, duration_ms = ?, signature_present = ?,
-                       updated_at = ?
+                       lease_owner = NULL, lease_expires_at = NULL, updated_at = ?
                  WHERE id = ?
                 """,
                 (
@@ -422,7 +471,8 @@ class WebhookService:
                 """
                 UPDATE event_delivery
                    SET status = ?, attempts = ?, response_status = ?, error = ?,
-                       duration_ms = ?, signature_present = ?, updated_at = ?
+                       duration_ms = ?, signature_present = ?, lease_owner = NULL,
+                       lease_expires_at = NULL, updated_at = ?
                  WHERE id = ?
                 """,
                 (
@@ -508,8 +558,77 @@ class WebhookService:
                     now,
                 ),
             )
-            results.append(self._attempt_delivery(delivery_id, dict(row), event))
+            if bool(getattr(self.settings, "webhook_async_delivery_enabled", False)):
+                pending = self.db.fetchone(
+                    "SELECT * FROM event_delivery WHERE id = ?", (delivery_id,)
+                )
+                results.append(self._delivery_public(pending or {}))
+            else:
+                results.append(self._attempt_delivery(delivery_id, dict(row), event))
         return results
+
+    def _claim_pending_deliveries(
+        self, *, limit: int = 20, lease_seconds: int = 120
+    ) -> list[dict[str, Any]]:
+        now = iso_now()
+        rows = self.db.fetchall(
+            "SELECT id FROM event_delivery WHERE "
+            "(status = 'pending') OR "
+            "(status = 'dispatching' AND lease_expires_at IS NOT NULL AND lease_expires_at <= ?) "
+            "ORDER BY created_at, id LIMIT ?",
+            (now, max(1, min(int(limit or 20), 200))),
+        )
+        claimed: list[dict[str, Any]] = []
+        for row in rows:
+            delivery_id = str(row["id"])
+            owner = new_id("whlease")
+            expires = (utc_now() + timedelta(seconds=max(10, int(lease_seconds or 120)))).isoformat(timespec="milliseconds")
+            updated = self.db.fetchone(
+                "UPDATE event_delivery SET status = 'dispatching', lease_owner = ?, "
+                "lease_expires_at = ?, updated_at = ? WHERE id = ? AND "
+                "(status = 'pending' OR (status = 'dispatching' AND lease_expires_at IS NOT NULL AND lease_expires_at <= ?)) "
+                "RETURNING *",
+                (owner, expires, now, delivery_id, now),
+            )
+            if updated is not None:
+                claimed.append(dict(updated))
+        return claimed
+
+    def process_pending_deliveries(
+        self, *, limit: int = 20, lease_seconds: int = 120
+    ) -> dict[str, Any]:
+        rows = self._claim_pending_deliveries(
+            limit=limit, lease_seconds=lease_seconds
+        )
+        processed = 0
+        succeeded = 0
+        failed = 0
+        for row in rows:
+            subscription = self.db.fetchone(
+                "SELECT * FROM webhook_subscription WHERE id = ? AND tenant_id = ?",
+                (row.get("subscription_id"), row.get("tenant_id")),
+            )
+            event_row = self.db.fetchone(
+                "SELECT * FROM event_store WHERE id = ? AND tenant_id = ?",
+                (row.get("event_id"), row.get("tenant_id")),
+            )
+            if subscription is None or event_row is None:
+                self.db.execute(
+                    "UPDATE event_delivery SET status = 'failed', error = ?, "
+                    "lease_owner = NULL, lease_expires_at = NULL, updated_at = ? WHERE id = ?",
+                    ("subscription_or_event_missing", iso_now(), row["id"]),
+                )
+                failed += 1
+                continue
+            result = self._attempt_delivery(
+                str(row["id"]), dict(subscription), self._event_from_row(event_row)
+            )
+            processed += 1
+            if result.get("status") == "success":
+                succeeded += 1
+            else:
+                failed += 1
+        return {"processed": processed, "succeeded": succeeded, "failed": failed}
 
     def list_deliveries(
         self,
@@ -607,4 +726,53 @@ class WebhookService:
             pass
 
 
-__all__ = ["WebhookService"]
+
+
+class WebhookDeliveryWorker:
+    """Polls pending event deliveries and sends them outside the request thread."""
+
+    def __init__(
+        self,
+        service: WebhookService,
+        *,
+        poll_interval_seconds: float = 1.0,
+        batch_size: int = 20,
+    ) -> None:
+        self.service = service
+        self.poll_interval_seconds = max(0.05, float(poll_interval_seconds or 1.0))
+        self.batch_size = max(1, int(batch_size))
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            return
+        self._stop.clear()
+        self._thread = threading.Thread(
+            target=self._loop, name="heart-webhook-delivery", daemon=True
+        )
+        self._thread.start()
+
+    def stop(self, timeout: float = 2.0) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=timeout)
+            self._thread = None
+
+    def run_once(self) -> dict[str, Any]:
+        return self.service.process_pending_deliveries(limit=self.batch_size)
+
+    def _loop(self) -> None:
+        while not self._stop.is_set():
+            try:
+                self.run_once()
+            except Exception as exc:
+                log_event(
+                    "webhook.worker.cycle_failed",
+                    level="error",
+                    error_type=type(exc).__name__,
+                )
+            self._stop.wait(self.poll_interval_seconds)
+
+
+__all__ = ["WebhookDeliveryWorker", "WebhookService"]
