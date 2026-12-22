@@ -265,29 +265,26 @@ def test_knowledge_graph_local_entities_relations_search_and_tenant_isolation(tm
             "/api/v1/knowledge-graph/search", params={"query": "B私有"}
         ).json()["count"] == 0
 
-    # graphiti backend missing config falls back local + explicitly degraded
+    # Knowledge graph is explicitly local SQL only; no placeholder backend is advertised.
     with TestClient(
         create_app(
-            _settings(
-                tmp_path / "fallback",
-                knowledge_graph_enabled=True,
-                knowledge_graph_backend="graphiti",
-            )
+            _settings(tmp_path / "local-only", knowledge_graph_enabled=True)
         )
     ) as client:
         health = client.get("/health").json()
         kg_status = health["backends"]["knowledge_graph"]
-        assert kg_status["degraded"] is True
-        assert kg_status["reason"] == "missing_config:graphiti"
+        assert kg_status["degraded"] is False
+        assert kg_status["reason"] is None
         assert kg_status["effective"] == "local"
+        assert kg_status["requested"] == "local"
         result = client.post(
-            "/api/v1/knowledge-graph/entities", json={"name": "本地回退实体"}
+            "/api/v1/knowledge-graph/entities", json={"name": "本地实体"}
         ).json()
         assert result["enabled"] is True
-        assert result["degraded"] is True
+        assert result["degraded"] is False
         assert result["created"] is True
         assert client.get(
-            "/api/v1/knowledge-graph/search", params={"query": "本地回退"}
+            "/api/v1/knowledge-graph/search", params={"query": "本地实体"}
         ).json()["count"] == 1
 
 

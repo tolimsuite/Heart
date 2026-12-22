@@ -1,8 +1,7 @@
-"""V4-4 knowledge graph local fallback + graphiti/neo4j optional placeholder."""
+"""Knowledge graph backed exclusively by Heart's local SQL tables."""
 
 from __future__ import annotations
 
-import importlib.util
 import json
 from typing import Any, Mapping
 
@@ -17,27 +16,13 @@ class KnowledgeGraphService:
         self.audit = audit
         self.metrics = metrics
         self.enabled = bool(getattr(settings, "knowledge_graph_enabled", False))
-        self.requested = str(getattr(settings, "knowledge_graph_backend", "local") or "local").strip().casefold()
+        # Heart intentionally supports only its local SQL knowledge graph. The
+        # former graphiti/neo4j placeholder settings were removed rather than
+        # advertising a backend that silently ran local.
+        self.requested = "local"
         self.backend = "disabled" if not self.enabled else "local"
         self.degraded = False
         self.degradation_reason: str | None = None
-        if self.enabled and self.requested != "local":
-            if self.requested == "graphiti":
-                if not getattr(settings, "graphiti_endpoint", None) or not getattr(settings, "graphiti_api_key", None):
-                    self.degraded, self.degradation_reason = True, "missing_config:graphiti"
-                elif importlib.util.find_spec("graphiti") is None:
-                    self.degraded, self.degradation_reason = True, "missing_dependency:graphiti"
-                else:
-                    self.degraded, self.degradation_reason = True, "graphiti_adapter_placeholder"
-            elif self.requested == "neo4j":
-                if not getattr(settings, "neo4j_url", None):
-                    self.degraded, self.degradation_reason = True, "missing_config:neo4j"
-                elif importlib.util.find_spec("neo4j") is None:
-                    self.degraded, self.degradation_reason = True, "missing_dependency:neo4j"
-                else:
-                    self.degraded, self.degradation_reason = True, "neo4j_adapter_placeholder"
-            else:
-                self.degraded, self.degradation_reason = True, f"unsupported_knowledge_graph_backend:{self.requested}"
 
     def info(self) -> dict[str, Any]:
         return {

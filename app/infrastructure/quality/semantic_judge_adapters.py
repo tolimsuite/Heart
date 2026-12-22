@@ -132,6 +132,7 @@ class ApiSemanticJudge:
         self.client = client
         self.timeout_ms = max(100, int(timeout_ms or 3000))
         self.name = f"api_{self.kind}_judge"
+        self.supports_media = self.kind in {"vlm", "cross_modal"}
 
     @property
     def configured(self) -> bool:
@@ -148,6 +149,9 @@ class ApiSemanticJudge:
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
+        from app.core.observability.tracing import outgoing_trace_headers
+
+        headers.update(outgoing_trace_headers())
         timeout = self.timeout_ms / 1000.0
         if self.client is not None:
             post = getattr(self.client, "post", None)
@@ -164,9 +168,27 @@ class ApiSemanticJudge:
         with httpx.Client(timeout=timeout) as http:
             return http.post(url, json=payload, headers=headers)
 
-    def judge(self, prompt: str, content: str) -> dict[str, Any]:
+    def judge(
+        self,
+        prompt: str,
+        content: str,
+        *,
+        media: list[str] | None = None,
+    ) -> dict[str, Any]:
         if not self.configured:
             raise SemanticJudgeUnavailable("missing_credentials:semantic_judge")
+        user_text = (
+            f"Kind: {self.kind}\n"
+            f"PROMPT:\n{prompt[:6000]}\nCONTENT:\n{content[:12000]}"
+        )
+        if self.supports_media and media:
+            user_content: Any = [{"type": "text", "text": user_text}]
+            user_content.extend(
+                {"type": "image_url", "image_url": {"url": item}}
+                for item in media
+            )
+        else:
+            user_content = user_text
         payload = {
             "model": self.model,
             "kind": self.kind,
@@ -178,14 +200,12 @@ class ApiSemanticJudge:
                 },
                 {
                     "role": "user",
-                    "content": (
-                        f"Kind: {self.kind}\n"
-                        f"PROMPT:\n{prompt[:6000]}\nCONTENT:\n{content[:12000]}"
-                    ),
+                    "content": user_content,
                 },
             ],
             "prompt": prompt[:6000],
             "content": content[:12000],
+            "media_count": len(media or []) if self.supports_media else 0,
         }
         response = self._post(payload)
         status_code = int(getattr(response, "status_code", 200) or 0)

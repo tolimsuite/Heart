@@ -35,7 +35,8 @@ def test_v44_settings_defaults_and_env(monkeypatch, tmp_path: Path) -> None:
     assert settings.storage_archive_prefix is None
     assert settings.multimodal_enabled is False
     assert settings.knowledge_graph_enabled is False
-    assert settings.knowledge_graph_backend == "local"
+    assert not hasattr(settings, "knowledge_graph_backend")
+    assert not hasattr(settings, "neo4j_url")
     monkeypatch.setenv("MEMORY_GATEWAY_POLICY_ENGINE_ENABLED", "false")
     monkeypatch.setenv("MEMORY_GATEWAY_POLICY_DIR", "C:/tmp/policies")
     monkeypatch.setenv("MEMORY_GATEWAY_POLICY_DRY_RUN", "true")
@@ -44,10 +45,6 @@ def test_v44_settings_defaults_and_env(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv("MEMORY_GATEWAY_STORAGE_ARCHIVE_PREFIX", "s3://archive")
     monkeypatch.setenv("MEMORY_GATEWAY_MULTIMODAL_ENABLED", "true")
     monkeypatch.setenv("MEMORY_GATEWAY_KNOWLEDGE_GRAPH_ENABLED", "true")
-    monkeypatch.setenv("MEMORY_GATEWAY_KNOWLEDGE_GRAPH_BACKEND", "neo4j")
-    monkeypatch.setenv("NEO4J_URL", "bolt://127.0.0.1:7687")
-    monkeypatch.setenv("NEO4J_USER", "neo4j")
-    monkeypatch.setenv("NEO4J_PASSWORD", "unit-password")
     from app.core.config.settings import get_settings
 
     get_settings.cache_clear()
@@ -61,10 +58,8 @@ def test_v44_settings_defaults_and_env(monkeypatch, tmp_path: Path) -> None:
         assert parsed.storage_archive_prefix == "s3://archive"
         assert parsed.multimodal_enabled is True
         assert parsed.knowledge_graph_enabled is True
-        assert parsed.knowledge_graph_backend == "neo4j"
-        assert parsed.neo4j_url == "bolt://127.0.0.1:7687"
-        assert parsed.neo4j_user == "neo4j"
-        assert parsed.neo4j_password == "unit-password"
+        assert not hasattr(parsed, "knowledge_graph_backend")
+        assert not hasattr(parsed, "neo4j_url")
     finally:
         get_settings.cache_clear()
 
@@ -130,10 +125,13 @@ def test_storage_tiering_and_kg_disabled_defaults(tmp_path: Path) -> None:
     assert created["enabled"] is False
     assert kg.search("tenant_demo", query="X")["count"] == 0
 
-    degraded_kg = KnowledgeGraphService(
-        db, _settings(tmp_path, knowledge_graph_enabled=True, knowledge_graph_backend="graphiti")
+    local_kg = KnowledgeGraphService(
+        db, _settings(tmp_path, knowledge_graph_enabled=True)
     )
-    assert degraded_kg.enabled is True
-    assert degraded_kg.degraded is True
-    assert degraded_kg.degradation_reason == "missing_config:graphiti"
-    assert degraded_kg.info()["effective"] == "local"
+    assert local_kg.enabled is True
+    assert local_kg.degraded is False
+    assert local_kg.info()["effective"] == "local"
+    assert local_kg.info()["requested"] == "local"
+    assert local_kg.upsert_entity(
+        tenant_id="tenant_demo", name="LocalOnlyEntity"
+    )["created"] is True
