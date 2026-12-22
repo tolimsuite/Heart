@@ -5,6 +5,13 @@ from threading import Lock
 from typing import Any, Callable
 
 
+def fail_closed_backends(settings: Any) -> bool:
+    return str(getattr(settings, "profile", "") or "").strip().casefold() in {
+        "production",
+        "prod",
+    }
+
+
 @dataclass
 class BackendStatus:
     component: str
