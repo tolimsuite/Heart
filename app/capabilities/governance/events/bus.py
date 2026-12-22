@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import random
 import time
 from typing import Any, Callable, Mapping
 
@@ -61,6 +62,7 @@ class EventBusService:
         self.metrics = metrics
         self.on_degrade = on_degrade
         self.webhook_service = None
+        self.outbox_service = None
         self._subscribers: list[tuple[set[str], str, Callable[[dict[str, Any]], Any]]] = []
         self._degraded_audited = False
 
@@ -77,6 +79,9 @@ class EventBusService:
 
     def attach_webhook_service(self, webhook_service: Any) -> None:
         self.webhook_service = webhook_service
+
+    def attach_outbox_service(self, outbox_service: Any) -> None:
+        self.outbox_service = outbox_service
 
     def subscribe(
         self,
@@ -222,10 +227,23 @@ class EventBusService:
                 if not ok:
                     self._audit_degrade(reason or "broker_publish_failed")
             if auto_dispatch:
-                try:
-                    self.dispatch_event(event_id, tenant_id=str(tenant_id))
-                except Exception:
-                    pass
+                if (
+                    bool(getattr(self.settings, "event_bus_async_dispatch_enabled", False))
+                    and self.outbox_service is not None
+                ):
+                    self.outbox_service.enqueue(
+                        tenant_id=str(tenant_id),
+                        topic="event.dispatch",
+                        payload={"event_id": event_id, "tenant_id": str(tenant_id)},
+                        aggregate_type="event",
+                        aggregate_id=event_id,
+                        idempotency_key=f"event.dispatch:{event_id}",
+                    )
+                else:
+                    try:
+                        self.dispatch_event(event_id, tenant_id=str(tenant_id))
+                    except Exception:
+                        pass
             if self.metrics is not None:
                 try:
                     self.metrics.incr("event_bus.published", event_type=str(event_type))
@@ -290,7 +308,8 @@ class EventBusService:
             except Exception as exc:
                 last_error = f"{type(exc).__name__}:{str(exc)[:200]}"
                 if attempt <= max_retries:
-                    delay = backoff_ms / 1000.0 * attempt
+                    base_delay = backoff_ms / 1000.0 * (2 ** (attempt - 1))
+                    delay = base_delay + random.uniform(0.0, base_delay * 0.25) if base_delay > 0 else 0.0
                     if delay > 0:
                         try:
                             time.sleep(delay)
