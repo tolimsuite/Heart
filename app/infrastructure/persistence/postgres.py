@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Iterator, Sequence
@@ -35,6 +36,7 @@ _PRIMARY_KEYS: dict[str, str] = {
     "dedup_relation": "id",
     "memory_feedback": "id",
     "audit_log": "id",
+    "outbox_message": "id",
 }
 
 
@@ -200,6 +202,7 @@ class PostgresDatabase:
         self.schema_path = Path(schema_path) if schema_path else None
         self.connect_timeout_seconds = max(1, int(connect_timeout_seconds or 1))
         self._connect_factory = connect_factory or _default_connect_factory
+        self._local = threading.local()
 
     def _connect(self) -> Any:
         try:
@@ -211,18 +214,46 @@ class PostgresDatabase:
 
     @contextmanager
     def connection(self) -> Iterator[Any]:
+        active = getattr(self._local, "transaction_connection", None)
+        if active is not None:
+            yield active
+            return
         conn = self._connect()
         try:
             yield conn
             commit = getattr(conn, "commit", None)
             if callable(commit):
                 commit()
-        except Exception:
+        except BaseException:
             rollback = getattr(conn, "rollback", None)
             if callable(rollback):
                 rollback()
             raise
         finally:
+            close = getattr(conn, "close", None)
+            if callable(close):
+                close()
+
+    @contextmanager
+    def transaction(self) -> Iterator[Any]:
+        active = getattr(self._local, "transaction_connection", None)
+        if active is not None:
+            yield active
+            return
+        conn = self._connect()
+        self._local.transaction_connection = conn
+        try:
+            yield conn
+            commit = getattr(conn, "commit", None)
+            if callable(commit):
+                commit()
+        except BaseException:
+            rollback = getattr(conn, "rollback", None)
+            if callable(rollback):
+                rollback()
+            raise
+        finally:
+            self._local.transaction_connection = None
             close = getattr(conn, "close", None)
             if callable(close):
                 close()

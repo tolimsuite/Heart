@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator, Sequence
@@ -383,6 +384,7 @@ CREATE TABLE IF NOT EXISTS model_usage (
     token_count INTEGER NOT NULL DEFAULT 0,
     duration_ms INTEGER NOT NULL DEFAULT 0,
     cost_placeholder REAL NOT NULL DEFAULT 0,
+    cost_amount REAL NOT NULL DEFAULT 0,
     status TEXT NOT NULL DEFAULT 'ok',
     created_at TEXT NOT NULL
 );
@@ -599,6 +601,8 @@ CREATE TABLE IF NOT EXISTS event_delivery (
     error TEXT,
     duration_ms INTEGER NOT NULL DEFAULT 0,
     signature_present INTEGER NOT NULL DEFAULT 0,
+    lease_owner TEXT,
+    lease_expires_at TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
@@ -778,6 +782,161 @@ CREATE TABLE IF NOT EXISTS task_queue_job (
 
 CREATE INDEX IF NOT EXISTS idx_task_queue_job_claim
     ON task_queue_job(state, available_at, lease_expires_at);
+
+CREATE TABLE IF NOT EXISTS oidc_login_state (
+    state TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_oidc_login_state_expires_at
+    ON oidc_login_state(expires_at);
+
+CREATE TABLE IF NOT EXISTS outbox_message (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    aggregate_type TEXT,
+    aggregate_id TEXT,
+    idempotency_key TEXT,
+    payload_json TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL DEFAULT 'pending',
+    attempts INTEGER NOT NULL DEFAULT 0,
+    max_attempts INTEGER NOT NULL DEFAULT 5,
+    available_at TEXT,
+    lease_owner TEXT,
+    lease_expires_at TEXT,
+    last_error TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    delivered_at TEXT
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_outbox_message_idempotency
+    ON outbox_message(tenant_id, topic, idempotency_key)
+    WHERE idempotency_key IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_outbox_message_claim
+    ON outbox_message(status, available_at, lease_expires_at);
+
+CREATE TABLE IF NOT EXISTS quota_limit (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    project_id TEXT NOT NULL DEFAULT '',
+    max_calls INTEGER NOT NULL,
+    max_tokens INTEGER NOT NULL,
+    max_duration_ms INTEGER NOT NULL,
+    max_cost_amount REAL NOT NULL DEFAULT -1,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS quota_reservation (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    project_id TEXT,
+    task_id TEXT,
+    calls INTEGER NOT NULL DEFAULT 1,
+    tokens INTEGER NOT NULL DEFAULT 0,
+    duration_ms INTEGER NOT NULL DEFAULT 0,
+    cost_amount REAL NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'reserved',
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_quota_reservation_active
+    ON quota_reservation(tenant_id, status, expires_at);
+
+CREATE TABLE IF NOT EXISTS scheduled_job (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    job_type TEXT NOT NULL,
+    payload_json TEXT NOT NULL DEFAULT '{}',
+    interval_seconds INTEGER NOT NULL DEFAULT 0,
+    next_run_at TEXT NOT NULL,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    lease_owner TEXT,
+    lease_expires_at TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    max_attempts INTEGER NOT NULL DEFAULT 3,
+    last_run_at TEXT,
+    last_status TEXT,
+    last_error TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_scheduled_job_due
+    ON scheduled_job(enabled, next_run_at, lease_expires_at);
+
+CREATE TABLE IF NOT EXISTS circuit_breaker_state (
+    breaker_key TEXT PRIMARY KEY,
+    state TEXT NOT NULL DEFAULT 'closed',
+    failure_count INTEGER NOT NULL DEFAULT 0,
+    success_count INTEGER NOT NULL DEFAULT 0,
+    opened_at REAL,
+    last_failure_at REAL,
+    last_success_at REAL,
+    last_failure_reason TEXT,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS alert_notification (
+    alert_code TEXT PRIMARY KEY,
+    fingerprint TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    attempts INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT,
+    first_detected_at TEXT NOT NULL,
+    last_detected_at TEXT NOT NULL,
+    last_attempt_at TEXT,
+    last_success_at TEXT,
+    next_attempt_at TEXT,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS provider_credential (
+    env_name TEXT PRIMARY KEY,
+    provider TEXT NOT NULL,
+    secret_reference TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'active',
+    version INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    updated_by TEXT,
+    rotated_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_provider_credential_provider
+    ON provider_credential(provider, status);
+
+CREATE INDEX IF NOT EXISTS idx_harness_profile_product_status
+    ON product_harness_profile(product, status);
+CREATE INDEX IF NOT EXISTS idx_memory_item_temporal
+    ON memory_item(tenant_id, status, valid_time, transaction_time);
+CREATE INDEX IF NOT EXISTS idx_policy_version_lookup
+    ON policy_version(tenant_id, name, status);
+CREATE INDEX IF NOT EXISTS idx_storage_archive_tenant
+    ON storage_archive(tenant_id, source_table);
+CREATE INDEX IF NOT EXISTS idx_kg_entity_tenant ON kg_entity(tenant_id, name);
+CREATE INDEX IF NOT EXISTS idx_kg_relation_tenant ON kg_relation(tenant_id, relation_type);
+
+CREATE TABLE IF NOT EXISTS generation_pending (
+    task_id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    provider_task_id TEXT NOT NULL,
+    state_json TEXT NOT NULL DEFAULT '{}',
+    callback_event_id TEXT,
+    poll_attempts INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_generation_pending_provider_task
+    ON generation_pending(provider, provider_task_id);
 """
 
 
@@ -785,6 +944,7 @@ class Database:
     def __init__(self, path: Path | str) -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._local = threading.local()
 
     def connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.path), timeout=30)
@@ -794,14 +954,37 @@ class Database:
 
     @contextmanager
     def connection(self) -> Iterator[sqlite3.Connection]:
+        active = getattr(self._local, "transaction_connection", None)
+        if active is not None:
+            yield active
+            return
         conn = self.connect()
         try:
             yield conn
             conn.commit()
-        except Exception:
+        except BaseException:
             conn.rollback()
             raise
         finally:
+            conn.close()
+
+    @contextmanager
+    def transaction(self) -> Iterator[sqlite3.Connection]:
+        active = getattr(self._local, "transaction_connection", None)
+        if active is not None:
+            yield active
+            return
+        conn = self.connect()
+        self._local.transaction_connection = conn
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            yield conn
+            conn.commit()
+        except BaseException:
+            conn.rollback()
+            raise
+        finally:
+            self._local.transaction_connection = None
             conn.close()
 
     def init_schema(self) -> None:
@@ -837,12 +1020,21 @@ class Database:
                 )
             self._ensure_columns(
                 conn,
+                "event_delivery",
+                {
+                    "lease_owner": "TEXT",
+                    "lease_expires_at": "TEXT",
+                },
+            )
+            self._ensure_columns(
+                conn,
                 "model_usage",
                 {
                     "canvas_id": "TEXT",
                     "harness_version": "TEXT",
                     "task_id": "TEXT",
                     "currency": "TEXT NOT NULL DEFAULT 'USD'",
+                    "cost_amount": "REAL NOT NULL DEFAULT 0",
                 },
             )
             self._ensure_columns(
