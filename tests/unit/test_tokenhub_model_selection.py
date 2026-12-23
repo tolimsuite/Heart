@@ -48,8 +48,8 @@ def test_all_tokenhub_models_are_loaded_and_grouped_by_vendor(tmp_path: Path) ->
         1 for entry in tokenhub
         if any(d.bindings[0].capability.get("tokenhubApi") for d in entry.capability_definitions)
     )
-    assert api_models == 71
-    assert sum(len(entry.capability_definitions) for entry in tokenhub) == 209
+    assert api_models == 75
+    assert sum(len(entry.capability_definitions) for entry in tokenhub) == 215
     by_route = {entry.route_key: entry for entry in tokenhub}
     hy4 = by_route["tencent:hy4-flash"]
     assert hy4.vendor == "hunyuan"

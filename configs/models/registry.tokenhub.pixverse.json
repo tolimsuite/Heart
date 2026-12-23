@@ -2867,12 +2867,12 @@
       ],
       "capability_definitions": [
         {
-          "code": "video_generation",
-          "label": "Video generation",
+          "code": "wand_pixverse_text_to_video",
+          "label": "Video API: wand/pixverse/text-to-video",
           "generateMode": "text_to_video",
           "enabled": true,
           "defaultCapability": true,
-          "evidenceStatus": "DECLARED",
+          "evidenceStatus": "VERIFIED",
           "sourceUrls": [
             "https://cloud.tencent.com/document/product/1823/135325"
           ],
@@ -2882,29 +2882,90 @@
               "label": "Prompt",
               "type": "string",
               "required": true,
+              "description": "Text prompt describing the desired video. At most 5000 characters.",
               "widget": "textarea"
             },
             {
               "name": "duration",
-              "label": "Duration (seconds)",
-              "type": "integer",
-              "required": false,
-              "unit": "second",
-              "defaultValue": 5
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Video duration in seconds for pixverse-video-v7: integer 3-60; default 5.",
+              "minimum": 3,
+              "maximum": 60,
+              "step": 1,
+              "defaultValue": 5,
+              "widget": "duration-slider"
             },
             {
-              "name": "generate_audio",
-              "label": "Generate audio",
-              "type": "boolean",
-              "required": false,
-              "defaultValue": true
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Video sharpness for pixverse-video-v7: 480p, 720p, 1080p or 2k (360p/540p are not supported by v7). Default 720p.",
+              "choices": [
+                "480p",
+                "720p",
+                "1080p",
+                "2k"
+              ],
+              "defaultValue": "720p",
+              "widget": "choice-tiles"
             },
             {
-              "name": "watermark",
-              "label": "Watermark",
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect ratio for v7 text-to-video: 16:9, 4:3, 3:2, 21:9, 1:1, 9:16, 3:4 or 2:3 (auto is not supported for text-to-video). Default 9:16.",
+              "choices": [
+                "16:9",
+                "4:3",
+                "3:2",
+                "21:9",
+                "1:1",
+                "9:16",
+                "3:4",
+                "2:3"
+              ],
+              "defaultValue": "9:16",
+              "widget": "aspect-ratio"
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed, range 0-2147483647; omitted or 0 uses a random seed.",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "step": 1
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
               "type": "boolean",
               "required": false,
-              "defaultValue": false
+              "description": "Audio switch: true generates matching background music or sound effects, false is silent. Default false.",
+              "defaultValue": false,
+              "choices": [
+                "true",
+                "false"
+              ],
+              "widget": "audio-toggle"
+            },
+            {
+              "name": "generate_multi_clip_switch",
+              "label": "Generate multi clip switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Multi-shot switch supported for pixverse-video-v7 text-to-video and image-to-video only. true=multi-shot, false=single-shot; default false.",
+              "defaultValue": false,
+              "choices": [
+                "true",
+                "false"
+              ],
+              "widget": "choice-tiles"
             }
           ],
           "rules": [],
@@ -2914,18 +2975,418 @@
           },
           "bindings": [
             {
-              "code": "default",
+              "code": "official",
               "protocol": "tokenhub-video",
               "upstreamModel": "pixverse-video-v7",
-              "apiSuffix": "/video/generations",
+              "apiSuffix": "/wand/pixverse/text-to-video",
               "apiVersion": "v1",
               "defaultBinding": true,
               "enabled": true,
-              "capability": {},
+              "capability": {
+                "tokenhubApi": "wand/pixverse/text-to-video",
+                "kind": "video",
+                "sync": false,
+                "taskQueryMethod": "GET"
+              },
               "presentation": {},
               "fixedParameters": {},
               "parameterMapping": {},
-              "mappings": []
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "generate_multi_clip_switch",
+                  "target": "generate_multi_clip_switch",
+                  "type": "boolean"
+                }
+              ],
+              "taskQuerySuffix": "/wand/pixverse/tasks/{task_id}"
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_image_to_video",
+          "label": "Video API: wand/pixverse/image-to-video",
+          "generateMode": "image_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "img_id",
+              "label": "Img id",
+              "type": "string",
+              "required": true,
+              "description": "First-frame image URL or base64 image data; single image under 20MB. pixverse-video-v7 supports only one img_id; the adapter fills it from the canvas first-frame image.",
+              "widget": "image"
+            },
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Text prompt describing the desired video. At most 5000 characters.",
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Video duration in seconds for pixverse-video-v7: integer 3-60; default 5.",
+              "minimum": 3,
+              "maximum": 60,
+              "step": 1,
+              "defaultValue": 5,
+              "widget": "duration-slider"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Video sharpness for pixverse-video-v7: 480p, 720p, 1080p or 2k (360p/540p are not supported by v7). Default 720p.",
+              "choices": [
+                "480p",
+                "720p",
+                "1080p",
+                "2k"
+              ],
+              "defaultValue": "720p",
+              "widget": "choice-tiles"
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed, range 0-2147483647; omitted or 0 uses a random seed.",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "step": 1
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Audio switch: true generates matching background music or sound effects, false is silent. Default false.",
+              "defaultValue": false,
+              "choices": [
+                "true",
+                "false"
+              ],
+              "widget": "audio-toggle"
+            },
+            {
+              "name": "generate_multi_clip_switch",
+              "label": "Generate multi clip switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Multi-shot switch supported for pixverse-video-v7 text-to-video and image-to-video only. true=multi-shot, false=single-shot; default false.",
+              "defaultValue": false,
+              "choices": [
+                "true",
+                "false"
+              ],
+              "widget": "choice-tiles"
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v7",
+              "apiSuffix": "/wand/pixverse/image-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/image-to-video",
+                "kind": "video",
+                "sync": false,
+                "taskQueryMethod": "GET"
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "img_id",
+                  "target": "img_id",
+                  "type": "string"
+                },
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "generate_multi_clip_switch",
+                  "target": "generate_multi_clip_switch",
+                  "type": "boolean"
+                }
+              ],
+              "taskQuerySuffix": "/wand/pixverse/tasks/{task_id}"
+            }
+          ]
+        },
+        {
+          "code": "wand_pixverse_reference_to_video",
+          "label": "Video API: wand/pixverse/reference-to-video",
+          "generateMode": "reference_to_video",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135325"
+          ],
+          "parameters": [
+            {
+              "name": "image_references",
+              "label": "Image references",
+              "type": "array",
+              "required": false,
+              "description": "Reference-image array. At least one of image_references / video_references must be provided. v7 accepts up to 30 images (one below 10MB, any side up to 4096px, JPG/JPEG/PNG/WEBP). Items use img_id and optional ref_name; the adapter fills img_id from canvas reference images.",
+              "widget": "image",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              }
+            },
+            {
+              "name": "video_references",
+              "label": "Video references",
+              "type": "array",
+              "required": false,
+              "description": "Reference-video array; at least one of image_references / video_references must be provided. v7 accepts up to 5 videos, total duration 3-30s (each greater than 3s), each at most 50MB and 1920px per side, MP4/MOV, 720p/1080p. Items use video_url and optional ref_name; the adapter fills video_url from canvas reference videos.",
+              "widget": "hidden",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              }
+            },
+            {
+              "name": "audio_references",
+              "label": "Audio references",
+              "type": "array",
+              "required": false,
+              "description": "Reference-audio array, v7 only. Up to 5 audio clips, total duration 3-30s (each greater than 3s), each at most 15MB, MP3/M4A/WAV. Items use audio_url and optional ref_name; the adapter fills audio_url from canvas reference audio.",
+              "widget": "hidden",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              }
+            },
+            {
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "string",
+              "required": true,
+              "description": "Text prompt describing the desired video. At most 5000 characters.",
+              "widget": "textarea"
+            },
+            {
+              "name": "duration",
+              "label": "Duration",
+              "type": "number",
+              "required": true,
+              "description": "Video duration in seconds for pixverse-video-v7: integer 3-60; default 5.",
+              "minimum": 3,
+              "maximum": 60,
+              "step": 1,
+              "defaultValue": 5,
+              "widget": "duration-slider"
+            },
+            {
+              "name": "quality",
+              "label": "Quality",
+              "type": "string",
+              "required": true,
+              "description": "Video sharpness for pixverse-video-v7: 480p, 720p, 1080p or 2k (360p/540p are not supported by v7). Default 720p.",
+              "choices": [
+                "480p",
+                "720p",
+                "1080p",
+                "2k"
+              ],
+              "defaultValue": "720p",
+              "widget": "choice-tiles"
+            },
+            {
+              "name": "aspect_ratio",
+              "label": "Aspect ratio",
+              "type": "string",
+              "required": false,
+              "description": "Aspect ratio for v7 reference-to-video: 16:9, 4:3, 3:2, 21:9, 1:1, 9:16, 3:4, 2:3 or auto (auto lets the model choose the frame). Default 16:9.",
+              "choices": [
+                "16:9",
+                "4:3",
+                "3:2",
+                "21:9",
+                "1:1",
+                "9:16",
+                "3:4",
+                "2:3",
+                "auto"
+              ],
+              "defaultValue": "16:9",
+              "widget": "aspect-ratio"
+            },
+            {
+              "name": "generate_audio_switch",
+              "label": "Generate audio switch",
+              "type": "boolean",
+              "required": false,
+              "description": "Audio switch: true generates matching background music or sound effects, false is silent. Default false.",
+              "defaultValue": false,
+              "choices": [
+                "true",
+                "false"
+              ],
+              "widget": "audio-toggle"
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed, range 0-2147483647; omitted or 0 uses a random seed.",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "step": 1
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true,
+            "maxOutputCount": 1
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-video",
+              "upstreamModel": "pixverse-video-v7",
+              "apiSuffix": "/wand/pixverse/reference-to-video",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/pixverse/reference-to-video",
+                "kind": "video",
+                "sync": false,
+                "taskQueryMethod": "GET"
+              },
+              "presentation": {},
+              "fixedParameters": {},
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "image_references",
+                  "target": "image_references",
+                  "type": "array"
+                },
+                {
+                  "source": "video_references",
+                  "target": "video_references",
+                  "type": "array"
+                },
+                {
+                  "source": "audio_references",
+                  "target": "audio_references",
+                  "type": "array"
+                },
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "duration",
+                  "target": "duration",
+                  "type": "number"
+                },
+                {
+                  "source": "quality",
+                  "target": "quality",
+                  "type": "string"
+                },
+                {
+                  "source": "aspect_ratio",
+                  "target": "aspect_ratio",
+                  "type": "string"
+                },
+                {
+                  "source": "generate_audio_switch",
+                  "target": "generate_audio_switch",
+                  "type": "boolean"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                }
+              ],
+              "taskQuerySuffix": "/wand/pixverse/tasks/{task_id}"
             }
           ]
         }
