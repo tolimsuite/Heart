@@ -102,59 +102,239 @@
           }
         ]
       },
-      "sourceUrls": [],
+      "sourceUrls": [
+        "https://cloud.tencent.com/document/product/1823/135716",
+        "https://cloud.tencent.com/document/api/1616/125458"
+      ],
       "capability_definitions": [
         {
-          "code": "video_generation",
-          "label": "Video generation",
-          "generateMode": "text_to_video",
+          "code": "wand_yt_video_humanactor_generation",
+          "label": "YT-Video-HumanActor portrait driving (image + audio to video)",
+          "generateMode": "image_to_video",
           "enabled": true,
           "defaultCapability": true,
-          "evidenceStatus": "DECLARED",
-          "sourceUrls": [],
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135716",
+            "https://cloud.tencent.com/document/api/1616/125458",
+            "https://cloud.tencent.com/document/api/1616/125459"
+          ],
           "parameters": [
             {
               "name": "prompt",
               "label": "Prompt",
               "type": "string",
               "required": true,
+              "description": "Text prompt describing the desired motion or performance. At most 5000 characters; supports the official ##second## local timing syntax.",
               "widget": "textarea"
             },
             {
-              "name": "duration",
-              "label": "Duration (seconds)",
-              "type": "integer",
-              "required": false,
-              "unit": "second",
-              "defaultValue": 5
+              "name": "audio_url",
+              "label": "Audio URL",
+              "type": "string",
+              "required": true,
+              "description": "Audio URL driving the portrait. Required. Audio length 2-60 seconds; MP3 or WAV; at most 10MB. The Heart adapter fills this from the canvas reference audio URL.",
+              "widget": "hidden"
             },
             {
-              "name": "watermark",
-              "label": "Watermark",
-              "type": "boolean",
+              "name": "image_url",
+              "label": "Image URL",
+              "type": "string",
               "required": false,
-              "defaultValue": false
+              "description": "Reference portrait photo URL (JPG, JPEG, PNG, BMP, WEBP; resolution 192-4096; at most 10MB; aspect ratio from 1:4 to 4:1). image_url and image_base64 are alternatives; if both are supplied the URL wins. The Heart adapter fills this from the canvas image.",
+              "widget": "image"
+            },
+            {
+              "name": "image_base64",
+              "label": "Image base64",
+              "type": "string",
+              "required": false,
+              "description": "Base64-encoded reference portrait image; the encoded request body must not exceed 10MB. Only one of image_url / image_base64 is required; this first-phase canvas path uses image_url.",
+              "widget": "hidden"
+            },
+            {
+              "name": "resolution",
+              "label": "Resolution",
+              "type": "string",
+              "required": false,
+              "description": "Generated video resolution: 720p or 1080p. Default 1080p.",
+              "choices": [
+                "720p",
+                "1080p"
+              ],
+              "defaultValue": "1080p",
+              "widget": "choice-tiles"
+            },
+            {
+              "name": "frame_rate",
+              "label": "Frame rate",
+              "type": "integer",
+              "required": false,
+              "description": "Generated video frame rate in fps: 25 or 50. Default 50.",
+              "choices": [
+                25,
+                50
+              ],
+              "defaultValue": 50,
+              "widget": "choice-tiles"
+            },
+            {
+              "name": "logo_add",
+              "label": "Logo add",
+              "type": "integer",
+              "required": false,
+              "description": "Whether to add the AI-generated content label. 1 adds the label (default), 0 does not add it; other values are treated as 1.",
+              "choices": [
+                0,
+                1
+              ],
+              "defaultValue": 1,
+              "widget": "choice-tiles"
+            },
+            {
+              "name": "logo_param",
+              "label": "Logo param (advanced)",
+              "type": "object",
+              "required": false,
+              "description": "Official LogoParam passed to TokenHub YT in snake_case: optional custom AI label image and position. When omitted the official default label is placed at the bottom-right.",
+              "properties": [
+                {
+                  "name": "logo_url",
+                  "label": "Logo image URL",
+                  "type": "string",
+                  "required": false,
+                  "description": "Official LogoUrl: custom AI label image URL. Provide either logo_url or logo_image; logo_url wins when both are supplied. Example: https://cos.ap-guangzhou.myqcloud.com/logo.jpg"
+                },
+                {
+                  "name": "logo_image",
+                  "label": "Logo image base64",
+                  "type": "string",
+                  "required": false,
+                  "widget": "hidden",
+                  "description": "Official LogoImage: base64 label image. Alternative to logo_url; logo_url wins when both are supplied. Hidden advanced path, not required for the canvas."
+                },
+                {
+                  "name": "logo_rect",
+                  "label": "Logo rectangle",
+                  "type": "object",
+                  "required": false,
+                  "description": "Official LogoRect: label image position and size within the generated result; the label image is stretched to the rectangle.",
+                  "properties": [
+                    {
+                      "name": "x",
+                      "label": "X",
+                      "type": "integer",
+                      "required": false,
+                      "description": "Official X: logo rectangle X. Positive values anchor to the left edge and grow rightwards; negative values anchor to the right edge and grow leftwards."
+                    },
+                    {
+                      "name": "y",
+                      "label": "Y",
+                      "type": "integer",
+                      "required": false,
+                      "description": "Official Y: logo rectangle Y. Positive values anchor to the top edge and grow downwards; negative values anchor to the bottom edge and grow upwards."
+                    },
+                    {
+                      "name": "width",
+                      "label": "Width",
+                      "type": "integer",
+                      "required": false,
+                      "description": "Official Width: logo rectangle width in px."
+                    },
+                    {
+                      "name": "height",
+                      "label": "Height",
+                      "type": "integer",
+                      "required": false,
+                      "description": "Official Height: logo rectangle height in px."
+                    }
+                  ]
+                }
+              ]
             }
           ],
           "rules": [],
           "presentation": {
             "supportsTextInput": true,
-            "maxOutputCount": 1
+            "maxOutputCount": 1,
+            "maxReferenceImages": 1,
+            "supportsReferenceAudio": true,
+            "referenceAudioRequiresVisualInput": true
           },
           "bindings": [
             {
-              "code": "default",
+              "code": "official",
               "protocol": "tokenhub-video",
               "upstreamModel": "yt-video-humanactor",
-              "apiSuffix": "/video/generations",
+              "apiSuffix": "/api/video/submit",
               "apiVersion": "v1",
               "defaultBinding": true,
               "enabled": true,
-              "capability": {},
+              "capability": {
+                "tokenhubApi": "api/video/submit",
+                "kind": "video",
+                "sync": false,
+                "taskQueryMethod": "POST",
+                "taskQueryBodyTemplate": {
+                  "model": "{model}",
+                  "id": "{task_id}"
+                },
+                "supportsReferenceAudio": true,
+                "maxReferenceAudios": 1,
+                "referenceAudioMinDurationSeconds": 2,
+                "referenceAudioMaxDurationSeconds": 60,
+                "referenceAudioMaxTotalDurationSeconds": 60,
+                "referenceAudioFormats": [
+                  "mp3",
+                  "wav"
+                ]
+              },
               "presentation": {},
               "fixedParameters": {},
               "parameterMapping": {},
-              "mappings": []
+              "mappings": [
+                {
+                  "source": "prompt",
+                  "target": "prompt",
+                  "type": "string"
+                },
+                {
+                  "source": "audio_url",
+                  "target": "audio_url",
+                  "type": "string"
+                },
+                {
+                  "source": "image_url",
+                  "target": "image_url",
+                  "type": "string"
+                },
+                {
+                  "source": "image_base64",
+                  "target": "image_base64",
+                  "type": "string"
+                },
+                {
+                  "source": "resolution",
+                  "target": "resolution",
+                  "type": "string"
+                },
+                {
+                  "source": "frame_rate",
+                  "target": "frame_rate",
+                  "type": "integer"
+                },
+                {
+                  "source": "logo_add",
+                  "target": "logo_add",
+                  "type": "integer"
+                },
+                {
+                  "source": "logo_param",
+                  "target": "logo_param",
+                  "type": "object"
+                }
+              ],
+              "taskQuerySuffix": "/api/video/query"
             }
           ]
         }

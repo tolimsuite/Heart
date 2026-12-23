@@ -1010,65 +1010,568 @@
       ],
       "capability_definitions": [
         {
-          "code": "image_generation",
-          "label": "Image generation",
+          "code": "wand_hunyuan_image_generation_text_to_image",
+          "label": "Image API: wand/hunyuan-image/generation (text2image)",
           "generateMode": "text_to_image",
           "enabled": true,
           "defaultCapability": true,
-          "evidenceStatus": "DECLARED",
+          "evidenceStatus": "VERIFIED",
           "sourceUrls": [
             "https://cloud.tencent.com/document/product/1823/135745"
           ],
           "parameters": [
             {
-              "name": "prompt",
-              "label": "Prompt",
-              "type": "string",
+              "name": "messages",
+              "label": "Messages",
+              "type": "array",
               "required": true,
-              "widget": "textarea"
+              "description": "OpenAI Chat-style conversation for image generation or editing: one user message with non-empty text and optional image_url content parts for reference images. Order is oldest to newest. The Heart adapter builds this array from the canvas prompt and references.",
+              "widget": "image",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              }
             },
             {
-              "name": "negativePrompt",
-              "label": "Negative prompt",
-              "type": "string",
-              "required": false
-            },
-            {
-              "name": "referenceImageUrl",
-              "label": "Reference image URL",
+              "name": "generation_mode",
+              "label": "Generation mode",
               "type": "string",
               "required": false,
-              "widget": "image"
+              "description": "Optional generation_mode for this capability. If omitted or empty, the model selects the mode automatically (automatic group generation is off unless allow_auto_multi=true; transparent/local-edit auto detection is unaffected). Required when skip_llm is enabled, and then only the single_ modes are valid. Allowed for text_to_image: single_realistic, single_non_realistic, multi, transparent_normal, transparent_local_edit.",
+              "choices": [
+                "single_realistic",
+                "single_non_realistic",
+                "multi",
+                "transparent_normal",
+                "transparent_local_edit"
+              ],
+              "widget": "choice-tiles"
             },
             {
-              "name": "expectedImageCount",
-              "label": "Expected image count",
-              "type": "integer",
+              "name": "allow_auto_multi",
+              "label": "Allow auto multi",
+              "type": "boolean",
               "required": false,
-              "defaultValue": 1,
-              "minimum": 1,
-              "maximum": 4
+              "description": "Allow the model to automatically choose group-image mode when generation_mode is omitted or empty. Default false. Ignored when generation_mode is explicitly set.",
+              "defaultValue": false,
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false,
+              "description": "Explicit output size as width x height (e.g. 1024x1536). Width and height are 256-8192 and the area must not exceed 4,194,304 pixels. Not 'auto'. Values are rounded to multiples of 16; the actual delivered size prevails. When size is omitted, generate_max_pixels takes effect."
+            },
+            {
+              "name": "generate_max_pixels",
+              "label": "Generate max pixels",
+              "type": "number",
+              "required": false,
+              "description": "Target area tier used only when size is omitted or empty: 2359296 (1K) or 4194304 (2K, default). Other positive integers map to the nearest tier (ties choose the lower tier); non-positive values or null use the default.",
+              "defaultValue": 4194304
+            },
+            {
+              "name": "resize_max_pixels",
+              "label": "Resize max pixels",
+              "type": "number",
+              "required": false,
+              "description": "Maximum reference-image area. Images above this threshold are proportionally resized to about the threshold before inference. Default 1048576.",
+              "defaultValue": 1048576
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed (int64), range 0-9223372036854775807. Omitted, null or 0 means the server chooses a random seed.",
+              "minimum": 0,
+              "maximum": 9223372036854776000,
+              "step": 1
+            },
+            {
+              "name": "footnote",
+              "label": "Footnote",
+              "type": "string",
+              "required": false,
+              "description": "Optional custom watermark text at the bottom-right corner, up to 16 Unicode characters. No custom text is added by default."
+            },
+            {
+              "name": "enable_implicit_label",
+              "label": "Enable implicit label",
+              "type": "boolean",
+              "required": false,
+              "description": "Whether to add an AIGC metadata label. Default true.",
+              "defaultValue": true,
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "implicit_label",
+              "label": "Implicit label",
+              "type": "object",
+              "required": false,
+              "description": "Custom AIGC label. When supplied, both producer_id and produce_id are required non-empty strings, each at most 256 bytes.",
+              "properties": [
+                {
+                  "name": "producer_id",
+                  "label": "Producer ID",
+                  "type": "string",
+                  "required": true,
+                  "description": "Service provider identifier; non-empty and at most 256 bytes."
+                },
+                {
+                  "name": "produce_id",
+                  "label": "Produce ID",
+                  "type": "string",
+                  "required": true,
+                  "description": "Business tracking identifier; non-empty and at most 256 bytes."
+                }
+              ]
+            },
+            {
+              "name": "moderation",
+              "label": "Moderation",
+              "type": "object",
+              "required": false,
+              "description": "Overall moderation switch as an object in the form {\"value\": true}. Enabled by default; disabling the overall switch skips input and output moderation.",
+              "properties": [
+                {
+                  "name": "value",
+                  "label": "Value",
+                  "type": "boolean",
+                  "required": true,
+                  "description": "true enables moderation; false disables moderation.",
+                  "defaultValue": true,
+                  "choices": [
+                    "true",
+                    "false"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "input_moderation",
+              "label": "Input moderation",
+              "type": "object",
+              "required": false,
+              "description": "Input moderation switch in the same form {\"value\": true}. Enabled by default. Disabling it only affects input; overall moderation still controls output.",
+              "properties": [
+                {
+                  "name": "value",
+                  "label": "Value",
+                  "type": "boolean",
+                  "required": true,
+                  "description": "true enables input moderation; false disables input moderation.",
+                  "defaultValue": true,
+                  "choices": [
+                    "true",
+                    "false"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "skip_llm",
+              "label": "Skip LLM",
+              "type": "object",
+              "required": false,
+              "description": "Set {\"value\": true} to use the caller's generation description directly. Off by default and only supported with explicitly specified single_ image modes.",
+              "properties": [
+                {
+                  "name": "value",
+                  "label": "Value",
+                  "type": "boolean",
+                  "required": true,
+                  "description": "true skips the model's prompt rewrite; false keeps the default rewrite.",
+                  "defaultValue": false,
+                  "choices": [
+                    "true",
+                    "false"
+                  ]
+                }
+              ]
             }
           ],
           "rules": [],
           "presentation": {
-            "supportsTextInput": true,
-            "maxOutputCount": 1
+            "supportsTextInput": true
           },
           "bindings": [
             {
-              "code": "default",
+              "code": "official",
               "protocol": "tokenhub-image",
               "upstreamModel": "hy-image-v3.5",
-              "apiSuffix": "/images/generations",
+              "apiSuffix": "/wand/hunyuan-image/generation",
               "apiVersion": "v1",
               "defaultBinding": true,
               "enabled": true,
-              "capability": {},
+              "capability": {
+                "tokenhubApi": "wand/hunyuan-image/generation",
+                "kind": "image",
+                "sync": true
+              },
               "presentation": {},
-              "fixedParameters": {},
+              "fixedParameters": {
+                "task_type": "text2image"
+              },
               "parameterMapping": {},
-              "mappings": []
+              "mappings": [
+                {
+                  "source": "messages",
+                  "target": "messages",
+                  "type": "array"
+                },
+                {
+                  "source": "generation_mode",
+                  "target": "generation_mode",
+                  "type": "string"
+                },
+                {
+                  "source": "allow_auto_multi",
+                  "target": "allow_auto_multi",
+                  "type": "boolean"
+                },
+                {
+                  "source": "size",
+                  "target": "size",
+                  "type": "string"
+                },
+                {
+                  "source": "generate_max_pixels",
+                  "target": "generate_max_pixels",
+                  "type": "number"
+                },
+                {
+                  "source": "resize_max_pixels",
+                  "target": "resize_max_pixels",
+                  "type": "number"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "footnote",
+                  "target": "footnote",
+                  "type": "string"
+                },
+                {
+                  "source": "enable_implicit_label",
+                  "target": "enable_implicit_label",
+                  "type": "boolean"
+                },
+                {
+                  "source": "implicit_label",
+                  "target": "implicit_label",
+                  "type": "object"
+                },
+                {
+                  "source": "moderation",
+                  "target": "moderation",
+                  "type": "object"
+                },
+                {
+                  "source": "input_moderation",
+                  "target": "input_moderation",
+                  "type": "object"
+                },
+                {
+                  "source": "skip_llm",
+                  "target": "skip_llm",
+                  "type": "object"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "wand_hunyuan_image_generation_image_to_image",
+          "label": "Image API: wand/hunyuan-image/generation (image2image)",
+          "generateMode": "image_to_image",
+          "enabled": true,
+          "defaultCapability": false,
+          "evidenceStatus": "VERIFIED",
+          "sourceUrls": [
+            "https://cloud.tencent.com/document/product/1823/135745"
+          ],
+          "parameters": [
+            {
+              "name": "messages",
+              "label": "Messages",
+              "type": "array",
+              "required": true,
+              "description": "OpenAI Chat-style conversation for image generation or editing: one user message with non-empty text and optional image_url content parts for reference images. Order is oldest to newest. The Heart adapter builds this array from the canvas prompt and references.",
+              "widget": "image",
+              "items": {
+                "name": "item",
+                "label": "Item",
+                "type": "string"
+              }
+            },
+            {
+              "name": "generation_mode",
+              "label": "Generation mode",
+              "type": "string",
+              "required": false,
+              "description": "Optional generation_mode for this capability. If omitted or empty, the model selects the mode automatically (automatic group generation is off unless allow_auto_multi=true; transparent/local-edit auto detection is unaffected). Required when skip_llm is enabled, and then only the single_ modes are valid. Allowed for image_to_image: single_non_local_edit, single_local_edit, multi, transparent_normal, transparent_local_edit.",
+              "choices": [
+                "single_non_local_edit",
+                "single_local_edit",
+                "multi",
+                "transparent_normal",
+                "transparent_local_edit"
+              ],
+              "widget": "choice-tiles"
+            },
+            {
+              "name": "allow_auto_multi",
+              "label": "Allow auto multi",
+              "type": "boolean",
+              "required": false,
+              "description": "Allow the model to automatically choose group-image mode when generation_mode is omitted or empty. Default false. Ignored when generation_mode is explicitly set.",
+              "defaultValue": false,
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "size",
+              "label": "Size",
+              "type": "string",
+              "required": false,
+              "description": "Explicit output size as width x height (e.g. 1024x1536). Width and height are 256-8192 and the area must not exceed 4,194,304 pixels. Not 'auto'. Values are rounded to multiples of 16; the actual delivered size prevails. When size is omitted, generate_max_pixels takes effect."
+            },
+            {
+              "name": "generate_max_pixels",
+              "label": "Generate max pixels",
+              "type": "number",
+              "required": false,
+              "description": "Target area tier used only when size is omitted or empty: 2359296 (1K) or 4194304 (2K, default). Other positive integers map to the nearest tier (ties choose the lower tier); non-positive values or null use the default.",
+              "defaultValue": 4194304
+            },
+            {
+              "name": "resize_max_pixels",
+              "label": "Resize max pixels",
+              "type": "number",
+              "required": false,
+              "description": "Maximum reference-image area. Images above this threshold are proportionally resized to about the threshold before inference. Default 1048576.",
+              "defaultValue": 1048576
+            },
+            {
+              "name": "seed",
+              "label": "Seed",
+              "type": "number",
+              "required": false,
+              "description": "Random seed (int64), range 0-9223372036854775807. Omitted, null or 0 means the server chooses a random seed.",
+              "minimum": 0,
+              "maximum": 9223372036854776000,
+              "step": 1
+            },
+            {
+              "name": "footnote",
+              "label": "Footnote",
+              "type": "string",
+              "required": false,
+              "description": "Optional custom watermark text at the bottom-right corner, up to 16 Unicode characters. No custom text is added by default."
+            },
+            {
+              "name": "enable_implicit_label",
+              "label": "Enable implicit label",
+              "type": "boolean",
+              "required": false,
+              "description": "Whether to add an AIGC metadata label. Default true.",
+              "defaultValue": true,
+              "choices": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "name": "implicit_label",
+              "label": "Implicit label",
+              "type": "object",
+              "required": false,
+              "description": "Custom AIGC label. When supplied, both producer_id and produce_id are required non-empty strings, each at most 256 bytes.",
+              "properties": [
+                {
+                  "name": "producer_id",
+                  "label": "Producer ID",
+                  "type": "string",
+                  "required": true,
+                  "description": "Service provider identifier; non-empty and at most 256 bytes."
+                },
+                {
+                  "name": "produce_id",
+                  "label": "Produce ID",
+                  "type": "string",
+                  "required": true,
+                  "description": "Business tracking identifier; non-empty and at most 256 bytes."
+                }
+              ]
+            },
+            {
+              "name": "moderation",
+              "label": "Moderation",
+              "type": "object",
+              "required": false,
+              "description": "Overall moderation switch as an object in the form {\"value\": true}. Enabled by default; disabling the overall switch skips input and output moderation.",
+              "properties": [
+                {
+                  "name": "value",
+                  "label": "Value",
+                  "type": "boolean",
+                  "required": true,
+                  "description": "true enables moderation; false disables moderation.",
+                  "defaultValue": true,
+                  "choices": [
+                    "true",
+                    "false"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "input_moderation",
+              "label": "Input moderation",
+              "type": "object",
+              "required": false,
+              "description": "Input moderation switch in the same form {\"value\": true}. Enabled by default. Disabling it only affects input; overall moderation still controls output.",
+              "properties": [
+                {
+                  "name": "value",
+                  "label": "Value",
+                  "type": "boolean",
+                  "required": true,
+                  "description": "true enables input moderation; false disables input moderation.",
+                  "defaultValue": true,
+                  "choices": [
+                    "true",
+                    "false"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "skip_llm",
+              "label": "Skip LLM",
+              "type": "object",
+              "required": false,
+              "description": "Set {\"value\": true} to use the caller's generation description directly. Off by default and only supported with explicitly specified single_ image modes.",
+              "properties": [
+                {
+                  "name": "value",
+                  "label": "Value",
+                  "type": "boolean",
+                  "required": true,
+                  "description": "true skips the model's prompt rewrite; false keeps the default rewrite.",
+                  "defaultValue": false,
+                  "choices": [
+                    "true",
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rules": [],
+          "presentation": {
+            "supportsTextInput": true
+          },
+          "bindings": [
+            {
+              "code": "official",
+              "protocol": "tokenhub-image",
+              "upstreamModel": "hy-image-v3.5",
+              "apiSuffix": "/wand/hunyuan-image/generation",
+              "apiVersion": "v1",
+              "defaultBinding": true,
+              "enabled": true,
+              "capability": {
+                "tokenhubApi": "wand/hunyuan-image/generation",
+                "kind": "image",
+                "sync": true
+              },
+              "presentation": {},
+              "fixedParameters": {
+                "task_type": "image2image"
+              },
+              "parameterMapping": {},
+              "mappings": [
+                {
+                  "source": "messages",
+                  "target": "messages",
+                  "type": "array"
+                },
+                {
+                  "source": "generation_mode",
+                  "target": "generation_mode",
+                  "type": "string"
+                },
+                {
+                  "source": "allow_auto_multi",
+                  "target": "allow_auto_multi",
+                  "type": "boolean"
+                },
+                {
+                  "source": "size",
+                  "target": "size",
+                  "type": "string"
+                },
+                {
+                  "source": "generate_max_pixels",
+                  "target": "generate_max_pixels",
+                  "type": "number"
+                },
+                {
+                  "source": "resize_max_pixels",
+                  "target": "resize_max_pixels",
+                  "type": "number"
+                },
+                {
+                  "source": "seed",
+                  "target": "seed",
+                  "type": "number"
+                },
+                {
+                  "source": "footnote",
+                  "target": "footnote",
+                  "type": "string"
+                },
+                {
+                  "source": "enable_implicit_label",
+                  "target": "enable_implicit_label",
+                  "type": "boolean"
+                },
+                {
+                  "source": "implicit_label",
+                  "target": "implicit_label",
+                  "type": "object"
+                },
+                {
+                  "source": "moderation",
+                  "target": "moderation",
+                  "type": "object"
+                },
+                {
+                  "source": "input_moderation",
+                  "target": "input_moderation",
+                  "type": "object"
+                },
+                {
+                  "source": "skip_llm",
+                  "target": "skip_llm",
+                  "type": "object"
+                }
+              ]
             }
           ]
         }
