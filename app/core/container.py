@@ -50,7 +50,6 @@ from app.capabilities.governance.policy.engine import PolicyEngine
 from app.capabilities.governance.storage.tiering import StorageTieringService
 from app.capabilities.governance.storage.reconcile import ArtifactObjectReconciler
 from app.capabilities.governance.security.kms import KmsService
-from app.capabilities.governance.admin.tenants import TenantAdminService
 from app.capabilities.governance.admin.provider_credentials import (
     ProviderCredentialResolver,
     ProviderCredentialService,
@@ -166,7 +165,6 @@ class Container:
     idempotency_service: Any
     task_lifecycle_service: Any
     upstream_relay: UpstreamRelay
-    tenant_admin: TenantAdminService
     artifact_object_reconciler: ArtifactObjectReconciler
     provider_credential_service: ProviderCredentialService
     provider_credential_resolver: ProviderCredentialResolver
@@ -185,7 +183,6 @@ def build_container(settings: Settings) -> Container:
     )
     cache = build_cache(settings, tracker=backend_status)
     audit = AuditService(db)
-    tenant_admin = TenantAdminService(db, audit=audit)
     artifact_object_reconciler = ArtifactObjectReconciler(
         db, object_store, audit=audit, metrics=metrics
     )
@@ -984,7 +981,6 @@ def build_container(settings: Settings) -> Container:
             model_registry,
             credential_resolver=provider_credential_resolver.resolve,
         ),
-        tenant_admin=tenant_admin,
         artifact_object_reconciler=artifact_object_reconciler,
         provider_credential_service=provider_credential_service,
         provider_credential_resolver=provider_credential_resolver,

@@ -295,62 +295,6 @@ class KnowledgeGraphRelationRequest(BaseModel):
     properties: dict[str, Any] = Field(default_factory=dict)
     memory_id: str | None = None
 
-_TENANT_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
-_USER_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}$"
-
-
-class AdminTenantCreate(BaseModel):
-    tenant_id: str = Field(min_length=1, max_length=64, pattern=_TENANT_ID_PATTERN)
-    name: str = Field(min_length=1, max_length=200)
-
-    @field_validator("tenant_id", "name")
-    @classmethod
-    def admin_tenant_text_not_blank(cls, value: str) -> str:
-        clean = value.strip()
-        if not clean:
-            raise ValueError("value must not be blank")
-        return clean
-
-
-class AdminTenantUpdate(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
-
-    @field_validator("name")
-    @classmethod
-    def admin_tenant_name_not_blank(cls, value: str) -> str:
-        clean = value.strip()
-        if not clean:
-            raise ValueError("name must not be blank")
-        return clean
-
-
-class AdminMemberCreate(BaseModel):
-    user_id: str = Field(min_length=1, max_length=128, pattern=_USER_ID_PATTERN)
-    name: str = Field(min_length=1, max_length=200)
-    email: str | None = Field(default=None, max_length=254)
-
-    @field_validator("user_id", "name")
-    @classmethod
-    def admin_member_text_not_blank(cls, value: str) -> str:
-        clean = value.strip()
-        if not clean:
-            raise ValueError("value must not be blank")
-        return clean
-
-
-class AdminMemberUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=200)
-    email: str | None = Field(default=None, max_length=254)
-
-    @field_validator("name")
-    @classmethod
-    def admin_member_name_not_blank(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        clean = value.strip()
-        if not clean:
-            raise ValueError("name must not be blank")
-        return clean
 
 class AdminArtifactReconcileRequest(BaseModel):
     tenant_id: str | None = Field(default=None, max_length=64)
