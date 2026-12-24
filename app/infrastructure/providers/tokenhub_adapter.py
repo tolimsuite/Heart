@@ -16,6 +16,10 @@ from app.domain.models.model_registry import (
 from app.domain.models.provider import ProviderRequest, ProviderResponse
 from app.core.observability.tracing import outgoing_trace_headers
 from app.infrastructure.providers.base import ProviderConfigError, ProviderFailure
+from app.infrastructure.providers.parameter_validation import (
+    CapabilityParameterError,
+    validate_capability_parameters,
+)
 from app.infrastructure.providers.registry_adapter import RegistryProviderAdapter
 
 
@@ -276,28 +280,69 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
 
     def _definition_and_binding(
         self, entry: ModelEntry, request: ProviderRequest
-    ) -> tuple[ModelCapabilityDefinition | None, ModelProtocolBinding | None]:
+    ) -> tuple[ModelCapabilityDefinition, ModelProtocolBinding]:
         metadata = request.metadata or {}
         requested_code = str(metadata.get("capability_code") or "").strip()
         definitions = [item for item in entry.capability_definitions if item.enabled]
-        definition = None
         if requested_code:
             definition = next((item for item in definitions if item.code == requested_code), None)
-        if definition is None:
+            if definition is None:
+                raise ProviderFailure(
+                    f"unknown capability code '{requested_code}' for model '{request.model}'",
+                    provider=self.provider_name,
+                    code="capability_not_found",
+                    status_code=400,
+                    retryable=False,
+                    details={
+                        "provider": self.provider_name,
+                        "model": request.model,
+                        "capability_code": requested_code,
+                    },
+                )
+        else:
             definition = next((item for item in definitions if item.default_capability), None)
-        if definition is None and definitions:
-            definition = definitions[0]
-        if definition is None:
-            return None, None
+            if definition is None:
+                raise ProviderFailure(
+                    f"model '{request.model}' has no enabled capability definition",
+                    provider=self.provider_name,
+                    code="capability_not_found",
+                    status_code=400,
+                    retryable=False,
+                    details={"provider": self.provider_name, "model": request.model},
+                )
         requested_binding = str(metadata.get("binding_code") or "").strip()
         bindings = [item for item in definition.bindings if item.enabled]
-        binding = None
         if requested_binding:
             binding = next((item for item in bindings if item.code == requested_binding), None)
-        if binding is None:
+            if binding is None:
+                raise ProviderFailure(
+                    f"unknown binding code '{requested_binding}' for capability '{definition.code}' and model '{request.model}'",
+                    provider=self.provider_name,
+                    code="binding_not_found",
+                    status_code=400,
+                    retryable=False,
+                    details={
+                        "provider": self.provider_name,
+                        "model": request.model,
+                        "capability_code": definition.code,
+                        "binding_code": requested_binding,
+                    },
+                )
+        else:
             binding = next((item for item in bindings if item.default_binding), None)
-        if binding is None and bindings:
-            binding = bindings[0]
+            if binding is None:
+                raise ProviderFailure(
+                    f"model '{request.model}' has no enabled protocol binding for capability '{definition.code}'",
+                    provider=self.provider_name,
+                    code="binding_not_found",
+                    status_code=400,
+                    retryable=False,
+                    details={
+                        "provider": self.provider_name,
+                        "model": request.model,
+                        "capability_code": definition.code,
+                    },
+                )
         return definition, binding
 
     def _build_tokenhub_body(
@@ -312,6 +357,28 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
         extra = dict(capability_parameters) if isinstance(capability_parameters, dict) else {}
         sources = [params, extra]
         prompt = request.prompt
+        max_prompt_characters = None
+        if isinstance(binding.capability, dict):
+            max_prompt_characters = binding.capability.get("maxPromptCharacters")
+        if (
+            isinstance(max_prompt_characters, (int, float))
+            and not isinstance(max_prompt_characters, bool)
+            and max_prompt_characters > 0
+            and len(prompt) > int(max_prompt_characters)
+        ):
+            raise ProviderFailure(
+                "prompt exceeds the model capability limit "
+                f"({len(prompt)} > {int(max_prompt_characters)} characters)",
+                provider=self.provider_name,
+                code="prompt_too_long",
+                status_code=422,
+                retryable=False,
+                details={
+                    "model": request.model,
+                    "max_prompt_characters": int(max_prompt_characters),
+                    "actual_characters": len(prompt),
+                },
+            )
         binding_capability = binding.capability if isinstance(binding.capability, dict) else {}
         tokenhub_api = str(binding_capability.get("tokenhubApi") or "").strip().casefold()
         kling_video_api = tokenhub_api.startswith("wand/kling/")
@@ -973,8 +1040,62 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                     return built
             return None
 
-        body: dict[str, Any] = {"model": request.model}
+        def supplied_capability_keys() -> set[str]:
+            keys: set[str] = set()
+            for bag in (
+                extra.get("options"),
+                params.get("options"),
+                extra.get("parameters"),
+            ):
+                if isinstance(bag, dict):
+                    keys.update(str(key) for key in bag)
+            for parameter_name in resolved_parameter_values:
+                if extra.get(parameter_name) is not None:
+                    keys.add(parameter_name)
+            return {
+                key for key in keys if not key.startswith("_right_hand")
+            }
+
+        # Keep the existing provider-specific readable errors ahead of the
+        # generic capability schema pass (for example YT reference audio).
         validate_yt_humanactor_audio()
+
+        resolved_parameter_values: dict[str, Any] = {}
+        for parameter in definition.parameters:
+            parameter_name = str(parameter.get("name") or "").strip()
+            if not parameter_name or parameter_name == "model":
+                continue
+            try:
+                resolved_parameter_values[parameter_name] = value_for(parameter_name)
+            except ProviderFailure:
+                raise
+            except Exception:
+                resolved_parameter_values[parameter_name] = None
+        resolved_parameter_values["prompt"] = prompt
+        resolved_parameter_values["materials"] = {
+            "imageCount": len(all_image_urls())
+        }
+        try:
+            validate_capability_parameters(
+                definition,
+                resolved_parameter_values,
+                supplied_capability_keys(),
+            )
+        except CapabilityParameterError as exc:
+            raise ProviderFailure(
+                "invalid capability parameters: " + "; ".join(exc.errors),
+                provider=self.provider_name,
+                code="capability_parameter_invalid",
+                status_code=400,
+                retryable=False,
+                details={
+                    "model": request.model,
+                    "capability_code": definition.code,
+                    "errors": exc.errors,
+                },
+            ) from exc
+
+        body: dict[str, Any] = {"model": request.model}
         for parameter in definition.parameters:
             name = str(parameter.get("name") or "").strip()
             if not name or name == "model":
@@ -1019,6 +1140,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 code="provider_protocol_error",
                 status_code=502,
                 retryable=False,
+                details={"task_id": task_id, "submitted": True},
             )
         capability = binding.capability or {}
         method = str(capability.get("taskQueryMethod") or "GET").upper()
@@ -1031,12 +1153,27 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
         else:
             response = client.get(url, headers=headers)
         if response.status_code >= 400:
+            http_status = response.status_code
+            if http_status in {401, 403}:
+                code = "provider_auth_error"
+                retryable = False
+            elif http_status in {408, 429} or http_status >= 500:
+                code = "provider_http_error"
+                retryable = True
+            else:
+                code = "provider_http_error"
+                retryable = False
             raise ProviderFailure(
-                f"{self.provider_name} task query HTTP status {response.status_code}",
+                f"{self.provider_name} task query HTTP status {http_status}",
                 provider=self.provider_name,
-                code="provider_http_error",
+                code=code,
                 status_code=502,
-                retryable=response.status_code >= 500,
+                retryable=retryable,
+                details={
+                    "http_status": http_status,
+                    "task_id": task_id,
+                    "submitted": True,
+                },
             )
         try:
             data = response.json()
@@ -1047,6 +1184,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 code="provider_protocol_error",
                 status_code=502,
                 retryable=False,
+                details={"task_id": task_id, "submitted": True},
             ) from exc
         status = _query_task_status(data, binding)
         if status in _SUCCESS_STATUSES:
@@ -1061,7 +1199,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 code="provider_protocol_error",
                 status_code=502,
                 retryable=False,
-                details={"task_id": task_id, "status": status},
+                details={"task_id": task_id, "status": status, "submitted": True},
             )
         if status in _FAILED_STATUSES:
             raise ProviderFailure(
@@ -1070,9 +1208,26 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 code="provider_job_failed",
                 status_code=502,
                 retryable=False,
-                details={"task_id": task_id, "status": status},
+                details={"task_id": task_id, "status": status, "submitted": True},
             )
         return "pending", None
+
+    def _poll_timeout_failure(
+        self, *, task_id: str, attempts: int, status: str
+    ) -> ProviderFailure:
+        return ProviderFailure(
+            "TokenHub task polling timed out",
+            provider=self.provider_name,
+            code="provider_timeout",
+            status_code=504,
+            retryable=True,
+            details={
+                "task_id": task_id,
+                "attempts": attempts,
+                "status": status or "unknown",
+                "submitted": True,
+            },
+        )
 
     def _poll_task(
         self,
@@ -1086,45 +1241,66 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
     ) -> ProviderResponse:
         deadline = time.monotonic() + self.poll_timeout_seconds
         attempts = 0
+        status = ""
+        backoff = max(self.poll_interval_seconds, 0.5)
         while True:
             attempts += 1
-            status, result = self._query_task_once(
-                client, request, entry, binding, task_id, started=started
-            )
+            try:
+                status, result = self._query_task_once(
+                    client, request, entry, binding, task_id, started=started
+                )
+            except ProviderFailure as exc:
+                if not exc.retryable:
+                    raise
+                if time.monotonic() >= deadline:
+                    raise self._poll_timeout_failure(
+                        task_id=task_id,
+                        attempts=attempts,
+                        status=exc.code or status,
+                    ) from exc
+                self._sleep(min(backoff, max(0.0, deadline - time.monotonic())))
+                backoff = min(backoff * 2, 30.0)
+                continue
+            except httpx.TimeoutException as exc:
+                if time.monotonic() >= deadline:
+                    raise self._poll_timeout_failure(
+                        task_id=task_id, attempts=attempts, status=status or "timeout"
+                    ) from exc
+                self._sleep(min(backoff, max(0.0, deadline - time.monotonic())))
+                backoff = min(backoff * 2, 30.0)
+                continue
+            except httpx.RequestError as exc:
+                if time.monotonic() >= deadline:
+                    raise self._poll_timeout_failure(
+                        task_id=task_id, attempts=attempts, status=status or "unavailable"
+                    ) from exc
+                self._sleep(min(backoff, max(0.0, deadline - time.monotonic())))
+                backoff = min(backoff * 2, 30.0)
+                continue
             if result is not None:
                 result.metadata["poll_attempts"] = attempts
                 return result
             if time.monotonic() >= deadline:
-                raise ProviderFailure(
-                    "TokenHub task polling timed out",
-                    provider=self.provider_name,
-                    code="provider_timeout",
-                    status_code=504,
-                    retryable=True,
-                    details={"task_id": task_id, "attempts": attempts, "status": status},
+                raise self._poll_timeout_failure(
+                    task_id=task_id,
+                    attempts=attempts,
+                    status=status,
                 )
             if self.poll_interval_seconds:
                 self._sleep(min(self.poll_interval_seconds, max(0.0, deadline - time.monotonic())))
+            backoff = max(self.poll_interval_seconds, 0.5)
 
     def query_task(
         self, request: ProviderRequest, provider_task_id: str
     ) -> ProviderResponse | None:
-        entry = self._entry(request.model)
-        if entry is None or entry.upstream is None:
+        entry = self._require_entry(request.model)
+        if entry.upstream is None:
             raise ProviderConfigError("registry provider has no upstream configuration", provider=self.provider_name)
         api_key = self._api_key(entry)
         base_url = self._base_url(entry)
         if not api_key or not base_url:
             raise ProviderConfigError("registry provider is not configured", provider=self.provider_name)
         definition, binding = self._definition_and_binding(entry, request)
-        if binding is None:
-            raise ProviderFailure(
-                "TokenHub async binding is missing",
-                provider=self.provider_name,
-                code="provider_protocol_error",
-                status_code=502,
-                retryable=False,
-            )
         timeout = float(entry.upstream.timeout_seconds)
         started = time.perf_counter()
         client_context = nullcontext(self._client) if self._client is not None else httpx.Client(timeout=timeout)
@@ -1146,6 +1322,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 code="provider_timeout",
                 status_code=504,
                 retryable=True,
+                details={"task_id": provider_task_id, "submitted": True},
             ) from exc
         except httpx.RequestError as exc:
             raise ProviderFailure(
@@ -1154,11 +1331,12 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 code="provider_unavailable",
                 status_code=502,
                 retryable=True,
+                details={"task_id": provider_task_id, "submitted": True},
             ) from exc
 
     def invoke(self, request: ProviderRequest) -> ProviderResponse:
-        entry = self._entry(request.model)
-        if entry is None or entry.upstream is None:
+        entry = self._require_entry(request.model)
+        if entry.upstream is None:
             raise ProviderConfigError("registry provider has no upstream configuration", provider=self.provider_name)
         api_key = self._api_key(entry)
         base_url = self._base_url(entry)
@@ -1174,7 +1352,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
         url = base_url.rstrip("/") + suffix
         definition, binding = self._definition_and_binding(entry, request)
         is_tokenhub_protocol = protocol.casefold().startswith("tokenhub-")
-        if is_tokenhub_protocol and definition is not None and binding is not None:
+        if is_tokenhub_protocol:
             body = self._build_tokenhub_body(request, definition, binding)
         else:
             body = self._payload(request, protocol)
@@ -1212,11 +1390,9 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                         code="provider_protocol_error",
                         retryable=False,
                     ) from exc
-                capability = (binding.capability if binding is not None else None) or {}
+                capability = binding.capability or {}
                 is_async = is_tokenhub_protocol and bool(
-                    binding is not None
-                    and binding.task_query_suffix
-                    and capability.get("sync") is False
+                    binding.task_query_suffix and capability.get("sync") is False
                 )
                 if is_async:
                     task_id = _task_id(data)

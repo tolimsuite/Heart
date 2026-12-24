@@ -36,7 +36,7 @@ from app.domain.models.memory import MemoryRef
 from app.domain.models.provider import ProviderRequest
 from app.domain.models.quality import QualityResult
 from app.capabilities.generation.response.postprocess import ResponsePostProcessor
-from app.core.contracts import GenerationTaskRequest
+from app.core.contracts import GenerationTaskRequest, MAX_RAW_PROMPT_CHARS
 from app.capabilities.generation.routing.quota import estimate_tokens
 from app.capabilities.generation.routing.pricing import compute_usage_cost
 from app.domain.models.model_routing import (
@@ -57,8 +57,64 @@ def _as_dict(value: Any) -> dict[str, Any]:
     return dict(value)
 
 
+def _requested_resolution(parameters: Any) -> str | None:
+    """Resolve an explicitly requested resolution from the RightHand DTO.
+
+    Precedence is top-level ``parameters.resolution`` first, then the
+    ``options`` bag, then ``options.settings`` and finally top-level
+    ``settings``. Each source is an independent fallback; an options dict
+    must never hide a top-level resolution.
+    """
+
+    if not isinstance(parameters, dict):
+        return None
+
+    candidates: list[Any] = [parameters.get("resolution")]
+    options = parameters.get("options")
+    if isinstance(options, dict):
+        candidates.append(options.get("resolution"))
+        nested_settings = options.get("settings")
+        if isinstance(nested_settings, dict):
+            candidates.append(nested_settings.get("resolution"))
+    settings = parameters.get("settings")
+    if isinstance(settings, dict):
+        candidates.append(settings.get("resolution"))
+    nested_parameters = parameters.get("parameters")
+    if isinstance(nested_parameters, dict):
+        candidates.append(nested_parameters.get("resolution"))
+        nested_options = nested_parameters.get("options")
+        if isinstance(nested_options, dict):
+            candidates.append(nested_options.get("resolution"))
+    for value in candidates:
+        if value is None:
+            continue
+        text = str(value).strip()
+        if text:
+            return text
+    return None
+
+
+def _ensure_prompt_within_limit(
+    prompt: str, limit: int, model: str | None
+) -> None:
+    """Raise a readable 422 when the raw prompt exceeds the model limit."""
+
+    if len(prompt) <= limit:
+        return
+    raise ValidationError(
+        "raw_prompt exceeds the selected model capability limit "
+        f"({len(prompt)} > {limit} characters)",
+        details={
+            "field": "raw_prompt",
+            "max_prompt_characters": limit,
+            "actual_characters": len(prompt),
+            "model": model,
+        },
+    )
+
+
 class GenerationOrchestrator:
-    """Synchronous V1 generation pipeline with mandatory prompt enhancement."""
+    """Synchronous V1 generation pipeline with configurable prompt policy."""
 
     def __init__(
         self,
@@ -106,6 +162,148 @@ class GenerationOrchestrator:
         self.parser = PromptParser()
         self.enhancer = PromptEnhancer()
         self.validator = PromptValidator()
+
+    def _effective_model_entry(self, request: Any, profile: Any) -> Any:
+        """Resolve the registry entry that will actually receive the request."""
+
+        registry = self.model_registry
+        if registry is None:
+            return None
+        route_key = str(getattr(request, "route_key", "") or "").strip()
+        if route_key:
+            active = [
+                entry
+                for entry in registry.by_route_key(route_key)
+                if str(getattr(entry, "status", "") or "").strip().casefold()
+                == "active"
+            ]
+            if active:
+                return max(
+                    active,
+                    key=lambda item: int(getattr(item, "priority", 0) or 0),
+                )
+        model = str(getattr(request, "model", "") or "").strip()
+        if model:
+            provider = str(getattr(self.settings, "provider", "") or "").strip()
+            if not provider or provider.casefold() == "mock":
+                provider = str(getattr(profile, "provider", "") or "").strip()
+            if provider and provider.casefold() != "mock":
+                entry = registry.find_provider_model(provider, model)
+                if entry is not None:
+                    return entry
+            for entry in registry.models:
+                if entry.model_name.casefold() == model.casefold():
+                    return entry
+        return None
+
+    def _effective_prompt_limit(
+        self, request: Any, profile: Any
+    ) -> tuple[int, str | None]:
+        """Return the effective prompt limit and model name.
+
+        The selected capability binding's ``maxPromptCharacters`` is the
+        authoritative limit. Models without an explicit value keep the
+        configured fallback so the old 20k guardrail does not silently
+        disappear for text/legacy models.
+        """
+
+        entry = self._effective_model_entry(request, profile)
+        if entry is None and (
+            str(getattr(request, "route_key", "") or "").strip()
+            or str(getattr(request, "model", "") or "").strip()
+        ):
+            # Let route/model resolution report its own explicit error instead
+            # of masking it with the fallback prompt limit.
+            return MAX_RAW_PROMPT_CHARS, None
+        if entry is not None:
+            definitions = [
+                item for item in entry.capability_definitions if item.enabled
+            ]
+            requested_capability = str(
+                getattr(request, "capability_code", "") or ""
+            ).strip()
+            definition = None
+            if requested_capability:
+                definition = next(
+                    (
+                        item
+                        for item in definitions
+                        if item.code == requested_capability
+                    ),
+                    None,
+                )
+                if definition is None:
+                    # Unknown capability is reported by the provider boundary;
+                    # do not mask it with a prompt-length fallback.
+                    return MAX_RAW_PROMPT_CHARS, entry.model_name
+            elif definitions:
+                definition = next(
+                    (item for item in definitions if item.default_capability),
+                    definitions[0],
+                )
+            if definition is not None:
+                bindings = [item for item in definition.bindings if item.enabled]
+                requested_binding = str(
+                    getattr(request, "binding_code", "") or ""
+                ).strip()
+                binding = None
+                if requested_binding:
+                    binding = next(
+                        (item for item in bindings if item.code == requested_binding),
+                        None,
+                    )
+                    if binding is None:
+                        return MAX_RAW_PROMPT_CHARS, entry.model_name
+                elif bindings:
+                    binding = next(
+                        (item for item in bindings if item.default_binding),
+                        bindings[0],
+                    )
+                if binding is not None:
+                    raw_limit = (binding.capability or {}).get(
+                        "maxPromptCharacters"
+                    )
+                    if (
+                        isinstance(raw_limit, (int, float))
+                        and not isinstance(raw_limit, bool)
+                        and raw_limit > 0
+                    ):
+                        return int(raw_limit), entry.model_name
+        fallback = int(getattr(self.settings, "max_prompt_chars", 20_000) or 20_000)
+        return fallback, entry.model_name if entry is not None else None
+
+    def _select_vendor_prompt(
+        self, request: Any, harness_result: Any
+    ) -> str:
+        """Return the exact prompt sent to the vendor.
+
+        Fidelity is the default. Harness rendering only replaces the request
+        when prompt enhancement is explicitly enabled by the operator.
+        """
+
+        raw_prompt = str(getattr(request, "raw_prompt", "") or "").strip()
+        rendered = str(getattr(harness_result, "rendered_prompt", "") or "").strip()
+        if not bool(getattr(self.settings, "prompt_enhancement_enabled", False)):
+            return raw_prompt
+        return rendered or raw_prompt
+
+    def _bounded_vendor_prompt(
+        self, request: Any, harness_result: Any, limit: int
+    ) -> str:
+        """Select the vendor prompt and keep an opt-in enhancement in bounds.
+
+        A valid raw prompt must never be rejected because an optional harness
+        expansion exceeded the model's character budget; fall back to the
+        verbatim prompt and record why.
+        """
+
+        vendor_prompt = self._select_vendor_prompt(request, harness_result)
+        if len(vendor_prompt) <= limit:
+            return vendor_prompt
+        harness_result.metadata["prompt_enhancement_discarded"] = (
+            "max_prompt_characters"
+        )
+        return str(getattr(request, "raw_prompt", "") or "").strip()
 
     def _save_prompt_run(
         self,
@@ -1479,6 +1677,14 @@ class GenerationOrchestrator:
                 value = getattr(request, key)
                 if value is not None:
                     overrides[key] = value
+            # RightHand forwards the complete media DTO; provider model options
+            # may live at the top level or under options/settings. Resolve them
+            # with independent fallbacks and let the top level win.
+            requested_resolution = _requested_resolution(
+                getattr(request, "parameters", None)
+            )
+            if requested_resolution is not None:
+                overrides["resolution"] = requested_resolution
 
             parsed = self.parser.parse(request.raw_prompt, overrides=overrides)
             self.audit.log(
@@ -1584,6 +1790,13 @@ class GenerationOrchestrator:
                         merged[key] = value
                     profile = profile.model_copy(update={"capabilities": merged})
             selection_summary = selection.summary()
+            prompt_limit, prompt_model = self._effective_prompt_limit(
+                request, profile
+            )
+            raw_prompt_text = request.raw_prompt.strip()
+            _ensure_prompt_within_limit(
+                raw_prompt_text, prompt_limit, prompt_model
+            )
             if selection.degraded:
                 self.audit.log(
                     "harness.selection.degraded",
@@ -1595,12 +1808,34 @@ class GenerationOrchestrator:
                     status="warning",
                     detail=selection_summary,
                 )
-            harness_result = self.harness.render(enhanced, profile)
-            harness_result.metadata.setdefault(
-                "prompt_sha256", sha256_text(harness_result.rendered_prompt)
+            include_memory_references = True
+            if bool(getattr(self.settings, "prompt_enhancement_enabled", False)):
+                include_memory_references = bool(
+                    getattr(self.settings, "prompt_enhancement_include_memory", False)
+                )
+            harness_result = self.harness.render(
+                enhanced,
+                profile,
+                include_memory_references=include_memory_references,
             )
-            harness_result.metadata.setdefault(
-                "prompt_length", len(harness_result.rendered_prompt)
+            vendor_prompt = self._bounded_vendor_prompt(
+                request, harness_result, prompt_limit
+            )
+            harness_result.vendor_prompt = vendor_prompt
+            harness_result.metadata["prompt_source"] = (
+                "user_raw" if vendor_prompt == raw_prompt_text else "harness_enhanced"
+            )
+            harness_result.metadata["prompt_enhancement_enabled"] = bool(
+                getattr(self.settings, "prompt_enhancement_enabled", False)
+            )
+            harness_result.metadata["prompt_sha256"] = sha256_text(vendor_prompt)
+            harness_result.metadata["prompt_length"] = len(vendor_prompt)
+            harness_result.metadata["prompt_preview"] = vendor_prompt[:360]
+            harness_result.metadata["rendered_prompt_sha256"] = sha256_text(
+                harness_result.rendered_prompt
+            )
+            harness_result.metadata["rendered_prompt_length"] = len(
+                harness_result.rendered_prompt
             )
             try:
                 validation = self.validator.validate(enhanced, profile, harness_result)
@@ -1934,11 +2169,13 @@ class GenerationOrchestrator:
                         _mark_failed("quota exceeded")
                     raise
             attempted_keys: set[str] = set()
+            terminal_failure: ProviderFailure | None = None
 
             def _attempt_candidate(candidate: RoutingCandidate) -> None:
                 nonlocal provider_response, selected_candidate
                 nonlocal provider_latency_ms, last_failure
                 nonlocal degraded_routing, degraded_reason
+                nonlocal terminal_failure
                 key = f"{candidate.provider}:{candidate.model}"
                 if key in attempted_keys:
                     return
@@ -2031,6 +2268,23 @@ class GenerationOrchestrator:
                             "latency_ms": latency_ms,
                         }
                     )
+                    if (
+                        exc.details.get("submitted") is True
+                        or exc.code in {
+                            "model_not_found",
+                            "capability_not_found",
+                            "binding_not_found",
+                            "provider_invalid_request",
+                            "prompt_too_long",
+                            "capability_parameter_invalid",
+                            "provider_auth_error",
+                        }
+                    ):
+                        # A bad/unknown request or provider credential cannot
+                        # be fixed by retrying a different candidate; surface
+                        # it as a business/configuration error.
+                        terminal_failure = exc
+                        return
                     if breaker_enabled:
                         try:
                             self.circuit_breaker.record_failure(
@@ -2144,7 +2398,11 @@ class GenerationOrchestrator:
                         pass
 
             for _candidate in list(candidates):
-                if provider_response is not None or len(attempted_keys) >= 6:
+                if (
+                    provider_response is not None
+                    or terminal_failure is not None
+                    or len(attempted_keys) >= 6
+                ):
                     break
                 self._require_managed_task_active(task_id, managed_task)
                 _attempt_candidate(_candidate)
@@ -2184,6 +2442,14 @@ class GenerationOrchestrator:
                         self.quota_service.release(reservation_id)
                     except Exception:
                         pass
+                if terminal_failure is not None:
+                    _mark_failed(terminal_failure.message)
+                    raise GatewayError(
+                        terminal_failure.message,
+                        code=terminal_failure.code,
+                        status_code=terminal_failure.status_code,
+                        details=terminal_failure.to_dict(),
+                    ) from terminal_failure
                 error = last_failure
                 error_message = (
                     error.message if error is not None else "provider unavailable"

@@ -66,7 +66,7 @@ def test_async_generation_returns_202_and_completes_in_durable_worker(tmp_path: 
         assert task["trace_id"] == accepted["trace_id"]
         assert task["output"]["status"] == "succeeded"
         assert task["output"]["task_id"] == accepted["task_id"]
-        assert task["output"]["provider_input"]["raw_prompt_passthrough"] is False
+        assert task["output"]["provider_input"]["raw_prompt_passthrough"] is True
         assert task["generation"]["task_id"] == accepted["task_id"]
         assert task["generation"]["status"] == "succeeded"
 

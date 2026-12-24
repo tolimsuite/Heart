@@ -68,6 +68,17 @@ class PromptValidator:
             passed=bool(rendered_prompt),
             message="rendered_prompt must not be empty",
         )
+        vendor_value = getattr(harness_result, "vendor_prompt", None)
+        vendor_prompt = str(
+            vendor_value if vendor_value is not None else rendered_prompt
+        ).strip()
+        self._record(
+            checks,
+            errors,
+            name="vendor_prompt_non_empty",
+            passed=bool(vendor_prompt),
+            message="vendor_prompt must not be empty",
+        )
 
         params = harness_result.params
         duration_values: list[tuple[str, Any]] = [("schema", schema.duration_ms)]
@@ -249,14 +260,6 @@ class PromptValidator:
             name="prompt_enhanced",
             passed=schema.enhanced is True,
             message="prompt must be enhanced before harness validation",
-        )
-
-        self._record(
-            checks,
-            errors,
-            name="rendered_prompt_not_raw",
-            passed=rendered_prompt != schema.raw_prompt.strip(),
-            message="rendered_prompt must not be identical to raw_prompt",
         )
 
         if errors:

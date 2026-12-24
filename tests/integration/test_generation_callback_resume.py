@@ -58,6 +58,21 @@ def _wait(client: TestClient, task_id: str, states: set[str], timeout: float = 6
     raise AssertionError(f"task {task_id} did not reach {states}: {task}")
 
 
+def _wait_job_state(db, task_id: str, states: set[str], timeout: float = 6.0) -> dict:
+    """Wait for the queue row so reconciliation is not raced by the worker."""
+
+    deadline = time.monotonic() + timeout
+    row = None
+    while time.monotonic() < deadline:
+        row = db.fetchone(
+            "SELECT state FROM task_queue_job WHERE task_id = ?", (task_id,)
+        )
+        if row and str(row.get("state") or "") in states:
+            return row
+        time.sleep(0.01)
+    raise AssertionError(f"job {task_id} did not reach {states}: {row}")
+
+
 def _patch_provider(app) -> tuple[dict[str, int], dict[str, bool]]:
     container = app.state.container
     provider = container.provider_registry.find("mock")
@@ -113,6 +128,7 @@ def test_deferred_provider_submits_once_then_callback_resumes_to_completion(tmp_
         assert calls["invoke"] == 1
         assert calls["query"] == 0
         db = app.state.container.db
+        _wait_job_state(db, task_id, {"polling"})
         pending = db.fetchone("SELECT * FROM generation_pending WHERE task_id = ?", (task_id,))
         assert pending is not None
         assert pending["provider_task_id"] == "remote-mock-1"
@@ -191,6 +207,7 @@ def test_callback_rollback_keeps_receipt_and_task_requeue_atomic(tmp_path: Path)
         _wait(client, task_id, {"polling"})
         container = app.state.container
         db = container.db
+        _wait_job_state(db, task_id, {"polling"})
         service = container.callback_service
         original_audit = service.audit
 
@@ -238,6 +255,7 @@ def test_provider_failure_during_callback_resume_marks_task_failed(tmp_path: Pat
         accepted = _submit(client)
         task_id = accepted["task_id"]
         _wait(client, task_id, {"polling"})
+        _wait_job_state(app.state.container.db, task_id, {"polling"})
         payload = {"event_id": "evt-failed-1", "task_id": task_id, "status": "failed"}
         response = client.post(
             "/api/v1/provider-callbacks/tokenhub",
@@ -259,6 +277,7 @@ def test_lost_callback_is_reconciled_by_querying_provider(tmp_path: Path) -> Non
         accepted = _submit(client)
         task_id = accepted["task_id"]
         _wait(client, task_id, {"polling"})
+        _wait_job_state(app.state.container.db, task_id, {"polling"})
         state["pending"] = False
         result = app.state.container.generation_job_service.reconcile_pending(limit=20)
         assert result["requeued"] == 1

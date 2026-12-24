@@ -50,5 +50,5 @@ def test_configured_fallback_is_marked_degraded_not_plain_success(tmp_path):
     assert body["status"] == "succeeded_with_suspect"
     assert body["result"]["provider_degraded"] is True
     assert body["provider_telemetry"]["degraded"] is True
-    assert body["provider_input"]["raw_prompt_passthrough"] is False
+    assert body["provider_input"]["raw_prompt_passthrough"] is True
     client.close()

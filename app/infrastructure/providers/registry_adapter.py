@@ -92,7 +92,20 @@ class RegistryProviderAdapter(ProviderAdapter):
         for entry in self._entries:
             if entry.model_name == model:
                 return entry
-        return self._entries[0] if self._entries else None
+        return None
+
+    def _require_entry(self, model: str) -> ModelEntry:
+        entry = self._entry(model)
+        if entry is None:
+            raise ProviderFailure(
+                f"unknown model '{model}' for provider '{self.provider_name}'",
+                provider=self.provider_name,
+                code="model_not_found",
+                status_code=400,
+                retryable=False,
+                details={"provider": self.provider_name, "model": model},
+            )
+        return entry
 
     def _api_key(self, entry: ModelEntry) -> str | None:
         upstream = entry.upstream
@@ -162,8 +175,8 @@ class RegistryProviderAdapter(ProviderAdapter):
         return ""
 
     def invoke(self, request: ProviderRequest) -> ProviderResponse:
-        entry = self._entry(request.model)
-        if entry is None or entry.upstream is None:
+        entry = self._require_entry(request.model)
+        if entry.upstream is None:
             raise ProviderConfigError("registry provider has no upstream configuration", provider=self.provider_name)
         api_key = self._api_key(entry)
         base_url = self._base_url(entry)

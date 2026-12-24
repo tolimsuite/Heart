@@ -133,6 +133,9 @@ class HarnessResult(BaseModel):
 
     profile: HarnessProfile
     rendered_prompt: str
+    # Exact prompt sent to the vendor. When prompt enhancement is disabled this
+    # is the user's raw prompt; rendered_prompt stays internal metadata/audit.
+    vendor_prompt: str = ""
     params: dict[str, Any] = Field(default_factory=dict)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
@@ -561,13 +564,41 @@ class HarnessEngine:
             return False
         return True
 
-    def render(self, schema: PromptSchema, profile: HarnessProfile) -> HarnessResult:
+    def render(
+        self,
+        schema: PromptSchema,
+        profile: HarnessProfile,
+        *,
+        include_memory_references: bool = True,
+    ) -> HarnessResult:
         merged_constraints = self._merge_unique(
             profile.negative_constraints,
             schema.negative_constraints,
         )
-        resolution = self._select_resolution(profile)
-        schema_context = schema.model_dump()
+        requested_resolution = getattr(schema, "resolution", None)
+        resolution = (
+            str(requested_resolution).strip()
+            if isinstance(requested_resolution, str) and requested_resolution.strip()
+            else self._select_resolution(profile)
+        )
+        render_schema = schema
+        if not include_memory_references:
+            material_refs = [
+                reference
+                for reference in schema.references
+                if not (
+                    isinstance(reference, dict)
+                    and str(
+                        reference.get("type") or reference.get("kind") or ""
+                    ).strip().casefold()
+                    == "memory"
+                )
+            ]
+            if len(material_refs) != len(schema.references):
+                render_schema = schema.model_copy(
+                    update={"references": material_refs}
+                )
+        schema_context = render_schema.model_dump()
         raw_prompt = schema_context.pop("raw_prompt", "")
 
         context: dict[str, Any] = {

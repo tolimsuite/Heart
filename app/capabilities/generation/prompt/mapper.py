@@ -26,12 +26,18 @@ class ProviderRequestMapper:
         metadata.setdefault("model_version", harness_result.profile.model_version)
         metadata.setdefault("provider", harness_result.profile.provider)
 
+        # The vendor-bound prompt is selected by the orchestration layer. The
+        # harness-rendered text is internal metadata and must not silently
+        # replace the user's prompt.
+        vendor_prompt = (
+            harness_result.vendor_prompt or harness_result.rendered_prompt
+        )
         return ProviderRequest(
             task_id=task_id,
             trace_id=trace_id,
             provider=harness_result.profile.provider,
             model=harness_result.profile.model_version,
-            prompt=harness_result.rendered_prompt,
+            prompt=vendor_prompt,
             params=params,
             metadata=metadata,
         )

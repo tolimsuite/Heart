@@ -6,7 +6,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProviderRequest(BaseModel):
-    """Provider boundary model. Raw prompts are deliberately not accepted."""
+    """Provider boundary model.
+
+    ``prompt`` is the exact vendor-bound text. The orchestration layer decides
+    whether that is the verbatim user prompt (default) or an explicitly
+    enabled harness expansion; internal template text stays in metadata.
+    """
 
     model_config = ConfigDict(extra="forbid")
 

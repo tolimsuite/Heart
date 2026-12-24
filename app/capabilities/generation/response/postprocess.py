@@ -51,6 +51,9 @@ class ResponsePostProcessor:
 
         enhanced_for_response = dict(schema)
         enhanced_for_response.pop("raw_prompt", None)
+        harness_metadata = harness.get("metadata", {})
+        prompt_source = harness_metadata.get("prompt_source")
+        raw_prompt_passthrough = prompt_source == "user_raw"
         result = {
             "content": getattr(provider_response, "content", ""),
             "artifact_uri": getattr(provider_response, "artifact_uri", ""),
@@ -77,9 +80,15 @@ class ResponsePostProcessor:
                 "params": harness.get("params", {}),
             },
             "provider_input": {
-                "prompt_sha256": harness.get("metadata", {}).get("prompt_sha256"),
-                "prompt_preview": harness.get("rendered_prompt", "")[:360],
-                "raw_prompt_passthrough": False,
+                "prompt_sha256": harness_metadata.get("prompt_sha256"),
+                "prompt_preview": harness_metadata.get(
+                    "prompt_preview", ""
+                )[:360],
+                "prompt_source": prompt_source,
+                "prompt_enhancement_enabled": bool(
+                    harness_metadata.get("prompt_enhancement_enabled")
+                ),
+                "raw_prompt_passthrough": raw_prompt_passthrough,
             },
         }
         if quality.decision != "pass":

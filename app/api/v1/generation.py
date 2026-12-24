@@ -62,7 +62,8 @@ def create_generation_task(
     response: Response,
     container=Depends(get_container),
 ):
-    """Submit a generation task; the raw prompt never reaches a provider.
+    """Submit a generation task; the raw prompt reaches the vendor verbatim
+    unless prompt enhancement is explicitly enabled by the operator.
 
     An optional Idempotency-Key header replays the first successful response
     (tenant-scoped) within the configured TTL. Without the header this is the

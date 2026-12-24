@@ -77,7 +77,7 @@ def test_generation_idempotency_replays_without_rerunning_pipeline(client):
     assert first.status_code == 200, first.text
     assert first.headers.get("Idempotency-Replayed") is None
     body = first.json()
-    assert body["provider_input"]["raw_prompt_passthrough"] is False
+    assert body["provider_input"]["raw_prompt_passthrough"] is True
     assert "enhanced_prompt" in body and "quality_result" in body and "memory_refs" in body
 
     tables = ("task_run", "generation_task", "prompt_enhancement_run", "memory_write_event")
@@ -410,4 +410,3 @@ def test_cancel_with_event_bus_disabled_persists_without_fabricated_event(tmp_pa
             assert client.get(f"/api/v1/tasks/{task['id']}").json()["status"] == "canceled"
         finally:
             engine.start = original_start
-
