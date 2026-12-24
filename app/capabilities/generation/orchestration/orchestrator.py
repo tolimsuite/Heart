@@ -24,7 +24,11 @@ from app.capabilities.generation.prompt.harness import (
 )
 from app.capabilities.generation.prompt.mapper import ProviderRequestMapper
 from app.capabilities.generation.prompt.parser import PromptParser, PromptSchema
-from app.capabilities.generation.prompt.validator import PromptValidationError, PromptValidator
+from app.capabilities.generation.prompt.validator import (
+    PromptValidationError,
+    PromptValidator,
+    material_references,
+)
 from app.capabilities.governance.compliance.guards import PromptInjectionGuard
 from app.capabilities.media.quality.failure_modes import FailureModeLibrary
 from app.capabilities.media.quality.gate import QualityGate
@@ -323,7 +327,7 @@ class GenerationOrchestrator:
             aspect_ratio=getattr(enhanced, "aspect_ratio", None),
             requires_audio=bool(isinstance(audio, dict) and audio.get("enabled")),
             requires_reference_image=bool(
-                getattr(enhanced, "references", None) or []
+                material_references(getattr(enhanced, "references", None))
             ),
             requires_first_last_frame=self._requires_first_last_frame(
                 enhanced, options

@@ -1073,7 +1073,11 @@
               "type": "number",
               "required": false,
               "description": "Target area tier used only when size is omitted or empty: 2359296 (1K) or 4194304 (2K, default). Other positive integers map to the nearest tier (ties choose the lower tier); non-positive values or null use the default.",
-              "defaultValue": 4194304
+              "defaultValue": 4194304,
+              "choices": [
+                2359296,
+                4194304
+              ]
             },
             {
               "name": "resize_max_pixels",
@@ -1199,7 +1203,62 @@
               ]
             }
           ],
-          "rules": [],
+          "rules": [
+            {
+              "label": "Official limit: allow_auto_multi is only effective when generation_mode is omitted",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "generation_mode",
+                  "operator": "present"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "allow_auto_multi",
+                  "operator": "forbidden"
+                }
+              ]
+            },
+            {
+              "label": "Official limit: skip_llm requires an explicitly selected single-image generation_mode",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "skip_llm.value",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "actions": [
+                {
+                  "field": "generation_mode",
+                  "operator": "required"
+                }
+              ]
+            },
+            {
+              "label": "Official limit: skip_llm only supports explicitly selected single_ image modes",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "skip_llm.value",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "actions": [
+                {
+                  "field": "generation_mode",
+                  "operator": "choices",
+                  "value": [
+                    "single_realistic",
+                    "single_non_realistic"
+                  ]
+                }
+              ]
+            }
+          ],
           "presentation": {
             "supportsTextInput": true
           },
@@ -1356,7 +1415,11 @@
               "type": "number",
               "required": false,
               "description": "Target area tier used only when size is omitted or empty: 2359296 (1K) or 4194304 (2K, default). Other positive integers map to the nearest tier (ties choose the lower tier); non-positive values or null use the default.",
-              "defaultValue": 4194304
+              "defaultValue": 4194304,
+              "choices": [
+                2359296,
+                4194304
+              ]
             },
             {
               "name": "resize_max_pixels",
@@ -1482,7 +1545,62 @@
               ]
             }
           ],
-          "rules": [],
+          "rules": [
+            {
+              "label": "Official limit: allow_auto_multi is only effective when generation_mode is omitted",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "generation_mode",
+                  "operator": "present"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "allow_auto_multi",
+                  "operator": "forbidden"
+                }
+              ]
+            },
+            {
+              "label": "Official limit: skip_llm requires an explicitly selected single-image generation_mode",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "skip_llm.value",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "actions": [
+                {
+                  "field": "generation_mode",
+                  "operator": "required"
+                }
+              ]
+            },
+            {
+              "label": "Official limit: skip_llm only supports explicitly selected single_ image modes",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "skip_llm.value",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "actions": [
+                {
+                  "field": "generation_mode",
+                  "operator": "choices",
+                  "value": [
+                    "single_non_local_edit",
+                    "single_local_edit"
+                  ]
+                }
+              ]
+            }
+          ],
           "presentation": {
             "supportsTextInput": true
           },
@@ -1724,7 +1842,13 @@
               "type": "number",
               "required": false,
               "description": "Target area level (1K/1.5K default/2K; the server will archive based on the closest area if no level is specified; only applies when size is not provided)",
-              "usage": "--generate-max-pixels <number>"
+              "usage": "--generate-max-pixels <number>",
+              "choices": [
+                1048576,
+                2359296,
+                4194304
+              ],
+              "defaultValue": 2359296
             },
             {
               "name": "resize_max_pixels",

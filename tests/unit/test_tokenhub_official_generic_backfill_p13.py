@@ -122,7 +122,6 @@ def test_p13_hy_image_35_text_to_image_uses_generation_endpoint_and_messages(reg
             "prompt": "draw a cat",
             "size": "1024x1024",
             "generation_mode": "single_realistic",
-            "allow_auto_multi": True,
             "moderation": {"value": True},
             "skip_llm": {"value": False},
             "options": {"seed": 17, "footnote": "p13", "generate_max_pixels": 4194304},
@@ -139,7 +138,6 @@ def test_p13_hy_image_35_text_to_image_uses_generation_endpoint_and_messages(reg
         {"role": "user", "content": [{"type": "text", "text": "draw a cat"}]}
     ]
     assert body["generation_mode"] == "single_realistic"
-    assert body["allow_auto_multi"] is True
     assert body["size"] == "1024x1024"
     assert body["seed"] == 17
     assert body["footnote"] == "p13"

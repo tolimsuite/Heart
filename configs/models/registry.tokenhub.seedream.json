@@ -172,12 +172,11 @@
               "label": "Background",
               "type": "string",
               "required": false,
-              "description": "Transparent background (Image-to-Image editing: The input must be a single PNG image containing transparent pixels, and the output must be in PNG format. This option is mutually exclusive with layer separation. The \"auto\" option is only available in v5.5, where the model automatically determines the format based on the prompt and output_format.)",
+              "description": "Background transparent channel. \"auto\" is only supported by seedream-image-v5.5; transparent/opaque are supported by v5.5, v5.0-pro and v5.0-flash.",
               "usage": "--background <transparent|opaque|auto>",
               "choices": [
                 "transparent",
-                "opaque",
-                "auto"
+                "opaque"
               ]
             },
             {
@@ -222,7 +221,8 @@
               "capability": {
                 "tokenhubApi": "wand/si-image/generation",
                 "kind": "image",
-                "sync": true
+                "sync": true,
+                "allowCustomWH": true
               },
               "presentation": {},
               "fixedParameters": {},
@@ -450,12 +450,11 @@
               "label": "Background",
               "type": "string",
               "required": false,
-              "description": "Transparent background (Image-to-Image editing: The input must be a single PNG image containing transparent pixels, and the output must be in PNG format. This option is mutually exclusive with layer separation. The \"auto\" option is only available in v5.5, where the model automatically determines the format based on the prompt and output_format.)",
+              "description": "Background transparent channel. \"auto\" is only supported by seedream-image-v5.5; transparent/opaque are supported by v5.5, v5.0-pro and v5.0-flash.",
               "usage": "--background <transparent|opaque|auto>",
               "choices": [
                 "transparent",
-                "opaque",
-                "auto"
+                "opaque"
               ]
             },
             {
@@ -500,7 +499,8 @@
               "capability": {
                 "tokenhubApi": "wand/si-image/generation",
                 "kind": "image",
-                "sync": true
+                "sync": true,
+                "allowCustomWH": true
               },
               "presentation": {},
               "fixedParameters": {},
@@ -778,7 +778,8 @@
               "capability": {
                 "tokenhubApi": "wand/si-image/generation",
                 "kind": "image",
-                "sync": true
+                "sync": true,
+                "allowCustomWH": true
               },
               "presentation": {},
               "fixedParameters": {},
