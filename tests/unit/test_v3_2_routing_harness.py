@@ -5,6 +5,8 @@ from pathlib import Path
 import pytest
 
 from app.capabilities.generation.prompt.harness import HarnessEngine, HarnessProfile, stable_bucket
+from app.capabilities.generation.orchestration.orchestrator import _requested_resolution
+from app.capabilities.generation.prompt.parser import PromptParser, PromptSchema
 from app.capabilities.generation.prompt.harness_admin import HarnessAdminService
 from app.capabilities.generation.routing.circuit_breaker import CircuitBreaker
 from app.capabilities.generation.routing.quota import QuotaService
@@ -54,6 +56,9 @@ def test_v32_settings_defaults_and_env_parsing(
     assert settings.quota_enforcement_enabled is False
     assert settings.quota_window_seconds == 86400
     assert settings.harness_grayscale_enabled is False
+    assert settings.prompt_enhancement_enabled is False
+    assert settings.prompt_enhancement_include_memory is False
+    assert settings.max_prompt_chars == 20_000
 
     monkeypatch.setenv("MEMORY_GATEWAY_MODEL_ROUTING_ENABLED", "true")
     monkeypatch.setenv("MEMORY_GATEWAY_MODEL_ROUTING_STRATEGY", "cost")
@@ -63,6 +68,9 @@ def test_v32_settings_defaults_and_env_parsing(
     monkeypatch.setenv("MEMORY_GATEWAY_QUOTA_ENFORCEMENT_ENABLED", "true")
     monkeypatch.setenv("MEMORY_GATEWAY_QUOTA_WINDOW_SECONDS", "3600")
     monkeypatch.setenv("MEMORY_GATEWAY_HARNESS_GRAYSCALE_ENABLED", "true")
+    monkeypatch.setenv("MEMORY_GATEWAY_PROMPT_ENHANCEMENT_ENABLED", "true")
+    monkeypatch.setenv("MEMORY_GATEWAY_PROMPT_ENHANCEMENT_INCLUDE_MEMORY", "true")
+    monkeypatch.setenv("MEMORY_GATEWAY_MAX_PROMPT_CHARS", "32000")
     get_settings.cache_clear()
     try:
         parsed = get_settings()
@@ -74,6 +82,9 @@ def test_v32_settings_defaults_and_env_parsing(
         assert parsed.quota_enforcement_enabled is True
         assert parsed.quota_window_seconds == 3600
         assert parsed.harness_grayscale_enabled is True
+        assert parsed.prompt_enhancement_enabled is True
+        assert parsed.prompt_enhancement_include_memory is True
+        assert parsed.max_prompt_chars == 32_000
     finally:
         get_settings.cache_clear()
 
@@ -585,3 +596,89 @@ def test_estimate_cost_uses_duration_and_token_components() -> None:
     entry = _entry("p", "m", per_second=0.02, per_1k=0.001)
     cost = estimate_cost(entry, RoutingRequirements(duration_ms=5000))
     assert cost == pytest.approx(0.101)
+
+def test_harness_preserves_explicit_requested_resolution_over_profile_default(tmp_path: Path) -> None:
+    db = Database(tmp_path / "harness-resolution.sqlite")
+    db.init_schema()
+    engine = HarnessEngine(db, ROOT / "configs" / "harness")
+    profile = HarnessProfile(
+        product="tokenhub.image",
+        version="v1",
+        model_version="kling-image-v3",
+        provider="tencent",
+        capabilities={"resolutions": ["1K", "2K", "4K"], "default_resolution": "2K"},
+        prompt_template="image {resolution} {raw_prompt}",
+        param_mapping={"resolution": "size"},
+    )
+    schema = PromptSchema(
+        subject="s", scene="s", action="a", camera="c", style="s", lighting="l",
+        duration_ms=1000, aspect_ratio="16:9", resolution="1k",
+    )
+    result = engine.render(schema, profile)
+    assert result.params["resolution"] == "1k"
+    assert result.metadata["resolution"] == "1k"
+    assert "image 1k" in result.rendered_prompt
+    # Parentheses below are deliberately separate from the final assertion block.
+    default_schema = PromptSchema(
+        subject="s", scene="s", action="a", camera="c", style="s", lighting="l",
+        duration_ms=1000, aspect_ratio="16:9",
+    )
+    assert engine.render(default_schema, profile).params["resolution"] == "2K"
+    parsed = PromptParser().parse("一只猫", overrides={"resolution": "1k"})
+    assert getattr(parsed, "resolution", None) == "1k"
+
+@pytest.mark.parametrize(
+    ("parameters", "expected"),
+    [
+        ({"resolution": "4k"}, "4k"),
+        ({"options": {"resolution": "1k"}}, "1k"),
+        ({"options": {"settings": {"resolution": "2k"}}}, "2k"),
+        ({"settings": {"resolution": "1080p"}}, "1080p"),
+        # A present options container must not hide a top-level value.
+        (
+            {
+                "resolution": "4k",
+                "options": {"resolution": "1k", "settings": {"resolution": "2k"}},
+                "settings": {"resolution": "720p"},
+            },
+            "4k",
+        ),
+        ({"options": {"settings": {"resolution": "2k"}}, "settings": {"resolution": "1080p"}}, "2k"),
+    ],
+)
+def test_requested_resolution_fallback_order(parameters, expected) -> None:
+    assert _requested_resolution(parameters) == expected
+
+
+def test_requested_resolution_ignores_blank_values() -> None:
+    assert _requested_resolution({"resolution": "  ", "options": {"resolution": "1k"}}) == "1k"
+    assert _requested_resolution(None) is None
+
+
+def test_harness_can_render_without_memory_annotations(tmp_path: Path) -> None:
+    db = Database(tmp_path / "harness-memory.sqlite")
+    db.init_schema()
+    engine = HarnessEngine(db, ROOT / "configs" / "harness")
+    profile = HarnessProfile(
+        product="tokenhub.image",
+        version="v1",
+        model_version="kling-image-v3",
+        provider="tencent",
+        capabilities={},
+        prompt_template="Prompt: {raw_prompt}\nReferences: {references}",
+    )
+    schema = PromptSchema(
+        subject="s", scene="s", action="a", camera="c", style="s", lighting="l",
+        duration_ms=1000, aspect_ratio="16:9",
+        references=[
+            {"type": "memory", "summary": "SECRET_MEMORY_SUMMARY"},
+            {"type": "reference_image", "uri": "https://example.test/ref.png"},
+        ],
+    )
+    with_memory = engine.render(schema, profile)
+    assert "SECRET_MEMORY_SUMMARY" in with_memory.rendered_prompt
+    without_memory = engine.render(
+        schema, profile, include_memory_references=False
+    )
+    assert "SECRET_MEMORY_SUMMARY" not in without_memory.rendered_prompt
+    assert "reference_image" in without_memory.rendered_prompt

@@ -49,6 +49,11 @@ class Settings:
     default_tenant_id: str = "tenant_demo"
     default_user_id: str = "user_demo"
     max_prompt_chars: int = 20_000
+    # Prompt fidelity is the product default: the vendor receives the user's
+    # raw prompt. Harness templates and memory summaries stay internal unless
+    # an operator explicitly opts in below.
+    prompt_enhancement_enabled: bool = False
+    prompt_enhancement_include_memory: bool = False
     max_recall_items: int = 8
     db_url: str | None = None
     memory_backend: str = "local"
@@ -287,6 +292,15 @@ def get_settings() -> Settings:
         ),
         default_tenant_id=os.getenv("MEMORY_GATEWAY_DEFAULT_TENANT", "tenant_demo"),
         default_user_id=os.getenv("MEMORY_GATEWAY_DEFAULT_USER", "user_demo"),
+        max_prompt_chars=max(
+            1, _env_int("MEMORY_GATEWAY_MAX_PROMPT_CHARS", 20_000)
+        ),
+        prompt_enhancement_enabled=_env_bool(
+            "MEMORY_GATEWAY_PROMPT_ENHANCEMENT_ENABLED", False
+        ),
+        prompt_enhancement_include_memory=_env_bool(
+            "MEMORY_GATEWAY_PROMPT_ENHANCEMENT_INCLUDE_MEMORY", False
+        ),
         db_url=os.getenv("MEMORY_GATEWAY_DB_URL"),
         memory_backend=os.getenv("MEMORY_GATEWAY_MEMORY_BACKEND", "local"),
         vector_backend=os.getenv("MEMORY_GATEWAY_VECTOR_BACKEND", "sqlite"),

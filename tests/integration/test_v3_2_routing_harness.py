@@ -120,7 +120,7 @@ def test_v32_management_endpoints_and_default_generation(client) -> None:
     assert body["routing"]["reason"] == "legacy_provider_selection"
     assert body["quota_state"]["enabled"] is False
     assert "routing_reason" in body["provider_telemetry"]
-    assert body["provider_input"]["raw_prompt_passthrough"] is False
+    assert body["provider_input"]["raw_prompt_passthrough"] is True
 
     task = client.get(f"/api/v1/tasks/{body['task_id']}").json()
     assert task["generation"]["routing"]["selected_provider"] == "mock"
@@ -287,7 +287,7 @@ def _fake_registry() -> ModelRegistry:
     )
 
 
-def test_routing_fallback_circuit_breaker_and_no_raw_prompt(tmp_path: Path) -> None:
+def test_routing_fallback_circuit_breaker_and_prompt_fidelity(tmp_path: Path) -> None:
     settings = _settings(
         tmp_path,
         model_routing_enabled=True,
@@ -334,7 +334,8 @@ def test_routing_fallback_circuit_breaker_and_no_raw_prompt(tmp_path: Path) -> N
         assert "raw_prompt" not in request.model_dump()
         assert request.provider == "fakeb"
         assert request.model == "fake-b-v1"
-        assert request.prompt != prompt
+        assert request.prompt == prompt
+        assert first["provider_input"]["raw_prompt_passthrough"] is True
 
         second = client.post(
             "/api/v1/generation/tasks", json={"raw_prompt": prompt}
@@ -381,7 +382,7 @@ def test_quota_enforcement_and_fallback_to_mock(tmp_path: Path) -> None:
     settings = _settings(
         tmp_path,
         quota_enforcement_enabled=True,
-        quota_max_tokens=50,
+        quota_max_tokens=1,
         quota_max_calls=100,
         quota_fallback_to_mock=False,
     )
@@ -397,9 +398,9 @@ def test_quota_enforcement_and_fallback_to_mock(tmp_path: Path) -> None:
             "/api/v1/quota/usage", params={"tenant_id": "tenant_demo"}
         ).json()
         assert usage["enabled"] is True
-        assert usage["limits"]["max_tokens"] == 50
+        assert usage["limits"]["max_tokens"] == 1
         assert usage["usage"]["calls"] == 1
-        assert usage["usage"]["tokens"] > 50
+        assert usage["usage"]["tokens"] > 1
         assert usage["usage"]["duration_ms"] == 5000
         assert usage["exceeded"] is True
 
@@ -430,7 +431,7 @@ def test_quota_enforcement_and_fallback_to_mock(tmp_path: Path) -> None:
             _settings(
                 tmp_path,
                 quota_enforcement_enabled=True,
-                quota_max_tokens=50,
+                quota_max_tokens=1,
                 quota_max_calls=100,
                 quota_fallback_to_mock=True,
             )
@@ -716,3 +717,32 @@ def test_harness_capability_boundary_uses_selected_profile(tmp_path: Path) -> No
             (payload["id"],),
         )
         assert row["status"] == "active"
+
+
+def test_generation_resolution_top_level_wins_over_options(client) -> None:
+    response = client.post(
+        "/api/v1/generation/tasks",
+        json={
+            "raw_prompt": "雨夜街头，红色风衣女孩，5秒，16:9",
+            "parameters": {
+                "resolution": "1080p",
+                "options": {"resolution": "720p", "settings": {"resolution": "720p"}},
+                "settings": {"resolution": "720p"},
+            },
+        },
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["harness"]["params"]["resolution"] == "1080p"
+
+
+def test_generation_resolution_falls_back_to_options(client) -> None:
+    response = client.post(
+        "/api/v1/generation/tasks",
+        json={
+            "raw_prompt": "雨夜街头，红色风衣女孩，5秒，16:9",
+            "parameters": {"options": {"resolution": "720p"}},
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["harness"]["params"]["resolution"] == "720p"

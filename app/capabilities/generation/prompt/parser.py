@@ -474,6 +474,11 @@ class PromptParser:
                 [str(item) for item in extra_constraints],
             )
 
+        schema_extras: dict[str, Any] = {}
+        requested_resolution = overrides.get("resolution")
+        if requested_resolution is not None and str(requested_resolution).strip():
+            schema_extras["resolution"] = str(requested_resolution).strip()
+
         return PromptSchema(
             subject=subject or "画面核心主体",
             scene=scene or "具有空间层次的连续场景",
@@ -491,6 +496,7 @@ class PromptParser:
             memory_refs=[],
             enhanced=False,
             enhancement_notes=[],
+            **schema_extras,
         )
 
     @staticmethod

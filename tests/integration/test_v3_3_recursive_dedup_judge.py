@@ -346,7 +346,7 @@ def test_auto_retry_disabled_and_limited_with_full_pipeline(tmp_path: Path) -> N
             event for event in audit["events"] if event["action"] == "provider.call.started"
         )
         assert started["detail"]["raw_prompt_field_present"] is False
-        assert body["provider_input"]["raw_prompt_passthrough"] is False
+        assert body["provider_input"]["raw_prompt_passthrough"] is True
         lineage = client.get(f"/api/v1/tasks/{body['task_id']}").json()["lineage"]
         assert any(edge["relation"] == "auto_retry_of" for edge in lineage)
 

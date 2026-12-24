@@ -332,7 +332,7 @@ def test_shadow_eval_default_off_explicit_and_rate_without_response_change(tmp_p
         ).json()
         assert response["status"] == "succeeded"
         assert response["quality_result"]["decision"] == "pass"
-        assert response["provider_input"]["raw_prompt_passthrough"] is False
+        assert response["provider_input"]["raw_prompt_passthrough"] is True
         assert "shadow_eval" not in response
         records = client.get("/api/v1/eval/shadow").json()
         assert records["count"] == 1

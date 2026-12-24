@@ -57,8 +57,8 @@ def test_generation_response_contract(client):
         "memory_write",
     }
     assert required.issubset(body)
-    assert body["provider_input"]["raw_prompt_passthrough"] is False
-    assert body["provider_input"]["prompt_sha256"] != sha256_text(
+    assert body["provider_input"]["raw_prompt_passthrough"] is True
+    assert body["provider_input"]["prompt_sha256"] == sha256_text(
         _generation_payload()["raw_prompt"]
     )
     assert {"modality_scores", "cross_modal_scores", "failure_modes", "decision"}.issubset(

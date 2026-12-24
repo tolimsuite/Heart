@@ -5,12 +5,18 @@ from typing import Any
 from pydantic import BaseModel, Field, field_validator
 
 
+# Transport-level guardrail only. The authoritative per-model prompt limit is
+# the selected capability binding's ``maxPromptCharacters`` (validated by the
+# orchestration layer and again at the provider boundary).
+MAX_RAW_PROMPT_CHARS = 100_000
+
+
 class GenerationTaskRequest(BaseModel):
     tenant_id: str = "tenant_demo"
     user_id: str = "user_demo"
     project_id: str | None = "project_demo"
     canvas_id: str | None = "canvas_demo"
-    raw_prompt: str = Field(min_length=1, max_length=20_000)
+    raw_prompt: str = Field(min_length=1, max_length=MAX_RAW_PROMPT_CHARS)
     product: str = "seedance_mock"
     model: str | None = None
     route_key: str | None = None
