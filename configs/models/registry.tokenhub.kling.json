@@ -1476,7 +1476,28 @@
               "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
             }
           ],
-          "rules": [],
+          "rules": [
+            {
+              "label": "Official limit: Kling-Video-V2.6 audio=native only supports 1080p",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "settings.audio",
+                  "operator": "eq",
+                  "value": "native"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "settings.resolution",
+                  "operator": "choices",
+                  "value": [
+                    "1080p"
+                  ]
+                }
+              ]
+            }
+          ],
           "presentation": {
             "supportsTextInput": true,
             "maxOutputCount": 1
@@ -1562,7 +1583,73 @@
               "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
             }
           ],
-          "rules": [],
+          "rules": [
+            {
+              "label": "Official limit: Kling-Video-V2.6 first+last-frame generation only supports 720p",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "materials.imageCount",
+                  "operator": "gte",
+                  "value": 2
+                }
+              ],
+              "actions": [
+                {
+                  "field": "settings.resolution",
+                  "operator": "choices",
+                  "value": [
+                    "720p"
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Official limit: Kling-Video-V2.6 audio=native only supports 1080p",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "settings.audio",
+                  "operator": "eq",
+                  "value": "native"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "settings.resolution",
+                  "operator": "choices",
+                  "value": [
+                    "1080p"
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Official limits combined: first+last frames only support 720p while audio=native only supports 1080p, so native audio is unavailable with first+last frames",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "materials.imageCount",
+                  "operator": "gte",
+                  "value": 2
+                },
+                {
+                  "field": "settings.audio",
+                  "operator": "eq",
+                  "value": "native"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "settings.audio",
+                  "operator": "choices",
+                  "value": [
+                    "off"
+                  ]
+                }
+              ]
+            }
+          ],
           "presentation": {
             "supportsTextInput": true,
             "maxOutputCount": 1
@@ -1823,7 +1910,28 @@
               "usage": "--options '{\"external_task_id\":…,\"watermark_info\":{\"enabled\":…}}'"
             }
           ],
-          "rules": [],
+          "rules": [
+            {
+              "label": "Official limit: Kling-Video-V2.5-Turbo first+last-frame generation only supports 1080p",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "materials.imageCount",
+                  "operator": "gte",
+                  "value": 2
+                }
+              ],
+              "actions": [
+                {
+                  "field": "settings.resolution",
+                  "operator": "choices",
+                  "value": [
+                    "1080p"
+                  ]
+                }
+              ]
+            }
+          ],
           "presentation": {
             "supportsTextInput": true,
             "maxOutputCount": 1
@@ -1975,23 +2083,6 @@
               "usage": "--prompt <string>"
             },
             {
-              "name": "negative_prompt",
-              "label": "Negative prompt",
-              "type": "string",
-              "required": false,
-              "description": "Negative prompt (≤2500 characters, text-to-image only)",
-              "usage": "--negative-prompt <string>"
-            },
-            {
-              "name": "image",
-              "label": "Image",
-              "type": "string",
-              "required": false,
-              "description": "Reference image (single image, URL, or local file; image generation will start upon upload)",
-              "usage": "--image <string>",
-              "widget": "image"
-            },
-            {
               "name": "image_list",
               "label": "Image list",
               "type": "array",
@@ -2035,7 +2126,8 @@
                 "2:3",
                 "21:9",
                 "auto"
-              ]
+              ],
+              "defaultValue": "auto"
             },
             {
               "name": "resolution",
@@ -2043,20 +2135,24 @@
               "type": "string",
               "required": false,
               "description": "Resolution (default 1k; 4k only for v3-omni)",
-              "usage": "--resolution <1k|2k|4k>",
+              "usage": "--resolution <1k|2k>",
               "choices": [
                 "1k",
-                "2k",
-                "4k"
-              ]
+                "2k"
+              ],
+              "defaultValue": "1k"
             },
             {
               "name": "n",
               "label": "N",
-              "type": "number",
+              "type": "integer",
               "required": false,
-              "description": "Number of generations [1, 9] (default 1; invalid when result_type=series)",
-              "usage": "--n <number>"
+              "description": "Number of generations [1, 9] (default 1)",
+              "usage": "--n <number>",
+              "minimum": 1,
+              "maximum": 9,
+              "step": 1,
+              "defaultValue": 1
             },
             {
               "name": "watermark_info",
@@ -2065,40 +2161,37 @@
               "required": false,
               "description": "Watermark Result Switch",
               "usage": "--watermark-info '{\"enabled\":…}'"
-            },
+            }
+          ],
+          "rules": [
             {
-              "name": "result_type",
-              "label": "Result type",
-              "type": "string",
-              "required": false,
-              "description": "Single Image / Image Series (default: single; series only for v3-omni)",
-              "usage": "--result-type <single|series>",
-              "choices": [
-                "single",
-                "series"
-              ]
-            },
-            {
-              "name": "series_amount",
-              "label": "Series amount",
-              "type": "string",
-              "required": false,
-              "description": "Number of images in a group: 2–9 or auto (default 4; only applies to result_type=series)",
-              "usage": "--series-amount <2|3|4|5|6|7|8|9|auto>",
-              "choices": [
-                "2",
-                "3",
-                "4",
-                "5",
-                "6",
-                "7",
-                "8",
-                "9",
-                "auto"
+              "label": "Official limit: auto requires image_list (reference images); text-to-image allows the 8 fixed ratios only",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "materials.imageCount",
+                  "operator": "eq",
+                  "value": 0
+                }
+              ],
+              "actions": [
+                {
+                  "field": "aspect_ratio",
+                  "operator": "choices",
+                  "value": [
+                    "16:9",
+                    "9:16",
+                    "1:1",
+                    "4:3",
+                    "3:4",
+                    "3:2",
+                    "2:3",
+                    "21:9"
+                  ]
+                }
               ]
             }
           ],
-          "rules": [],
           "presentation": {
             "supportsTextInput": true,
             "maxOutputCount": 1
@@ -2474,7 +2567,7 @@
               "label": "Negative prompt",
               "type": "string",
               "required": false,
-              "description": "Negative prompt (≤2500 characters, text-to-image only)",
+              "description": "Negative prompt (≤2500 characters); text-to-image only, forbidden when a reference image is attached",
               "usage": "--negative-prompt <string>"
             },
             {
@@ -2484,20 +2577,6 @@
               "required": false,
               "description": "Reference image (single image, URL, or local file; image generation will start upon upload)",
               "usage": "--image <string>",
-              "widget": "image"
-            },
-            {
-              "name": "image_list",
-              "label": "Image list",
-              "type": "array",
-              "required": false,
-              "description": "List of Reference Images (up to 10, URLs or local files)",
-              "usage": "--image-list '[\"…\",\"…\"]'",
-              "items": {
-                "name": "item",
-                "label": "Item",
-                "type": "string"
-              },
               "widget": "image"
             },
             {
@@ -2519,7 +2598,7 @@
               "type": "string",
               "required": false,
               "description": "Aspect ratio (auto only for o1 / v3-omni and image_list is provided)",
-              "usage": "--aspect-ratio <16:9|9:16|1:1|4:3|3:4|3:2|2:3|21:9|auto>",
+              "usage": "--aspect-ratio <16:9|9:16|1:1|4:3|3:4|3:2|2:3|21:9>",
               "choices": [
                 "16:9",
                 "9:16",
@@ -2528,9 +2607,9 @@
                 "3:4",
                 "3:2",
                 "2:3",
-                "21:9",
-                "auto"
-              ]
+                "21:9"
+              ],
+              "defaultValue": "16:9"
             },
             {
               "name": "resolution",
@@ -2538,20 +2617,24 @@
               "type": "string",
               "required": false,
               "description": "Resolution (default 1k; 4k only for v3-omni)",
-              "usage": "--resolution <1k|2k|4k>",
+              "usage": "--resolution <1k|2k>",
               "choices": [
                 "1k",
-                "2k",
-                "4k"
-              ]
+                "2k"
+              ],
+              "defaultValue": "1k"
             },
             {
               "name": "n",
               "label": "N",
-              "type": "number",
+              "type": "integer",
               "required": false,
-              "description": "Number of generations [1, 9] (default 1; invalid when result_type=series)",
-              "usage": "--n <number>"
+              "description": "Number of generations [1, 9] (default 1)",
+              "usage": "--n <number>",
+              "minimum": 1,
+              "maximum": 9,
+              "step": 1,
+              "defaultValue": 1
             },
             {
               "name": "watermark_info",
@@ -2560,40 +2643,27 @@
               "required": false,
               "description": "Watermark Result Switch",
               "usage": "--watermark-info '{\"enabled\":…}'"
-            },
+            }
+          ],
+          "rules": [
             {
-              "name": "result_type",
-              "label": "Result type",
-              "type": "string",
-              "required": false,
-              "description": "Single Image / Image Series (default: single; series only for v3-omni)",
-              "usage": "--result-type <single|series>",
-              "choices": [
-                "single",
-                "series"
-              ]
-            },
-            {
-              "name": "series_amount",
-              "label": "Series amount",
-              "type": "string",
-              "required": false,
-              "description": "Number of images in a group: 2–9 or auto (default 4; only applies to result_type=series)",
-              "usage": "--series-amount <2|3|4|5|6|7|8|9|auto>",
-              "choices": [
-                "2",
-                "3",
-                "4",
-                "5",
-                "6",
-                "7",
-                "8",
-                "9",
-                "auto"
+              "label": "Official limit: negative_prompt is only supported for text-to-image (no reference image)",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "materials.imageCount",
+                  "operator": "gt",
+                  "value": 0
+                }
+              ],
+              "actions": [
+                {
+                  "field": "negative_prompt",
+                  "operator": "forbidden"
+                }
               ]
             }
           ],
-          "rules": [],
           "presentation": {
             "supportsTextInput": true,
             "maxOutputCount": 1
@@ -2791,23 +2861,6 @@
               "usage": "--prompt <string>"
             },
             {
-              "name": "negative_prompt",
-              "label": "Negative prompt",
-              "type": "string",
-              "required": false,
-              "description": "Negative prompt (≤2500 characters, text-to-image only)",
-              "usage": "--negative-prompt <string>"
-            },
-            {
-              "name": "image",
-              "label": "Image",
-              "type": "string",
-              "required": false,
-              "description": "Reference image (single image, URL, or local file; image generation will start upon upload)",
-              "usage": "--image <string>",
-              "widget": "image"
-            },
-            {
               "name": "image_list",
               "label": "Image list",
               "type": "array",
@@ -2851,7 +2904,8 @@
                 "2:3",
                 "21:9",
                 "auto"
-              ]
+              ],
+              "defaultValue": "auto"
             },
             {
               "name": "resolution",
@@ -2864,15 +2918,20 @@
                 "1k",
                 "2k",
                 "4k"
-              ]
+              ],
+              "defaultValue": "1k"
             },
             {
               "name": "n",
               "label": "N",
-              "type": "number",
+              "type": "integer",
               "required": false,
-              "description": "Number of generations [1, 9] (default 1; invalid when result_type=series)",
-              "usage": "--n <number>"
+              "description": "Number of generations [1, 9] (default 1)",
+              "usage": "--n <number>",
+              "minimum": 1,
+              "maximum": 9,
+              "step": 1,
+              "defaultValue": 1
             },
             {
               "name": "watermark_info",
@@ -2892,7 +2951,8 @@
               "choices": [
                 "single",
                 "series"
-              ]
+              ],
+              "defaultValue": "single"
             },
             {
               "name": "series_amount",
@@ -2911,10 +2971,73 @@
                 "8",
                 "9",
                 "auto"
+              ],
+              "defaultValue": "4"
+            }
+          ],
+          "rules": [
+            {
+              "label": "Official limit: auto requires image_list (reference images); text-to-image allows the 8 fixed ratios only",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "materials.imageCount",
+                  "operator": "eq",
+                  "value": 0
+                }
+              ],
+              "actions": [
+                {
+                  "field": "aspect_ratio",
+                  "operator": "choices",
+                  "value": [
+                    "16:9",
+                    "9:16",
+                    "1:1",
+                    "4:3",
+                    "3:4",
+                    "3:2",
+                    "2:3",
+                    "21:9"
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Official limit: series_amount only applies when result_type=series",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "result_type",
+                  "operator": "eq",
+                  "value": "single"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "series_amount",
+                  "operator": "forbidden"
+                }
+              ]
+            },
+            {
+              "label": "Official limit: n is ignored when result_type=series",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "result_type",
+                  "operator": "eq",
+                  "value": "series"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "n",
+                  "operator": "forbidden"
+                }
               ]
             }
           ],
-          "rules": [],
           "presentation": {
             "supportsTextInput": true,
             "maxOutputCount": 1
@@ -3663,8 +3786,75 @@
               "label": "Settings",
               "type": "object",
               "required": false,
-              "description": "Output settings (default: single / 2k / auto)",
-              "usage": "--settings '{\"result_type\":…,\"n\":…,\"series_amount\":…,\"resolution\":…,\"aspect_ratio\":…}'"
+              "description": "Output settings (defaults: single / 2k / auto)",
+              "usage": "--settings '{\"result_type\":…,\"n\":…,\"series_amount\":…,\"resolution\":…,\"aspect_ratio\":…}'",
+              "properties": [
+                {
+                  "name": "result_type",
+                  "label": "result_type",
+                  "type": "string",
+                  "choices": [
+                    "single",
+                    "series"
+                  ],
+                  "defaultValue": "single"
+                },
+                {
+                  "name": "n",
+                  "label": "n",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9,
+                  "step": 1,
+                  "defaultValue": 1
+                },
+                {
+                  "name": "series_amount",
+                  "label": "series_amount",
+                  "type": "string",
+                  "choices": [
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "auto"
+                  ],
+                  "defaultValue": "4"
+                },
+                {
+                  "name": "resolution",
+                  "label": "resolution",
+                  "type": "string",
+                  "choices": [
+                    "2k",
+                    "4k",
+                    "8k"
+                  ],
+                  "defaultValue": "2k"
+                },
+                {
+                  "name": "aspect_ratio",
+                  "label": "aspect_ratio",
+                  "type": "string",
+                  "choices": [
+                    "16:9",
+                    "9:16",
+                    "1:1",
+                    "4:3",
+                    "3:4",
+                    "3:2",
+                    "2:3",
+                    "21:9",
+                    "auto"
+                  ],
+                  "defaultValue": "auto"
+                }
+              ]
             },
             {
               "name": "options",
@@ -3675,7 +3865,42 @@
               "usage": "--options '{\"watermark_info\":{\"enabled\":…}}'"
             }
           ],
-          "rules": [],
+          "rules": [
+            {
+              "label": "Official limit: n is ignored when result_type=series",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "settings.result_type",
+                  "operator": "eq",
+                  "value": "series"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "settings.n",
+                  "operator": "forbidden"
+                }
+              ]
+            },
+            {
+              "label": "Official limit: series_amount only applies when result_type=series",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "settings.result_type",
+                  "operator": "eq",
+                  "value": "single"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "settings.series_amount",
+                  "operator": "forbidden"
+                }
+              ]
+            }
+          ],
           "presentation": {
             "supportsTextInput": true,
             "maxOutputCount": 1
@@ -3880,7 +4105,40 @@
               "type": "object",
               "required": true,
               "description": "Output settings (Select \"E-commerce Product Page\" or \"Web Design\" for the skill)",
-              "usage": "--settings '{\"skill\":…,\"length\":…,\"resolution\":…}'"
+              "usage": "--settings '{\"skill\":…,\"length\":…,\"resolution\":…}'",
+              "properties": [
+                {
+                  "name": "skill",
+                  "label": "skill",
+                  "type": "string",
+                  "required": true,
+                  "choices": [
+                    "ecommerce",
+                    "webpage"
+                  ]
+                },
+                {
+                  "name": "length",
+                  "label": "length",
+                  "type": "string",
+                  "choices": [
+                    "short",
+                    "medium",
+                    "long"
+                  ],
+                  "defaultValue": "medium"
+                },
+                {
+                  "name": "resolution",
+                  "label": "resolution",
+                  "type": "string",
+                  "choices": [
+                    "1k",
+                    "2k"
+                  ],
+                  "defaultValue": "1k"
+                }
+              ]
             },
             {
               "name": "options",
@@ -3891,7 +4149,25 @@
               "usage": "--options '{\"watermark_info\":{\"enabled\":…}}'"
             }
           ],
-          "rules": [],
+          "rules": [
+            {
+              "label": "Official limit: settings.length only applies when settings.skill=ecommerce",
+              "match": "all",
+              "conditions": [
+                {
+                  "field": "settings.skill",
+                  "operator": "eq",
+                  "value": "webpage"
+                }
+              ],
+              "actions": [
+                {
+                  "field": "settings.length",
+                  "operator": "forbidden"
+                }
+              ]
+            }
+          ],
           "presentation": {
             "supportsTextInput": true,
             "maxOutputCount": 1

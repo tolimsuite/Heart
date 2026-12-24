@@ -29,6 +29,25 @@ class PromptValidationError(Exception):
         super().__init__(f"prompt validation failed: {detail}")
 
 
+def material_references(references: list[Any] | None) -> list[Any]:
+    """Return input references that constrain model capabilities.
+
+    Memory annotations are injected into ``PromptSchema.references`` so the
+    harness can render recalled context, but they are not image/video inputs
+    and must not require a model to support reference-media capabilities.
+    """
+    material: list[Any] = []
+    for reference in references or []:
+        if isinstance(reference, dict):
+            reference_type = str(
+                reference.get("type") or reference.get("kind") or ""
+            ).strip().casefold()
+            if reference_type == "memory":
+                continue
+        material.append(reference)
+    return material
+
+
 class PromptValidator:
     """Pre-provider validation of harness output against the product profile."""
 
@@ -174,7 +193,7 @@ class PromptValidator:
                 passed=False,
                 message="audio requested but selected harness capabilities do not support audio",
             )
-        if capabilities.get("supports_reference_image") is False and schema.references:
+        if capabilities.get("supports_reference_image") is False and material_references(schema.references):
             self._record(
                 checks,
                 errors,

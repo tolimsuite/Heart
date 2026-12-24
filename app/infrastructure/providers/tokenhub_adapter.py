@@ -21,6 +21,7 @@ from app.infrastructure.providers.registry_adapter import RegistryProviderAdapte
 
 _SUCCESS_STATUSES = {
     "success",
+    "succeed",
     "succeeded",
     "successful",
     "complete",
@@ -762,6 +763,14 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                         if url not in urls:
                             urls.append(url)
                 return urls or None
+            if name == "images" and tokenhub_api == "wand/vidu/start-end-to-video":
+                explicit = _media_urls(lookup("images"))
+                if len(explicit) >= 2:
+                    return explicit
+                first = first_frame_url()
+                last = last_frame_url()
+                if first and last and first != last:
+                    return [first, last]
             if name == "videos" and tokenhub_api == "wand/vidu/reference-to-video":
                 if normalized_vidu_subjects(lookup("subjects")) is not None:
                     return None

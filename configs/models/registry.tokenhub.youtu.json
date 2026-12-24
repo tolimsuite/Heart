@@ -280,6 +280,9 @@
                   "id": "{task_id}"
                 },
                 "supportsReferenceAudio": true,
+                "referenceAudioRequiresGeneratedAudio": false,
+                "referenceAudioRequired": true,
+                "referenceAudioMaxFileSizeMb": 10,
                 "maxReferenceAudios": 1,
                 "referenceAudioMinDurationSeconds": 2,
                 "referenceAudioMaxDurationSeconds": 60,

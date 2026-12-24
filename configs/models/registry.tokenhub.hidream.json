@@ -322,7 +322,9 @@
               "capability": {
                 "tokenhubApi": "wand/hidream-image/images/edits",
                 "kind": "image",
-                "sync": true
+                "sync": true,
+                "minReferenceImages": 1,
+                "maxReferenceImages": 6
               },
               "presentation": {},
               "fixedParameters": {},

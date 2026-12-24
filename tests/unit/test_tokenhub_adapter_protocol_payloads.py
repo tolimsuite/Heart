@@ -10,7 +10,7 @@ import pytest
 from app.core.config.settings import Settings
 from app.domain.models.provider import ProviderRequest
 from app.infrastructure.providers.model_registry import load_model_registry
-from app.infrastructure.providers.tokenhub_adapter import TokenHubProviderAdapter
+from app.infrastructure.providers.tokenhub_adapter import TokenHubProviderAdapter, _SUCCESS_STATUSES
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -546,3 +546,9 @@ def test_every_official_tokenhub_binding_maps_every_declared_parameter(registry)
                     sorted(missing),
                 )
     assert checked > 0
+
+
+def test_official_kling_succeed_status_is_terminal_success():
+    # Official TokenHub Kling image guide uses task_status=succeed (not succeeded).
+    # https://cloud.tencent.com/document/product/1823/138803 (updated 2026-12-01)
+    assert "succeed" in _SUCCESS_STATUSES

@@ -5051,7 +5051,9 @@
               "capability": {
                 "tokenhubApi": "wand/minimax-image/edits",
                 "kind": "image",
-                "sync": true
+                "sync": true,
+                "minReferenceImages": 1,
+                "maxReferenceImages": 16
               },
               "presentation": {},
               "fixedParameters": {},
@@ -5593,7 +5595,9 @@
               "capability": {
                 "tokenhubApi": "wand/minimax-image/edits",
                 "kind": "image",
-                "sync": true
+                "sync": true,
+                "minReferenceImages": 1,
+                "maxReferenceImages": 16
               },
               "presentation": {},
               "fixedParameters": {},

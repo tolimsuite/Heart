@@ -1297,7 +1297,7 @@
               "label": "Prompt",
               "type": "string",
               "required": true,
-              "description": "Text prompt (≤8192 characters)",
+              "description": "Text prompt (≤32000 characters)",
               "usage": "--prompt <string>"
             },
             {
@@ -1387,7 +1387,9 @@
                 "tokenhubApi": "wand/vega-images/generations",
                 "kind": "image",
                 "sync": false,
-                "taskQueryMethod": "GET"
+                "taskQueryMethod": "GET",
+                "maxReferenceImages": 10,
+                "maxPromptCharacters": 32000
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1544,7 +1546,7 @@
               "label": "Prompt",
               "type": "string",
               "required": true,
-              "description": "Text prompt (≤8192 characters)",
+              "description": "Text prompt (≤32000 characters)",
               "usage": "--prompt <string>"
             },
             {
@@ -1634,7 +1636,9 @@
                 "tokenhubApi": "wand/vega-images/generations",
                 "kind": "image",
                 "sync": false,
-                "taskQueryMethod": "GET"
+                "taskQueryMethod": "GET",
+                "maxReferenceImages": 10,
+                "maxPromptCharacters": 32000
               },
               "presentation": {},
               "fixedParameters": {},
@@ -1791,7 +1795,7 @@
               "label": "Prompt",
               "type": "string",
               "required": true,
-              "description": "Text prompt (≤8192 characters)",
+              "description": "Text prompt (≤32000 characters)",
               "usage": "--prompt <string>"
             },
             {
@@ -1881,7 +1885,9 @@
                 "tokenhubApi": "wand/vega-images/generations",
                 "kind": "image",
                 "sync": false,
-                "taskQueryMethod": "GET"
+                "taskQueryMethod": "GET",
+                "maxReferenceImages": 10,
+                "maxPromptCharacters": 32000
               },
               "presentation": {},
               "fixedParameters": {},
@@ -2414,7 +2420,7 @@
               "label": "Prompt",
               "type": "string",
               "required": true,
-              "description": "Text prompt (≤8192 characters)",
+              "description": "Text prompt (≤32000 characters)",
               "usage": "--prompt <string>"
             },
             {
@@ -2504,7 +2510,9 @@
                 "tokenhubApi": "wand/vega-images/generations",
                 "kind": "image",
                 "sync": false,
-                "taskQueryMethod": "GET"
+                "taskQueryMethod": "GET",
+                "maxReferenceImages": 10,
+                "maxPromptCharacters": 32000
               },
               "presentation": {},
               "fixedParameters": {},

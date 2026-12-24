@@ -269,6 +269,25 @@ def test_vidu_plain_string_subjects_fall_back_to_official_images_mode(registry):
     assert "subjects" not in body
 
 
+def test_vidu_start_end_sends_distinct_first_and_last_frames_in_official_images_array(registry):
+    entry = _entry(registry, "vidu-video-q3-pro")
+    path, body = _submit(
+        registry,
+        entry,
+        "wand_vidu_start_end_to_video",
+        "two distinct frames",
+        parameters={
+            "prompt": "two distinct frames",
+            "imageUrl": REF_A,
+            "options": {"lastFrameImageUrl": REF_B, "duration": 5, "resolution": "540p"},
+        },
+    )
+    assert path == "/v1/wand/vidu/start-end-to-video"
+    assert body["images"] == [REF_A, REF_B]
+    assert body["duration"] == 5
+    assert body["resolution"] == "540p"
+
+
 def test_kling_mixed_vendor_options_are_extracted_by_official_whitelist(registry):
     entry = _entry(registry, "kling-video-v4")
     _path, body = _submit(
