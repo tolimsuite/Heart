@@ -159,6 +159,8 @@ class BrainIdOidcService:
                 status_code=502,
             )
         try:
+            # BrainID app-scoped OIDC accepts client_secret_basic (HTTP Basic);
+            # its token endpoint rejects client_secret_post with 401 invalid_client.
             token_response = httpx.post(
                 token_endpoint,
                 data={
@@ -166,8 +168,11 @@ class BrainIdOidcService:
                     "code": code,
                     "redirect_uri": redirect_uri,
                     "client_id": self.settings.brainid_oidc_client_id,
-                    "client_secret": self.settings.brainid_oidc_client_secret,
                 },
+                auth=(
+                    str(self.settings.brainid_oidc_client_id or ""),
+                    str(self.settings.brainid_oidc_client_secret or ""),
+                ),
                 timeout=10.0,
             )
             token_response.raise_for_status()
