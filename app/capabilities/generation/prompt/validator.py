@@ -48,6 +48,37 @@ def material_references(references: list[Any] | None) -> list[Any]:
     return material
 
 
+def audio_track_capability_applies(profile: Any) -> bool:
+    """Return whether ``supports_audio`` gates a prompt's audio intent.
+
+    The model-registry ``supports_audio`` flag describes a video output's
+    optional audio track. It is not an output-modality flag: audio products
+    (TTS/music/ASR), text, image and 3D products report it as false because
+    an audio track is not applicable to them. Prompt wording about sound is
+    content for those products and must not be rejected as an unsupported
+    audio-track request. Only video harness products use this capability
+    gate; unknown/legacy products keep the previous behaviour.
+    """
+
+    capabilities = getattr(profile, "capabilities", None)
+    if isinstance(capabilities, dict):
+        modalities = capabilities.get("output_modalities")
+        if isinstance(modalities, (list, tuple, set)):
+            normalized = {
+                str(item).strip().casefold()
+                for item in modalities
+                if item is not None and str(item).strip()
+            }
+            if normalized:
+                return "video" in normalized
+    product = str(getattr(profile, "product", "") or "").strip().casefold()
+    if product.endswith(".video"):
+        return True
+    if product.endswith((".audio", ".text", ".image", ".embedding", ".3d")):
+        return False
+    return True
+
+
 class PromptValidator:
     """Pre-provider validation of harness output against the product profile."""
 
@@ -196,7 +227,11 @@ class PromptValidator:
         audio_requested = bool(
             isinstance(schema.audio, dict) and schema.audio.get("enabled")
         )
-        if capabilities.get("supports_audio") is False and audio_requested:
+        if (
+            capabilities.get("supports_audio") is False
+            and audio_requested
+            and audio_track_capability_applies(profile)
+        ):
             self._record(
                 checks,
                 errors,

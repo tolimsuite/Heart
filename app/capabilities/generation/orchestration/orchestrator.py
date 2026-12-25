@@ -27,6 +27,7 @@ from app.capabilities.generation.prompt.parser import PromptParser, PromptSchema
 from app.capabilities.generation.prompt.validator import (
     PromptValidationError,
     PromptValidator,
+    audio_track_capability_applies,
     material_references,
 )
 from app.capabilities.governance.compliance.guards import PromptInjectionGuard
@@ -523,7 +524,14 @@ class GenerationOrchestrator:
             duration_ms=getattr(enhanced, "duration_ms", None),
             resolution=str(resolution) if resolution else None,
             aspect_ratio=getattr(enhanced, "aspect_ratio", None),
-            requires_audio=bool(isinstance(audio, dict) and audio.get("enabled")),
+            # Only a video product's ``supports_audio`` describes an audio
+            # track. Audio/TTS/music products report it as false because their
+            # output *is* audio; prompt wording about sound is content there.
+            requires_audio=bool(
+                isinstance(audio, dict)
+                and audio.get("enabled")
+                and audio_track_capability_applies(profile)
+            ),
             requires_reference_image=bool(
                 material_references(getattr(enhanced, "references", None))
             ),
