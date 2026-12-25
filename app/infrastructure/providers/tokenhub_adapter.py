@@ -386,14 +386,21 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
         managed_options = kling_video_api or kling_image_api or tokenhub_api == "wand/vega-videos/tasks"
 
         def lookup(*names: str) -> Any:
-            for name in names:
-                direct = _lookup_sources(name, sources)
-                if direct is not None:
-                    return direct
-            for name in names:
-                nested = _lookup_options(name, sources)
-                if nested is not None:
-                    return nested
+            # Explicit RightHand capability parameters outrank prompt-derived
+            # harness params (parsed/default aspect ratio, selected default
+            # resolution, prompt audio intent, ...). Within one tier the
+            # top-level field outranks the nested options bag. This applies
+            # to every lookup (ratio/aspect_ratio, duration, resolution,
+            # negative_prompt, audio/generate_audio_switch, quality, ...).
+            for source in (extra, params):
+                for name in names:
+                    direct = _lookup_sources(name, [source])
+                    if direct is not None:
+                        return direct
+                for name in names:
+                    nested = _lookup_options(name, [source])
+                    if nested is not None:
+                        return nested
             return None
 
         def urls_for(*names: str) -> list[str]:
@@ -678,7 +685,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 containers.append(params["options"])
             if isinstance(extra.get("options"), dict):
                 containers.append(extra["options"])
-            nested = _lookup_options("options", sources)
+            nested = _lookup_options("options", [extra, params])
             for container in containers:
                 for key, value in container.items():
                     if key in allowed and value is not None:
@@ -854,7 +861,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 if direct is not None:
                     return direct
             if name == "text":
-                return _str_value(extra.get("ttsText")) or prompt
+                return _str_value(lookup("ttsText")) or prompt
             if name == "lyrics":
                 return prompt
             if name == "preview_text":
