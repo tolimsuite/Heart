@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from urllib.parse import parse_qsl
+
 from fastapi import Request
 
 from app.capabilities.governance.security.context import (
@@ -24,3 +26,16 @@ def get_identity(request: Request) -> RequestIdentity:
         auth_method="local",
         is_default_local=True,
     )
+
+
+def get_original_query_value(request: Request, name: str) -> str | None:
+    state = request.scope.get("state")
+    raw = state.get("original_query_string") if isinstance(state, dict) else None
+    if not raw:
+        return None
+    for key, value in parse_qsl(
+        raw.decode("latin-1"), keep_blank_values=True
+    ):
+        if key == name and str(value).strip():
+            return str(value).strip()
+    return None

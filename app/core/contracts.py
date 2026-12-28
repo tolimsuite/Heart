@@ -4,6 +4,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.domain.models.model_registry import ModelEntry
+
 
 # Transport-level guardrail only. The authoritative per-model prompt limit is
 # the selected capability binding's ``maxPromptCharacters`` (validated by the
@@ -311,3 +313,102 @@ class AdminArtifactReconcileRequest(BaseModel):
 class AdminProviderCredentialUpsert(BaseModel):
     provider: str = Field(min_length=1, max_length=64)
     secret_reference: str = Field(min_length=4, max_length=512)
+
+
+class ModelRegistryUpdateRequest(BaseModel):
+    expected_revision: int = Field(ge=0)
+    model: ModelEntry
+
+
+class ModelRegistryStatusRequest(BaseModel):
+    status: str = Field(min_length=1, max_length=32)
+    expected_revision: int | None = Field(default=None, ge=0)
+
+
+class ModelRegistryEntrySummary(BaseModel):
+    route_key: str
+    provider: str
+    vendor: str | None = None
+    model_name: str
+    display_name: str | None = None
+    modality: str | None = None
+    task: str | None = None
+    status: str
+    enabled: bool
+    revision: int
+    source: str
+    capability_count: int
+    updated_by: str | None = None
+    updated_at: str | None = None
+
+
+class ModelRegistryListResponse(BaseModel):
+    items: list[ModelRegistryEntrySummary]
+    count: int
+    total: int
+    page: int
+    page_size: int
+    pages: int
+
+
+class ModelRegistryDetailResponse(BaseModel):
+    model: ModelEntry
+    route_key: str
+    revision: int
+    source: str
+    enabled: bool
+    overridden: bool
+    created_by: str | None = None
+    updated_by: str | None = None
+    created_at: str | None = None
+    updated_at: str | None = None
+
+
+class ModelRegistryValidationIssue(BaseModel):
+    path: str
+    message: str
+    code: str
+
+
+class ModelRegistryValidationResponse(BaseModel):
+    valid: bool
+    mode: str
+    normalized: ModelEntry | None = None
+    errors: list[ModelRegistryValidationIssue] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class ModelRegistryReloadResponse(BaseModel):
+    reloaded: bool
+    registry_version: str
+    base_count: int
+    override_count: int
+    effective_count: int
+    source: str
+    degraded: bool
+    refreshed_at: str
+
+
+class ModelRegistryDeleteResponse(BaseModel):
+    deleted: bool
+    route_key: str
+    previous_revision: int
+    reverted_to: str
+
+
+class ModelRegistryAuditItem(BaseModel):
+    id: str
+    created_at: str
+    actor: str
+    action: str
+    route_key: str | None = None
+    revision: int | None = None
+    detail: dict[str, Any] = Field(default_factory=dict)
+
+
+class ModelRegistryAuditListResponse(BaseModel):
+    items: list[ModelRegistryAuditItem]
+    total: int
+    page: int
+    page_size: int
+    count: int

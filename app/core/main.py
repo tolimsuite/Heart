@@ -3,6 +3,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
@@ -95,6 +96,45 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(GatewayError)
     async def gateway_exception_handler(_: Request, exc: GatewayError):
         return JSONResponse(status_code=exc.status_code, content=exc.to_dict())
+
+    @app.exception_handler(RequestValidationError)
+    async def request_validation_exception_handler(
+        _: Request, exc: RequestValidationError
+    ):
+        errors = []
+        for error in exc.errors():
+            path = ".".join(
+                str(part)
+                for part in error.get("loc", ())
+                if str(part) not in {"body", "query", "path"}
+            )
+            if not path:
+                path = "body"
+            message = str(error.get("msg") or "invalid value")
+            if message.startswith("Value error, "):
+                message = message[len("Value error, ") :]
+            errors.append(
+                {
+                    "path": path,
+                    "message": message,
+                    "code": str(error.get("type") or "invalid"),
+                }
+            )
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": {
+                    "code": "validation_error",
+                    "message": "request validation failed",
+                    "details": {
+                        "valid": False,
+                        "mode": "request",
+                        "errors": errors,
+                        "error_count": len(errors),
+                    },
+                }
+            },
+        )
 
     @app.get("/health")
     def health():

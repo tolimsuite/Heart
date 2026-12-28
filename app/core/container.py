@@ -54,6 +54,7 @@ from app.capabilities.governance.admin.provider_credentials import (
     ProviderCredentialResolver,
     ProviderCredentialService,
 )
+from app.capabilities.governance.admin.model_registry import ModelRegistryAdminService
 from app.capabilities.governance.events.bus import EventBusService
 from app.capabilities.governance.events.outbox import OutboxService, OutboxWorker
 from app.capabilities.governance.scheduler import SchedulerService, SchedulerWorker
@@ -74,7 +75,7 @@ from app.capabilities.generation.routing.quota import QuotaService
 from app.capabilities.generation.routing.router import DefaultModelRouter
 from app.infrastructure.providers.doubao_adapter import DoubaoProviderAdapter
 from app.infrastructure.providers.mock_provider import MockProvider
-from app.infrastructure.providers.model_registry import load_model_registry
+from app.infrastructure.providers.model_registry_store import ModelRegistryStore
 from app.infrastructure.providers.registry import ProviderRegistry
 from app.infrastructure.providers.registry_adapter import RegistryProviderAdapter
 from app.infrastructure.providers.tokenhub_adapter import TokenHubProviderAdapter
@@ -115,6 +116,7 @@ class Container:
     timeline_adapter: Any
     reranker: Any
     model_registry: Any
+    model_registry_admin: Any
     model_router: Any
     circuit_breaker: CircuitBreaker
     quota_service: QuotaService
@@ -522,26 +524,41 @@ def build_container(settings: Settings) -> Container:
         ]
     )
 
-    model_registry = load_model_registry(settings, backend_status)
+    model_registry = ModelRegistryStore(
+        settings,
+        db,
+        backend_status,
+        refresh_interval_seconds=settings.model_registry_refresh_seconds,
+    )
+
+    def _build_registry_adapter(provider_name: str) -> Any:
+        adapter_cls = (
+            TokenHubProviderAdapter
+            if provider_name.casefold() == "tencent"
+            else RegistryProviderAdapter
+        )
+        return adapter_cls(
+            provider_name,
+            model_registry,
+            settings,
+            credential_resolver=provider_credential_resolver.resolve,
+        )
+
     known_providers = {
         str(item.get("resolved_name") or "").casefold()
         for item in provider_registry.list_descriptors()
     }
     for provider_name in sorted({entry.provider for entry in model_registry.models}):
         if provider_name.casefold() not in known_providers:
-            adapter_cls = (
-                TokenHubProviderAdapter
-                if provider_name.casefold() == "tencent"
-                else RegistryProviderAdapter
-            )
-            provider_registry.register(
-                adapter_cls(
-                    provider_name,
-                    model_registry,
-                    settings,
-                    credential_resolver=provider_credential_resolver.resolve,
-                )
-            )
+            provider_registry.register(_build_registry_adapter(provider_name))
+    model_registry_admin = ModelRegistryAdminService(
+        db,
+        model_registry,
+        audit=audit,
+        harness_admin=harness_admin,
+        provider_registry=provider_registry,
+        adapter_factory=_build_registry_adapter,
+    )
     backend_status.register(
         "model_routing",
         requested=(
@@ -928,6 +945,7 @@ def build_container(settings: Settings) -> Container:
         timeline_adapter=timeline_adapter,
         reranker=reranker,
         model_registry=model_registry,
+        model_registry_admin=model_registry_admin,
         model_router=model_router,
         circuit_breaker=circuit_breaker,
         quota_service=quota_service,

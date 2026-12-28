@@ -5,6 +5,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+from app.infrastructure.persistence.postgres import build_postgres_schema_sql
+
 
 ROOT = Path(__file__).resolve().parents[2]
 _SPEC = importlib.util.spec_from_file_location(
@@ -20,10 +22,11 @@ def test_sqlite_and_postgres_migrations_have_parity() -> None:
     postgres = parity.postgres_schema(ROOT / "migrations")
     result = parity.compare_schemas(sqlite, postgres)
     assert result["ok"] is True, json.dumps(result, ensure_ascii=False)
-    assert result["sqlite_table_count"] == 54
-    assert result["postgres_table_count"] == 55
-    assert result["sqlite_index_count"] == 45
-    assert result["postgres_index_count"] == 45
+    # 025/026 add the version log, state table, integer revision log and their indexes.
+    assert result["sqlite_table_count"] == 58
+    assert result["postgres_table_count"] == 59
+    assert result["sqlite_index_count"] == 48
+    assert result["postgres_index_count"] == 48
     assert result["column_differences"] == []
     assert result["index_differences"] == []
     assert {item["name"] for item in result["allowed_dialect_differences"]} == {
@@ -69,3 +72,24 @@ def test_schema_parity_cli_returns_zero_for_current_tree(capsys) -> None:
     payload = json.loads(capsys.readouterr().out)
     assert payload["ok"] is True
     assert payload["allowed_dialect_differences"]
+
+
+def test_model_registry_override_payload_is_jsonb_only() -> None:
+    sql = build_postgres_schema_sql()
+    assert sql.count("payload_json JSONB NOT NULL") == 1
+    assert "CREATE TABLE IF NOT EXISTS model_registry_override" in sql
+    migration = (
+        ROOT / "migrations" / "024_model_registry_admin.sql"
+    ).read_text(encoding="utf-8")
+    assert "payload_json JSONB NOT NULL" in migration
+    assert migration.count("payload_json JSONB NOT NULL") == 1
+
+
+def test_model_registry_change_revision_is_autoincrement_in_both_dialects() -> None:
+    sql = build_postgres_schema_sql()
+    assert "CREATE TABLE IF NOT EXISTS model_registry_change" in sql
+    assert "revision BIGSERIAL PRIMARY KEY" in sql
+    migration = (
+        ROOT / "migrations" / "026_model_registry_change.sql"
+    ).read_text(encoding="utf-8")
+    assert "revision BIGSERIAL PRIMARY KEY" in migration
