@@ -211,6 +211,7 @@ class ModelRegistry(BaseModel):
     source: str = "builtin"
     degraded: bool = False
     degradation_reason: str | None = None
+    updated_at: str | None = None
 
     def active_models(self) -> list[ModelEntry]:
         return [
