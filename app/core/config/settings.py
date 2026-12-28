@@ -152,6 +152,7 @@ class Settings:
     model_routing_enabled: bool = False
     model_routing_strategy: str = "quality"
     model_registry_path: str | None = None
+    model_registry_refresh_seconds: float = 2.0
     model_fallback_chain: str = ""
     circuit_breaker_enabled: bool = False
     circuit_breaker_failure_threshold: int = 3
@@ -444,6 +445,9 @@ def get_settings() -> Settings:
             "MEMORY_GATEWAY_MODEL_ROUTING_STRATEGY", "quality"
         ),
         model_registry_path=os.getenv("MEMORY_GATEWAY_MODEL_REGISTRY_PATH"),
+        model_registry_refresh_seconds=max(
+            0.0, _env_float("MEMORY_GATEWAY_MODEL_REGISTRY_REFRESH_SECONDS", 2.0)
+        ),
         model_fallback_chain=os.getenv("MEMORY_GATEWAY_MODEL_FALLBACK_CHAIN", ""),
         circuit_breaker_enabled=_env_bool(
             "MEMORY_GATEWAY_CIRCUIT_BREAKER_ENABLED", False

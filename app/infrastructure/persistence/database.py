@@ -912,6 +912,54 @@ CREATE TABLE IF NOT EXISTS provider_credential (
 CREATE INDEX IF NOT EXISTS idx_provider_credential_provider
     ON provider_credential(provider, status);
 
+CREATE TABLE IF NOT EXISTS model_registry_override (
+    route_key TEXT PRIMARY KEY,
+    payload_json TEXT NOT NULL,
+    revision INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'active',
+    enabled INTEGER NOT NULL DEFAULT 1,
+    source TEXT NOT NULL DEFAULT 'admin',
+    created_by TEXT,
+    updated_by TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_model_registry_override_status
+    ON model_registry_override(status, enabled);
+
+CREATE TABLE IF NOT EXISTS model_registry_change_log (
+    seq INTEGER PRIMARY KEY,
+    version TEXT NOT NULL,
+    previous_version TEXT,
+    route_key TEXT NOT NULL DEFAULT '',
+    change TEXT NOT NULL,
+    changed_at TEXT NOT NULL,
+    reason TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_model_registry_change_log_version
+    ON model_registry_change_log(version, seq);
+
+CREATE TABLE IF NOT EXISTS model_registry_change_state (
+    route_key TEXT PRIMARY KEY,
+    digest TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS model_registry_change (
+    revision INTEGER PRIMARY KEY AUTOINCREMENT,
+    route_key TEXT NOT NULL,
+    change_type TEXT NOT NULL,
+    previous_revision INTEGER NOT NULL DEFAULT 0,
+    changed_at TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    source TEXT NOT NULL,
+    detail_json TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE INDEX IF NOT EXISTS idx_model_registry_change_route_revision
+    ON model_registry_change(route_key, revision);
+
 CREATE INDEX IF NOT EXISTS idx_harness_profile_product_status
     ON product_harness_profile(product, status);
 CREATE INDEX IF NOT EXISTS idx_memory_item_temporal
@@ -1127,6 +1175,16 @@ class Database:
         with self.connection() as own:
             cursor = own.execute(sql, params)
             return int(cursor.lastrowid or 0)
+
+    def execute_rowcount(
+        self, sql: str, params: Sequence[Any] = (), *, conn: sqlite3.Connection | None = None
+    ) -> int:
+        if conn is not None:
+            cursor = conn.execute(sql, params)
+            return int(cursor.rowcount if cursor.rowcount is not None else 0)
+        with self.connection() as own:
+            cursor = own.execute(sql, params)
+            return int(cursor.rowcount if cursor.rowcount is not None else 0)
 
     def executemany(self, sql: str, rows: Sequence[Sequence[Any]]) -> None:
         with self.connection() as conn:

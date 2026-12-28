@@ -67,7 +67,15 @@ class RegistryProviderAdapter(ProviderAdapter):
 
     def _is_configured(self) -> bool:
         if self._credential_resolver is not None:
-            return any(self._environment_value(name) for name in self._credential_envs)
+            names = {
+                entry.upstream.api_key_env
+                for entry in getattr(self.registry, "models", [])
+                if entry.provider.casefold() == self.provider_name.casefold()
+                and entry.upstream is not None
+                and entry.upstream.api_key_env
+            }
+            names.update(self._credential_envs)
+            return any(self._environment_value(name) for name in names)
         return self._configured_fallback
 
     @property
@@ -89,6 +97,11 @@ class RegistryProviderAdapter(ProviderAdapter):
         self._health_fallback = str(value or "healthy")
 
     def _entry(self, model: str) -> ModelEntry | None:
+        finder = getattr(self.registry, "find_provider_model", None)
+        if callable(finder):
+            entry = finder(self.provider_name, model)
+            if entry is not None:
+                return entry
         for entry in self._entries:
             if entry.model_name == model:
                 return entry

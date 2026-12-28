@@ -20,7 +20,7 @@
 - 默认 `MEMORY_GATEWAY_PROFILE=local`、`MEMORY_GATEWAY_DB_URL=`（空）：使用 SQLite，`init_schema()` 自动创建全量表/索引；已有 SQLite 文件通过可重复的 `CREATE TABLE IF NOT EXISTS` 与 `_ensure_columns` 兼容补列。
 - SQLite 为本地开发/测试路径；生产持久化与 pgvector 见下文。
 
-## PostgreSQL 迁移清单（001–023）
+## PostgreSQL 迁移清单（001–026）
 
 所有迁移均只做加法、使用 `IF NOT EXISTS` / 可重复执行；新增列可空或带非空默认值，不改名/不删除既有必需列。执行前备份；回滚只针对本次新增对象（或恢复备份），不得回滚 V1 既有数据。
 
@@ -49,6 +49,9 @@
 | 021 | `021_alert_notification.sql` | 新增 `alert_notification` 表，持久化告警指纹、通知状态、重试次数/退避时间与最近错误，用于冷却和恢复通知。 | 迁移执行器；SQLite 自动建表。 |
 | 022 | `022_circuit_breaker_state.sql` | 新增 `circuit_breaker_state` 表（breaker_key 主键、状态、失败/成功计数、打开/最近失败/成功时间戳与原因），供多实例共享熔断状态。 | 迁移执行器；SQLite 自动建表；仅 `MEMORY_GATEWAY_CIRCUIT_BREAKER_SHARED_STATE=true` 时读写。 |
 | 023 | `023_generation_pending.sql` | 新增 `generation_pending` 表（task_id 主键、tenant_id、provider、provider_task_id、state_json、callback_event_id、poll_attempts、时间戳）及 `(provider,provider_task_id)` 索引，保存延迟轮询的续跑上下文，供回调唤醒与丢失回调后的轮询补偿使用。 | 迁移执行器；SQLite 自动建表；durable 任务引擎的异步 Provider 生成路径使用。 |
+| 024 | `024_model_registry_admin.sql` | 新增 `model_registry_override` 表（route_key 主键、payload JSONB、revision、status、enabled、source、created_by/updated_by、created_at/updated_at）及 `(status,enabled)` 索引，保存管理端模型注册表覆盖记录；configs/models 文件基线不被改写。 | 迁移执行器；SQLite 自动建表；admin 模型注册表写接口使用。 |
+| 025 | `025_model_registry_change_log.sql` | 新增 `model_registry_change_log`（seq 主键、version、previous_version、route_key、change、changed_at、reason）与 `(version,seq)` 索引，以及 `model_registry_change_state`（route_key 主键、digest）；保存模型注册表版本变更日志（含 removed tombstone）与最后记录状态摘要，供 `GET /api/v1/models/registry?since=<version>` 增量同步。 | 迁移执行器；SQLite 自动建表；`ModelRegistryStore` 每次 reload/刷新写日志与 state；不修改既有表数据。 |
+| 026 | `026_model_registry_change.sql` | 新增 `model_registry_change`（revision 自增主键、route_key、change_type、previous_revision、changed_at、actor、source、detail_json）与 `(route_key,revision)` 索引；保存整数 `registry_revision` 兼容层的管理端与 reload 变更日志。 | 迁移执行器；SQLite 自动建表；`ModelRegistryStore` 写入；不修改既有表数据。 |
 
 ### 011 回滚
 
@@ -83,3 +86,34 @@ DROP TABLE IF EXISTS task_queue_job;
 -- 回滚不会恢复 API Key 功能；仅保留历史数据时需从备份恢复 api_key 表。
 -- 当前代码已无 API Key 鉴权/管理入口，不建议回滚该迁移。
 ```
+
+### 024 回滚
+
+```sql
+DROP INDEX IF EXISTS idx_model_registry_override_status;
+DROP TABLE IF EXISTS model_registry_override;
+DELETE FROM schema_migration WHERE version = '024_model_registry_admin';
+```
+
+仅丢弃管理端模型注册表覆盖；`configs/models/*.json` 文件基线不受影响。再次执行 024 可重建该表。
+
+### 025 回滚
+
+```sql
+DROP INDEX IF EXISTS idx_model_registry_change_log_version;
+DROP TABLE IF EXISTS model_registry_change_log;
+DROP TABLE IF EXISTS model_registry_change_state;
+DELETE FROM schema_migration WHERE version = '025_model_registry_change_log';
+```
+
+仅丢弃增量同步日志与最后状态摘要，不影响 `model_registry_override`、模型注册表基线或业务数据；回滚后重启会在下次加载时自动重新 bootstrap 当前状态（旧客户端持有的历史 `since` 将得到 410 并回退全量）。回滚前须同时把 Heart 应用退回不支持 `since` 的版本（否则缺表导致 registry 刷新失败）。
+
+### 026 回滚
+
+```sql
+DROP INDEX IF EXISTS idx_model_registry_change_route_revision;
+DROP TABLE IF EXISTS model_registry_change;
+DELETE FROM schema_migration WHERE version = '026_model_registry_change';
+```
+
+仅丢弃整数 `registry_revision` 兼容层日志；`model_registry_change_log`、`model_registry_change_state`、`model_registry_override` 与模型注册表基线不受影响。回滚前须同时把 Heart 应用退回不写 026 表的版本。

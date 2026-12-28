@@ -95,6 +95,9 @@ class SecurityContextMiddleware:
             (scope.get("query_string") or b"").decode("latin-1"),
             keep_blank_values=True,
         )
+        scope.setdefault("state", {})["original_query_string"] = (
+            scope.get("query_string") or b""
+        )
 
         def query_values(name: str) -> list[str]:
             return [

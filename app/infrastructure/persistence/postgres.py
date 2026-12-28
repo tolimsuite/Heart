@@ -134,10 +134,24 @@ def build_postgres_schema_sql() -> str:
     schema = SCHEMA_SQL.replace("PRAGMA journal_mode = WAL;", "")
     schema = re.sub(r"\bREAL\b", "DOUBLE PRECISION", schema, flags=re.IGNORECASE)
     schema = re.sub(
+        r"(CREATE TABLE IF NOT EXISTS model_registry_override\b.*?payload_json\s+)TEXT(\s+NOT NULL)",
+        r"\1JSONB\2",
+        schema,
+        count=1,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    schema = re.sub(
         r"CREATE TABLE IF NOT EXISTS user\b",
         'CREATE TABLE IF NOT EXISTS "user"',
         schema,
         flags=re.IGNORECASE,
+    )
+    schema = re.sub(
+        r"(CREATE TABLE IF NOT EXISTS model_registry_change\b.*?revision\s+)INTEGER PRIMARY KEY AUTOINCREMENT",
+        r"\1BIGSERIAL PRIMARY KEY",
+        schema,
+        count=1,
+        flags=re.IGNORECASE | re.DOTALL,
     )
     schema = schema.rstrip().rstrip(";")
     return (
@@ -272,6 +286,21 @@ class PostgresDatabase:
                 conn.execute(statement)
 
     def execute(
+        self,
+        sql: str,
+        params: Sequence[Any] = (),
+        *,
+        conn: Any | None = None,
+    ) -> int:
+        translated = translate_sql(sql)
+        if conn is not None:
+            cursor = conn.execute(translated, tuple(params))
+            return int(getattr(cursor, "rowcount", 0) or 0)
+        with self.connection() as own:
+            cursor = own.execute(translated, tuple(params))
+            return int(getattr(cursor, "rowcount", 0) or 0)
+
+    def execute_rowcount(
         self,
         sql: str,
         params: Sequence[Any] = (),
