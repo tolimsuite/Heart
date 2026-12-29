@@ -2497,6 +2497,27 @@ class GenerationOrchestrator:
                 }
                 if error is not None:
                     details["last_error"] = error.to_dict()
+                failed_attempts = [
+                    attempt
+                    for attempt in attempts_log
+                    if attempt.get("status") == "failed"
+                ]
+                timeout_only = bool(
+                    error is not None
+                    and error.code == "provider_timeout"
+                    and failed_attempts
+                    and all(
+                        attempt.get("reason") == "provider_timeout"
+                        for attempt in failed_attempts
+                    )
+                )
+                if timeout_only:
+                    raise GatewayError(
+                        error.message or "all providers timed out",
+                        code="provider_timeout",
+                        status_code=504,
+                        details=details,
+                    ) from error
                 raise GatewayError(
                     "all providers unavailable",
                     code="provider_unavailable",

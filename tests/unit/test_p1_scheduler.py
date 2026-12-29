@@ -149,6 +149,54 @@ def test_scheduler_worker_runs_registered_public_job(tmp_path: Path) -> None:
         assert job.get("last_status") == "success", job
         assert job.get("payload", {}).get("tenant_id") == "tenant_demo"
 
+def test_generation_polling_reconcile_job_uses_configured_interval(tmp_path: Path) -> None:
+    from app.core.config.settings import Settings
+    from app.core.main import create_app
+
+    root = Path(__file__).resolve().parents[2]
+
+    def _settings(tag: str, **overrides) -> Settings:
+        base = tmp_path / tag
+        values = dict(
+            base_dir=root,
+            data_dir=base,
+            db_path=base / "scheduler.sqlite",
+            object_dir=base / "objects",
+            vector_path=base / "vectors.json",
+            harness_dir=root / "configs" / "harness",
+            scheduler_enabled=True,
+        )
+        values.update(overrides)
+        return Settings(**values)
+
+    default_jobs = create_app(_settings("default")).state.container.scheduler_service.list_jobs()
+    default_by_name = {job["name"]: job for job in default_jobs}
+    reconcile = default_by_name["generation-polling-reconcile"]
+    assert reconcile["job_type"] == "generation.polling.reconcile"
+    assert reconcile["interval_seconds"] == 30
+    assert reconcile["payload"] == {"limit": 20}
+    assert default_by_name["webhook-pending-delivery"]["interval_seconds"] == 30
+    assert default_by_name["alert-notifications"]["interval_seconds"] == 30
+    assert default_by_name["outbox-dispatch"]["interval_seconds"] == 10
+
+    custom_jobs = create_app(
+        _settings("custom", generation_polling_reconcile_interval_seconds=45)
+    ).state.container.scheduler_service.list_jobs()
+    custom_by_name = {job["name"]: job for job in custom_jobs}
+    assert custom_by_name["generation-polling-reconcile"]["interval_seconds"] == 45
+    assert custom_by_name["generation-polling-reconcile"]["job_type"] == "generation.polling.reconcile"
+    assert custom_by_name["generation-polling-reconcile"]["payload"] == {"limit": 20}
+    assert {
+        name: job["interval_seconds"]
+        for name, job in custom_by_name.items()
+        if name != "generation-polling-reconcile"
+    } == {
+        name: job["interval_seconds"]
+        for name, job in default_by_name.items()
+        if name != "generation-polling-reconcile"
+    }
+
+
 def test_scheduler_metrics_summary_exposes_due_leased_and_failed(tmp_path: Path) -> None:
     scheduler, _ = _scheduler(tmp_path)
     scheduler.register_job(

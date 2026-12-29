@@ -250,9 +250,21 @@ class RegistryProviderAdapter(ProviderAdapter):
         except ProviderFailure:
             raise
         except httpx.TimeoutException as exc:
-            raise ProviderFailure("provider request timed out", provider=self.provider_name, code="provider_timeout", status_code=504) from exc
+            raise ProviderFailure(
+                "provider request timed out",
+                provider=self.provider_name,
+                code="provider_timeout",
+                status_code=504,
+                failure_mode="provider_timeout",
+            ) from exc
         except httpx.RequestError as exc:
-            raise ProviderFailure("provider request failed", provider=self.provider_name, code="provider_unavailable", status_code=502) from exc
+            raise ProviderFailure(
+                "provider request failed",
+                provider=self.provider_name,
+                code="provider_unavailable",
+                status_code=502,
+                failure_mode="provider_unavailable",
+            ) from exc
         except ValueError as exc:
             raise ProviderFailure("provider response is not JSON", provider=self.provider_name, code="provider_protocol_error", retryable=False) from exc
 

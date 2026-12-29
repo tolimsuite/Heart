@@ -1227,6 +1227,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
             provider=self.provider_name,
             code="provider_timeout",
             status_code=504,
+            failure_mode="provider_timeout",
             retryable=True,
             details={
                 "task_id": task_id,
@@ -1328,6 +1329,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 provider=self.provider_name,
                 code="provider_timeout",
                 status_code=504,
+                failure_mode="provider_timeout",
                 retryable=True,
                 details={"task_id": provider_task_id, "submitted": True},
             ) from exc
@@ -1337,6 +1339,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 provider=self.provider_name,
                 code="provider_unavailable",
                 status_code=502,
+                failure_mode="provider_unavailable",
                 retryable=True,
                 details={"task_id": provider_task_id, "submitted": True},
             ) from exc
@@ -1445,6 +1448,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 provider=self.provider_name,
                 code="provider_timeout",
                 status_code=504,
+                failure_mode="provider_timeout",
                 retryable=True,
             ) from exc
         except httpx.RequestError as exc:
@@ -1453,6 +1457,7 @@ class TokenHubProviderAdapter(RegistryProviderAdapter):
                 provider=self.provider_name,
                 code="provider_unavailable",
                 status_code=502,
+                failure_mode="provider_unavailable",
                 retryable=True,
             ) from exc
 
