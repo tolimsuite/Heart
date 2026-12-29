@@ -43,4 +43,4 @@ Umi dev server 默认监听 8001（避开 8000/3100/5173/8080），代理同源�
 - `PUT /api/v1/admin/model-registry/models/{route_key}`（必带 `expected_revision`，409 提示刷新后重试）
 - `POST /api/v1/admin/model-registry/models/{route_key}/status`（带 `expected_revision`）
 
-契约见 `G:/Project/Right-Hand/.right-hand-local/heart-model-registry-api-contract.md`。
+接口契约与目录说明见 [docs/frontend/admin.md](../../docs/frontend/admin.md)；后端路由位于 `app/api/v1/admin.py`。
