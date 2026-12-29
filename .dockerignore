@@ -1,14 +1,46 @@
+# VCS, agent, and IDE metadata
+.git
+.gitignore
+.agents
+.codegraph
+.github
+.idea
+.vscode
+
+# Python local state and caches
 .venv/
+venv/
+**/__pycache__/
+*.py[cod]
 .pytest_cache/
-__pycache__/
-*.pyc
+*.egg-info/
+heart.egg-info/
+
+# Local runtime data and logs
 data/
+logs/
+*.log
+
+# Never send local environment files, certificates, or credentials to the build context
+.env
+.env.*
+**/.env
+**/.env.*
+deploy/certs/
+deploy/nginx/certs/
+
+# Not required by the image build
 tests/
 docs/
-migrations/
-.git/
-.gitignore
-Dockerfile
-.dockerignore
-docker-compose.yml
-*.log
+requirements.txt
+
+# Admin console dependencies and generated build output
+admin/node_modules/
+admin/dist/
+admin/.umi/
+admin/.umi-production/
+admin/src/.umi/
+admin/src/.umi-production/
+
+# Misc local noise
+.DS_Store
