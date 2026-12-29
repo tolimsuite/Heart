@@ -159,7 +159,7 @@ Heart 的分层、端口和治理模块已经铺得比较完整，下一阶段�
 **现状**
 
 - 代码明确把成本字段标为占位：`cost_placeholder`、`total_cost_placeholder`、`worker_cost_placeholder` 一律为 0，货币为 `placeholder`（`app/capabilities/generation/orchestration/orchestrator.py:1871-1884`）。
-- 路由的 `estimate_cost()` 只识别 `price.per_second`、`price.per_1k_tokens`、`price.per_1000_tokens`；当前 175 个 TokenHub 模型全部使用 `price.charging[]` 结构，没有任何一个存在这些扁平字段（`app/capabilities/generation/routing/router.py:117-130`，对比 `configs/models/registry.tokenhub.hunyuan.json:50-80`）。因此 `quality` 之外的成本估算、`cost/balanced` 排序和成本指标事实上没有真实价格依据。
+- 路由的 `estimate_cost()` 只识别 `price.per_second`、`price.per_1k_tokens`、`price.per_1000_tokens`；当前 176 个 TokenHub 模型全部使用 `price.charging[]` 结构，没有任何一个存在这些扁平字段（`app/capabilities/generation/routing/router.py:117-130`，对比 `configs/models/registry.tokenhub.hunyuan.json:50-80`）。因此 `quality` 之外的成本估算、`cost/balanced` 排序和成本指标事实上没有真实价格依据。
 - token 缺失时用“字符数/4”估算（`.../routing/quota.py:11-29`）；配额检查与记录分离、没有预留/并发占用，多个并发请求可能同时通过检查并超额；配额上限来自全局 Settings，不支持按租户/项目配置不同额度（`:32-59`、`:112-236`）。
 - 没有账单/充值/对账/成本导出接口；`tenant`、`model_usage` 只是基础数据表。
 

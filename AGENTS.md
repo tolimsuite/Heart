@@ -8,9 +8,10 @@ These instructions apply to the entire Heart repository. A more specific AGENTS.
 
 - Project name and service identifier: Heart (`heart`).
 - Stack: Python >=3.11, FastAPI, Uvicorn, Pydantic v2, httpx, and pytest. Optional backends use PostgreSQL/psycopg, Redis, S3 via boto3, the OpenAI SDK, and PyAV/numpy/Pillow/pdqhash.
+- Admin console stack: UmiJS 4, React 18, Ant Design 5, and TypeScript under `admin/`.
 - Version: `0.1.0`, declared in `pyproject.toml`. Do not hardcode a separate version in an individual module.
 - Heart is the single FastAPI orchestration gateway at the repository root. It owns prompt parsing/enhancement, memory, harness rendering, model routing, provider adaptation, quality gates, governance, media flows and response post-processing. RightHand is the business layer and calls Heart over HTTP.
-- This repository has no frontend, no deployment directory and no root README/changelog/LICENSE. Do not add those or new service processes without explicit user approval.
+- The repository contains the FastAPI backend at the repository root and the UmiJS admin console in `admin/`. Do not add additional frontend applications, deployment directories, or a root README/changelog/LICENSE without explicit user approval.
 
 ### Layout and dependency direction
 
@@ -25,6 +26,7 @@ These instructions apply to the entire Heart repository. A more specific AGENTS.
 | `migrations` | PostgreSQL SQL migrations; SQLite schema lives in `app/infrastructure/persistence/database.py` |
 | `scripts` | Operational, migration, preflight and demo scripts |
 | `tests` | pytest contract, unit, integration and end-to-end tests |
+| `admin` | UmiJS admin console; independent Node.js project, not part of the Python package |
 
 The executable architecture tests in `tests/unit/test_architecture.py` enforce these rules:
 
@@ -76,6 +78,14 @@ Dependencies point inward through the ports in `app/domain/ports`. `app/core/con
 
     python -m pytest -q
 
+- Admin console verification, from `admin/`:
+
+    npm install
+    npm run typecheck
+    npm run build
+
+  `npm run dev` serves `http://127.0.0.1:8001` and proxies `/api` and `/auth` to `http://127.0.0.1:8000`.
+- Frontend changes are not covered by pytest; run the admin `typecheck` and `build` commands above.
 - Focused test runs (for example `python -m pytest -q tests/unit/test_tokenhub_provider_adapter.py`) are useful during development but do not replace the full suite before handoff.
 - Optional backend tests may be skipped when their optional dependencies or credentials are absent. Report skips accurately; never report an unexecuted check as passing.
 - There is no configured repository-wide formatter or linter. Match the surrounding Python style and do not reformat unrelated files.

@@ -114,7 +114,7 @@ POST /api/v1/decompose-tasks
 
 ## 5. 模型目录、Harness 与 Provider
 
-- **模型目录单一权威**：`configs/models/registry*.json` 当前有 23 份厂商配置，共 175 个模型，覆盖 19 类任务与 23 个 vendor；所有模型的 provider 字段均为 `tencent`。模型条目同时描述能力定义、参数 schema、协议 binding 与上游配置，RightHand 通过 `GET /api/v1/models/registry` 读取，不在业务层重复维护能力表。
+- **模型目录单一权威**：`configs/models/registry*.json` 当前有 23 份厂商配置，共 176 个模型，覆盖 19 类任务与 23 个 vendor；所有模型的 provider 字段均为 `tencent`。模型条目同时描述能力定义、参数 schema、协议 binding 与上游配置，RightHand 通过 `GET /api/v1/models/registry` 读取，不在业务层重复维护能力表。
 - **Harness 单一权威**：`configs/harness/harness.tokenhub.json` 提供 7 个 profile（`tokenhub.text/image/video/audio/3d/embedding` 与 `seedance_mock`），支持灰度、版本与激活/回滚；`HarnessEngine` 负责按租户/用户/路由选择、渲染和持久化。
 - **Provider 适配**：`ProviderRegistry` 预置 `MockProvider`、`DoubaoProviderAdapter`、`SeedanceProviderAdapter`；当前目录中的 `tencent` 会注册 `TokenHubProviderAdapter`，它是 `RegistryProviderAdapter` 的特化：按 `capability_code` / `binding_code`（缺省用默认定义与 binding）组包，读取 `taskQuerySuffix / taskQueryMethod / taskQueryBodyTemplate` 对异步任务轮询，支持同步/异步响应归一化。
 - **模型路由默认关闭**；请求显式携带 `route_key` 时进入注册表选路，`MEMORY_GATEWAY_MODEL_ROUTING_ENABLED=true` 后可按 `quality / cost / availability / balanced` 策略筛选候选，并结合熔断器、配额与可配置的 Mock 回退。未启用路由时走配置的 provider / Harness 默认路径。

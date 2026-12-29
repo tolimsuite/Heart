@@ -54,7 +54,7 @@ Heart 接受/生成 W3C `traceparent`，在响应头和下游 Provider/relay/判
 - 生产异步引擎设置 `MEMORY_GATEWAY_TASK_ENGINE=durable`。独立 worker 进程：`python -m app.core.worker`。synchronous 模式没有可独立部署的 worker。
 - Web 进程的 lifespan 还会启动 Outbox worker、按配置启用的 scheduler（`MEMORY_GATEWAY_SCHEDULER_ENABLED=true`）与异步 Webhook 投递 worker；多实例通过数据库租约 claim 防重复。
 - 启动探针：`GET /health` 用于进程存活；`GET /health/ready` 每次调用都会实时探测数据库（`SELECT 1`）、对象存储（本地根目录权限或 S3 head_bucket）与向量库（Qdrant probe 等），同时保留启动期 degraded 阻断。任一项失败返回 503 并给出 `blockers` 与 `components[].live_reason`，依赖恢复后再次探测成功可重新返回 ready。负载均衡只把流量发给 ready 实例。
-- 异步生成闭环：durable 生成遇到 TokenHub 异步绑定时提交后返回 `polling`（`generation_pending` 保存续跑上下文），不占用 worker 等待。Provider 回调需配置 `MEMORY_GATEWAY_CALLBACK_SIGNING_SECRET`，回调在单个数据库事务中幂等写 receipt、将队列任务从 `polling` 重新入队并唤醒 worker；worker 调 `query_task` 后在原任务上继续完成质量/记忆/结果落库。**生产应启用 scheduler**：`MEMORY_GATEWAY_SCHEDULER_ENABLED=true` 时会注册 `generation.polling.reconcile`（每 30 秒），在回调丢失时自动重入队并查询 Provider 兜底；若 scheduler 关闭，则只能依赖 Provider 回调触发续跑。
+- 异步生成闭环：durable 生成遇到 TokenHub 异步绑定时提交后返回 `polling`（`generation_pending` 保存续跑上下文），不占用 worker 等待。Provider 回调需配置 `MEMORY_GATEWAY_CALLBACK_SIGNING_SECRET`，回调在单个数据库事务中幂等写 receipt、将队列任务从 `polling` 重新入队并唤醒 worker；worker 调 `query_task` 后在原任务上继续完成质量/记忆/结果落库。**生产应启用 scheduler**：`MEMORY_GATEWAY_SCHEDULER_ENABLED=true` 时会注册 `generation.polling.reconcile`（默认每 30 秒，可通过 `MEMORY_GATEWAY_GENERATION_POLLING_RECONCILE_INTERVAL_SECONDS` 调整，最小 1 秒），在回调丢失时自动重入队并查询 Provider 兜底；若 scheduler 关闭，则只能依赖 Provider 回调触发续跑。
 
 ### 优雅停机
 
