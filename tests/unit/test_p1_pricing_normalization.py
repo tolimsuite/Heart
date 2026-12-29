@@ -29,7 +29,7 @@ def _registry():
 
 def test_every_catalog_price_normalizes_and_has_non_mock_estimate() -> None:
     registry = _registry()
-    assert len(registry.models) >= 175
+    assert len(registry.models) >= 176
     zero_names = []
     priced_count = 0
     for entry in registry.models:
@@ -42,7 +42,7 @@ def test_every_catalog_price_normalizes_and_has_non_mock_estimate() -> None:
         cost = estimate_cost(entry, RoutingRequirements(duration_ms=5000))
         if cost <= 0:
             zero_names.append(entry.model_name)
-    assert priced_count >= 175
+    assert priced_count >= 176
     assert "tripo-3d-rigging-check" in zero_names
     assert set(zero_names) <= {"tripo-3d-rigging-check"}
 

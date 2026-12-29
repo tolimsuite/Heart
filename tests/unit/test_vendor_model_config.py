@@ -39,7 +39,7 @@ def test_tokenhub_catalog_has_complete_modality_and_pricing(tmp_path: Path) -> N
     registry = load_model_registry(_settings(tmp_path), DegradationTracker())
     assert registry.degraded is False
     assert registry.source == "config"
-    assert len(registry.models) == 175
+    assert len(registry.models) == 176
     for entry in registry.models:
         assert entry.provider == "tencent"
         assert entry.modality
@@ -74,7 +74,7 @@ def test_vendor_harness_files_load_by_product_and_raw_prompt_is_rendered(
             assert profile.provider == provider
 
         registry = client.app.state.container.model_registry
-        assert len(registry.models) == 175
+        assert len(registry.models) == 176
         assert all(entry.harness_product in expected for entry in registry.models)
         assert {entry.harness_product for entry in registry.models} == set(expected) - {"seedance_mock"}
         schema = PromptParser().parse("请用一句话介绍右手 AI")

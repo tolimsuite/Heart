@@ -249,7 +249,7 @@ def test_admin_model_registry_validate_is_dry_run(client) -> None:
     assert client.app.state.container.db.fetchone(
         "SELECT COUNT(*) AS count FROM model_registry_override"
     )["count"] == 0
-    assert len(_public_models(client)) == 175
+    assert len(_public_models(client)) == 176
 
     created = client.post("/api/v1/admin/model-registry/models", json=payload)
     assert created.status_code == 201
@@ -298,9 +298,9 @@ def test_admin_model_registry_reload_and_schema(client) -> None:
     assert reloaded.status_code == 200, reloaded.text
     body = reloaded.json()
     assert body["reloaded"] is True
-    assert body["base_count"] == 175
+    assert body["base_count"] == 176
     assert body["override_count"] == 1
-    assert body["effective_count"] == 176
+    assert body["effective_count"] == 177
     assert body["source"] == "config+database"
     columns = {
         row["name"]: row for row in client.app.state.container.db.fetchall(
@@ -340,14 +340,14 @@ def test_admin_model_registry_openapi_contract(client) -> None:
     assert {"items", "count", "total", "page", "page_size", "pages"} <= list_fields
 
 
-def test_existing_175_model_snapshot_is_unchanged_by_create(client) -> None:
+def test_existing_176_model_snapshot_is_unchanged_by_create(client) -> None:
     before = _public_models(client)
-    assert len(before) == 175
+    assert len(before) == 176
     payload = _new_model_payload(client, "snapshot")
     created = client.post("/api/v1/admin/model-registry/models", json=payload)
     assert created.status_code == 201
     after = _public_models(client)
-    assert len(after) == 176
+    assert len(after) == 177
     after_by_key = {item["route_key"]: item for item in after}
     for item in before:
         assert after_by_key[item["route_key"]] == item
