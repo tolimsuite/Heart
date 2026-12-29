@@ -90,6 +90,7 @@ class Settings:
     task_poll_interval_ms: int = 200
     scheduler_enabled: bool = False
     scheduler_tick_seconds: float = 1.0
+    generation_polling_reconcile_interval_seconds: int = 30
     media_backend: str = "mock"
     preprocess_backend: str = "mock"
     scene_backend: str = "mock"
@@ -360,6 +361,12 @@ def get_settings() -> Settings:
         scheduler_enabled=_env_bool("MEMORY_GATEWAY_SCHEDULER_ENABLED", False),
         scheduler_tick_seconds=max(
             0.05, _env_float("MEMORY_GATEWAY_SCHEDULER_TICK_SECONDS", 1.0)
+        ),
+        generation_polling_reconcile_interval_seconds=max(
+            1,
+            _env_int(
+                "MEMORY_GATEWAY_GENERATION_POLLING_RECONCILE_INTERVAL_SECONDS", 30
+            ),
         ),
         media_backend=os.getenv("MEMORY_GATEWAY_MEDIA_BACKEND", "mock"),
         preprocess_backend=os.getenv("MEMORY_GATEWAY_PREPROCESS_BACKEND", "mock"),

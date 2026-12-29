@@ -287,6 +287,145 @@ def _fake_registry() -> ModelRegistry:
     )
 
 
+class _RaisingFakeProvider(ProviderAdapter):
+    configured = True
+    health = "healthy"
+    capabilities = {}
+
+    def __init__(
+        self,
+        provider_name: str,
+        *,
+        code: str,
+        status_code: int,
+        failure_mode: str,
+        message: str,
+    ) -> None:
+        self.provider_name = provider_name
+        self.code = code
+        self.status_code = status_code
+        self.failure_mode = failure_mode
+        self.message = message
+        self.calls = 0
+
+    def invoke(self, request):
+        self.calls += 1
+        raise ProviderFailure(
+            self.message,
+            provider=self.provider_name,
+            code=self.code,
+            status_code=self.status_code,
+            failure_mode=self.failure_mode,
+            retryable=True,
+        )
+
+
+def _registry_for_providers(*providers: str) -> ModelRegistry:
+    capabilities = ModelCapabilities(
+        max_duration_ms=60_000,
+        min_duration_ms=1_000,
+        resolutions=["720p", "1080p"],
+        aspect_ratios=["16:9", "9:16", "1:1", "4:3"],
+        supports_audio=True,
+        supports_reference_image=True,
+        supports_first_last_frame=True,
+    )
+    return ModelRegistry(
+        version="test",
+        models=[
+            ModelEntry(
+                provider=provider,
+                model_name=f"{provider}-v1",
+                capabilities=capabilities,
+                price={"per_second": 0.01},
+                priority=100 - index * 10,
+            )
+            for index, provider in enumerate(providers)
+        ],
+    )
+
+
+def test_routing_all_provider_timeouts_returns_provider_timeout_504(tmp_path: Path) -> None:
+    app = create_app(_settings(tmp_path, model_routing_enabled=True))
+    with TestClient(app) as client:
+        container = app.state.container
+        timeout_provider = _RaisingFakeProvider(
+            "slow",
+            code="provider_timeout",
+            status_code=504,
+            failure_mode="provider_timeout",
+            message="provider request timed out",
+        )
+        container.provider_registry.register(timeout_provider)
+        registry = _registry_for_providers("slow")
+        container.model_router.registry = registry
+        container.model_registry = registry
+
+        prompt = "雨夜上海街头，穿红色风衣的女孩撑伞走过霓虹灯，电影感，5秒，16:9"
+        response = client.post("/api/v1/generation/tasks", json={"raw_prompt": prompt})
+
+        assert response.status_code == 504, response.text
+        error = response.json()["error"]
+        assert error["code"] == "provider_timeout"
+        assert error["message"] == "provider request timed out"
+        attempts = [
+            attempt
+            for attempt in error["details"]["attempts"]
+            if attempt["status"] == "failed"
+        ]
+        assert [attempt["reason"] for attempt in attempts] == ["provider_timeout"]
+        last_error = error["details"]["last_error"]
+        assert last_error["code"] == "provider_timeout"
+        assert last_error["failure_modes"] == ["provider_timeout"]
+        assert timeout_provider.calls == 1
+
+
+def test_routing_mixed_timeout_and_unavailable_stays_provider_unavailable_503(
+    tmp_path: Path,
+) -> None:
+    app = create_app(_settings(tmp_path, model_routing_enabled=True))
+    with TestClient(app) as client:
+        container = app.state.container
+        timeout_provider = _RaisingFakeProvider(
+            "slow",
+            code="provider_timeout",
+            status_code=504,
+            failure_mode="provider_timeout",
+            message="provider request timed out",
+        )
+        unavailable_provider = _RaisingFakeProvider(
+            "down",
+            code="provider_unavailable",
+            status_code=502,
+            failure_mode="provider_unavailable",
+            message="provider request failed",
+        )
+        container.provider_registry.register(timeout_provider)
+        container.provider_registry.register(unavailable_provider)
+        registry = _registry_for_providers("slow", "down")
+        container.model_router.registry = registry
+        container.model_registry = registry
+
+        prompt = "雨夜上海街头，穿红色风衣的女孩撑伞走过霓虹灯，电影感，5秒，16:9"
+        response = client.post("/api/v1/generation/tasks", json={"raw_prompt": prompt})
+
+        assert response.status_code == 503, response.text
+        error = response.json()["error"]
+        assert error["code"] == "provider_unavailable"
+        failed_attempts = [
+            attempt
+            for attempt in error["details"]["attempts"]
+            if attempt["status"] == "failed"
+        ]
+        assert {attempt["reason"] for attempt in failed_attempts} == {
+            "provider_timeout",
+            "provider_unavailable",
+        }
+        assert error["details"]["last_error"]["code"] == "provider_unavailable"
+        assert timeout_provider.calls == 1
+        assert unavailable_provider.calls == 1
+
+
 def test_routing_fallback_circuit_breaker_and_prompt_fidelity(tmp_path: Path) -> None:
     settings = _settings(
         tmp_path,

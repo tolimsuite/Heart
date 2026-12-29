@@ -903,7 +903,7 @@ def build_container(settings: Settings) -> Container:
             ("alert-notifications", "alerts.notify", 30, {}),
             ("outbox-dispatch", "events.outbox.dispatch", 10, {}),
             ("dlq-replay", "events.dlq.replay", 300, {"tenant_id": settings.default_tenant_id, "limit": 20}),
-            ("generation-polling-reconcile", "generation.polling.reconcile", 30, {"limit": 20}),
+            ("generation-polling-reconcile", "generation.polling.reconcile", settings.generation_polling_reconcile_interval_seconds, {"limit": 20}),
         ):
             scheduler_service.register_job(
                 name=name,

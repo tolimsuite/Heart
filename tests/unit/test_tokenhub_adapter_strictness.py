@@ -404,7 +404,158 @@ def test_polling_deadline_returns_provider_timeout_with_submitted_details(
     assert submits == 1
     assert error.code == "provider_timeout"
     assert error.status_code == 504
+    assert error.failure_mode == "provider_timeout"
+    assert error.to_dict()["failure_modes"] == ["provider_timeout"]
     assert error.details["submitted"] is True
     assert error.details["task_id"] == "task_timeout"
     assert error.details["attempts"] >= 1
     assert "status" in error.details
+
+
+@pytest.mark.parametrize(
+    ("transport_error", "expected_code", "expected_status", "expected_failure_mode"),
+    [
+        (httpx.ReadTimeout("timed out"), "provider_timeout", 504, "provider_timeout"),
+        (
+            httpx.ConnectError("connection failed"),
+            "provider_unavailable",
+            502,
+            "provider_unavailable",
+        ),
+    ],
+)
+def test_tokenhub_invoke_transport_failures_set_code_and_failure_mode(
+    registry,
+    transport_error,
+    expected_code,
+    expected_status,
+    expected_failure_mode,
+):
+    entry = _entry(registry, IMAGE_MODEL)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise transport_error
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = TokenHubProviderAdapter(
+            "tencent", registry, client=client, sleep=lambda _: None
+        )
+        with pytest.raises(ProviderFailure) as raised:
+            adapter.invoke(_request(entry))
+
+    error = raised.value
+    assert error.code == expected_code
+    assert error.status_code == expected_status
+    assert error.failure_mode == expected_failure_mode
+    assert error.to_dict()["failure_modes"] == [expected_failure_mode]
+
+
+@pytest.mark.parametrize(
+    ("transport_error", "expected_code", "expected_status", "expected_failure_mode"),
+    [
+        (httpx.ReadTimeout("timed out"), "provider_timeout", 504, "provider_timeout"),
+        (
+            httpx.ConnectError("connection failed"),
+            "provider_unavailable",
+            502,
+            "provider_unavailable",
+        ),
+    ],
+)
+def test_tokenhub_query_task_transport_failures_set_code_and_failure_mode(
+    registry,
+    transport_error,
+    expected_code,
+    expected_status,
+    expected_failure_mode,
+):
+    entry = _entry(registry, ASYNC_MODEL)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise transport_error
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        adapter = TokenHubProviderAdapter(
+            "tencent", registry, client=client, sleep=lambda _: None
+        )
+        with pytest.raises(ProviderFailure) as raised:
+            adapter.query_task(_request(entry), "task_query_failure")
+
+    error = raised.value
+    assert error.code == expected_code
+    assert error.status_code == expected_status
+    assert error.failure_mode == expected_failure_mode
+    assert error.to_dict()["failure_modes"] == [expected_failure_mode]
+    assert error.details == {"task_id": "task_query_failure", "submitted": True}
+
+
+@pytest.mark.parametrize(
+    ("transport_error", "expected_code", "expected_status", "expected_failure_mode"),
+    [
+        (httpx.ReadTimeout("timed out"), "provider_timeout", 504, "provider_timeout"),
+        (
+            httpx.ConnectError("connection failed"),
+            "provider_unavailable",
+            502,
+            "provider_unavailable",
+        ),
+    ],
+)
+def test_registry_adapter_transport_failures_set_code_and_failure_mode(
+    monkeypatch,
+    transport_error,
+    expected_code,
+    expected_status,
+    expected_failure_mode,
+):
+    monkeypatch.setenv("TEST_PROVIDER_KEY", "secret-key")
+
+    class _RaisingClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def post(self, *args, **kwargs):
+            raise transport_error
+
+    monkeypatch.setattr("httpx.Client", _RaisingClient)
+    registry = ModelRegistry(
+        models=[
+            ModelEntry(
+                provider="deepseek",
+                model_name="deepseek-flash",
+                upstream=UpstreamEndpointConfig(
+                    base_url="https://provider.example/v1",
+                    api_key_env="TEST_PROVIDER_KEY",
+                ),
+            )
+        ]
+    )
+    adapter = RegistryProviderAdapter("deepseek", registry)
+    with pytest.raises(ProviderFailure) as raised:
+        adapter.invoke(
+            ProviderRequest(
+                task_id="task_registry_failure",
+                trace_id="trace_registry_failure",
+                provider="deepseek",
+                model="deepseek-flash",
+                prompt="hello",
+                metadata={
+                    "orchestration_options": {
+                        "right_hand_protocol": "openai-chat",
+                        "right_hand_api_suffix": "/chat/completions",
+                    }
+                },
+            )
+        )
+
+    error = raised.value
+    assert error.code == expected_code
+    assert error.status_code == expected_status
+    assert error.failure_mode == expected_failure_mode
+    assert error.to_dict()["failure_modes"] == [expected_failure_mode]
