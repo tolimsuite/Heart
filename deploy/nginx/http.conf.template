@@ -1,0 +1,120 @@
+map $http_x_forwarded_proto $heart_forwarded_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+map $uri $heart_admin_cache {
+    default "no-cache";
+    "~*\.[0-9a-fA-F]{8}(\.[a-z0-9]+)+$" "public, max-age=31536000, immutable";
+}
+
+gzip_vary on;
+gzip_min_length 1024;
+gzip_types text/plain text/css application/javascript application/json application/xml image/svg+xml;
+
+server {
+    listen 8080 default_server;
+    server_name _;
+    server_tokens off;
+
+    root /app/admin;
+    index index.html;
+    client_max_body_size 64m;
+
+    # Serve the admin console under /app/admin as well as at the origin root.
+    location = /app/admin {
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), geolocation=(), microphone=()" always;
+        add_header Cache-Control "no-cache" always;
+        try_files /index.html =404;
+    }
+
+    location ^~ /app/admin/ {
+        rewrite ^/app/admin/(.*)$ /$1 last;
+    }
+
+    location = /api {
+        return 404;
+    }
+
+    location = /auth {
+        return 404;
+    }
+
+    location ^~ /api/ {
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), geolocation=(), microphone=()" always;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 600s;
+        proxy_read_timeout 600s;
+        proxy_http_version 1.1;
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_set_header Connection "";
+        proxy_set_header Host              $http_host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $heart_forwarded_proto;
+        proxy_set_header X-Forwarded-Host  $http_host;
+        proxy_pass http://${HEART_UPSTREAM_HOST}:${HEART_UPSTREAM_PORT};
+    }
+
+    location ^~ /auth/ {
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), geolocation=(), microphone=()" always;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host              $http_host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $heart_forwarded_proto;
+        proxy_set_header X-Forwarded-Host  $http_host;
+        proxy_pass http://${HEART_UPSTREAM_HOST}:${HEART_UPSTREAM_PORT};
+    }
+
+    location ~ ^/(health|health/ready|metrics|alerts|docs|docs/oauth2-redirect|redoc|openapi\.json)$ {
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), geolocation=(), microphone=()" always;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 600s;
+        proxy_read_timeout 600s;
+        proxy_http_version 1.1;
+        proxy_buffering off;
+        proxy_set_header Connection "";
+        proxy_set_header Host              $http_host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $heart_forwarded_proto;
+        proxy_set_header X-Forwarded-Host  $http_host;
+        proxy_pass http://${HEART_UPSTREAM_HOST}:${HEART_UPSTREAM_PORT};
+    }
+
+    location = / {
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), geolocation=(), microphone=()" always;
+        add_header Cache-Control "no-cache" always;
+        try_files /index.html =404;
+    }
+
+    location / {
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), geolocation=(), microphone=()" always;
+        add_header Cache-Control $heart_admin_cache always;
+        try_files $uri $uri/ /index.html;
+    }
+}

@@ -1,0 +1,36 @@
+name: heart-local-middleware
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: heart
+      POSTGRES_USER: heart
+      POSTGRES_PASSWORD: heart
+    ports:
+      - "127.0.0.1:${HEART_LOCAL_PG_PORT:-55432}:5432"
+    volumes:
+      - heart-local-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U heart -d heart"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HEART_LOCAL_REDIS_PORT:-56379}:6379"
+    volumes:
+      - heart-local-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  heart-local-pg:
+  heart-local-redis:

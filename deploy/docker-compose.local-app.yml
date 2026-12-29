@@ -1,0 +1,58 @@
+name: heart-single
+
+services:
+  heart:
+    image: heart:${HEART_VERSION:-latest}
+    container_name: heart-single-local
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 60s
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      TZ: "${TZ:-Asia/Shanghai}"
+      MEMORY_GATEWAY_PROFILE: "${MEMORY_GATEWAY_PROFILE:-local}"
+      MEMORY_GATEWAY_AUTH_ENABLED: "${MEMORY_GATEWAY_AUTH_ENABLED:-true}"
+      MEMORY_GATEWAY_SERVICE_TOKEN: "${MEMORY_GATEWAY_SERVICE_TOKEN:?MEMORY_GATEWAY_SERVICE_TOKEN is required}"
+      MEMORY_GATEWAY_SERVICE_TOKEN_ALLOWED_TENANTS: "${MEMORY_GATEWAY_SERVICE_TOKEN_ALLOWED_TENANTS:-right-hand}"
+      MEMORY_GATEWAY_DEFAULT_TENANT: "${MEMORY_GATEWAY_DEFAULT_TENANT:-right-hand}"
+      MEMORY_GATEWAY_DEFAULT_USER: "${MEMORY_GATEWAY_DEFAULT_USER:-local-user}"
+      MEMORY_GATEWAY_MODEL_ROUTING_ENABLED: "${MEMORY_GATEWAY_MODEL_ROUTING_ENABLED:-true}"
+      MEMORY_GATEWAY_TASK_ENGINE: "${MEMORY_GATEWAY_TASK_ENGINE:-durable}"
+      MEMORY_GATEWAY_SCHEDULER_ENABLED: "${MEMORY_GATEWAY_SCHEDULER_ENABLED:-true}"
+      MEMORY_GATEWAY_TASK_TIMEOUT_MS: "${MEMORY_GATEWAY_TASK_TIMEOUT_MS:-60000}"
+      MEMORY_GATEWAY_TOKENHUB_POLL_TIMEOUT_MS: "${MEMORY_GATEWAY_TOKENHUB_POLL_TIMEOUT_MS:-1800000}"
+      BRAINID_OIDC_ISSUER: "${BRAINID_OIDC_ISSUER:-}"
+      BRAINID_OIDC_CLIENT_ID: "${BRAINID_OIDC_CLIENT_ID:-}"
+      BRAINID_OIDC_CLIENT_SECRET: "${BRAINID_OIDC_CLIENT_SECRET:-}"
+      BRAINID_OIDC_REDIRECT_URI: "${BRAINID_OIDC_REDIRECT_URI:-}"
+      HEART_OIDC_SUCCESS_REDIRECT_URI: "${HEART_OIDC_SUCCESS_REDIRECT_URI:-/}"
+      HEART_ADMIN_SESSION_SECRET: "${HEART_ADMIN_SESSION_SECRET:-}"
+      TENCENT_API_KEY: "${TENCENT_API_KEY:-}"
+      MINIMAX_API_KEY: "${MINIMAX_API_KEY:-}"
+      DOUBAO_API_KEY: "${DOUBAO_API_KEY:-}"
+      HEART_ENABLE_WORKER: "${HEART_ENABLE_WORKER:-false}"
+    ports:
+      - "127.0.0.1:${HEART_HTTP_PORT:-18099}:8080"
+    volumes:
+      - heart-data:/data
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+          cpus: "2.0"
+
+volumes:
+  heart-data:
+    name: heart-single-data
