@@ -192,13 +192,15 @@ export default function GatewayModelsPage() {
 
   const handleLogout = async () => {
     try {
-      await logoutHeartSession();
+      const response = await logoutHeartSession();
       feedback.success('已退出 BrainID 管理员会话');
-      window.location.assign('/login');
+      const logoutUrl = typeof response?.logout_url === 'string' ? response.logout_url.trim() : '';
+      window.location.assign(logoutUrl || '/login');
     } catch (error: unknown) {
       if (!isApiRequestError(error) || !error.notified) {
         feedback.error((error as Error)?.message ?? '退出登录失败');
       }
+      window.location.assign('/login');
     }
   };
 

@@ -22,11 +22,13 @@ def test_sqlite_and_postgres_migrations_have_parity() -> None:
     postgres = parity.postgres_schema(ROOT / "migrations")
     result = parity.compare_schemas(sqlite, postgres)
     assert result["ok"] is True, json.dumps(result, ensure_ascii=False)
-    # 025/026 add the version log, state table, integer revision log and their indexes.
-    assert result["sqlite_table_count"] == 58
-    assert result["postgres_table_count"] == 59
-    assert result["sqlite_index_count"] == 48
-    assert result["postgres_index_count"] == 48
+    # 025/026 add the version log, state table, integer revision log and their
+    # indexes; 027 adds the server-side OIDC logout session table and index;
+    # 028 adds the back-channel logout revocation table and index.
+    assert result["sqlite_table_count"] == 60
+    assert result["postgres_table_count"] == 61
+    assert result["sqlite_index_count"] == 50
+    assert result["postgres_index_count"] == 50
     assert result["column_differences"] == []
     assert result["index_differences"] == []
     assert {item["name"] for item in result["allowed_dialect_differences"]} == {

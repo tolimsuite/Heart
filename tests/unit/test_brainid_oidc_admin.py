@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.brainid_oidc import BrainIdOidcService
+from app.core.brainid_oidc import SESSION_COOKIE_NAME, BrainIdOidcService
 from app.core.config.settings import Settings
 from app.core.main import create_app
 from app.domain.errors import GatewayError
@@ -38,11 +38,18 @@ def _settings(tmp_path: Path, **overrides) -> Settings:
     return Settings(**values)
 
 
-def _fake_oidc(monkeypatch: pytest.MonkeyPatch, *, usertype: str = "admin", field: str = "usertype") -> None:
+def _fake_oidc(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    usertype: str = "admin",
+    field: str = "usertype",
+    id_token: str = "unit-id-token",
+) -> None:
     discovery = {
         "authorization_endpoint": f"{ISSUER}/authorize",
         "token_endpoint": f"{ISSUER}/token",
         "userinfo_endpoint": f"{ISSUER}/userinfo",
+        "end_session_endpoint": f"{ISSUER}/logout",
     }
 
     def fake_get(url: str, **_: object) -> httpx.Response:
@@ -60,7 +67,10 @@ def _fake_oidc(monkeypatch: pytest.MonkeyPatch, *, usertype: str = "admin", fiel
     def fake_post(url: str, **_: object) -> httpx.Response:
         request = httpx.Request("POST", url)
         assert url.endswith("/token")
-        return httpx.Response(200, json={"access_token": "oidc-access-token"}, request=request)
+        payload = {"access_token": "oidc-access-token"}
+        if id_token:
+            payload["id_token"] = id_token
+        return httpx.Response(200, json=payload, request=request)
 
     monkeypatch.setattr(httpx, "get", fake_get)
     monkeypatch.setattr(httpx, "post", fake_post)
@@ -106,7 +116,124 @@ def test_brainid_oidc_admin_flow_issues_working_session(monkeypatch, tmp_path: P
         assert client.get("/api/v1/policies").status_code == 200
         logout = client.post("/auth/logout")
         assert logout.status_code == 200
+        body = logout.json()
+        assert body["ok"] is True
+        logout_url = urlparse(body["logout_url"])
+        assert f"{logout_url.scheme}://{logout_url.netloc}{logout_url.path}" == f"{ISSUER}/logout"
+        query = parse_qs(logout_url.query)
+        assert query["id_token_hint"] == ["unit-id-token"]
+        assert query["client_id"] == ["heart-admin"]
+        assert query["post_logout_redirect_uri"] == ["http://testserver/"]
         assert client.get("/api/v1/models/registry").json()["error"]["code"] == "auth_required"
+
+
+def test_logout_without_id_token_uses_plain_brainid_logout(monkeypatch, tmp_path: Path) -> None:
+    _fake_oidc(monkeypatch, id_token="")
+    app = create_app(_settings(tmp_path))
+    with TestClient(app) as client:
+        login = client.get("/auth/brainid/login", follow_redirects=False)
+        state = _state_from_login_url(login.headers["location"])
+        callback = client.get(
+            "/auth/brainid/callback",
+            params={"code": "authorization-code", "state": state},
+            follow_redirects=False,
+        )
+        assert callback.status_code == 302
+        assert callback.cookies.get("heart_admin_session")
+        logout = client.post("/auth/logout")
+        assert logout.status_code == 200
+        assert logout.json() == {"ok": True, "logout_url": f"{ISSUER}/logout"}
+        assert client.get("/api/v1/models/registry").status_code == 401
+
+
+def test_logout_with_invalid_session_cookie_falls_back_to_plain_brainid_logout(
+    monkeypatch, tmp_path: Path
+) -> None:
+    _fake_oidc(monkeypatch)
+    app = create_app(_settings(tmp_path))
+    with TestClient(app) as client:
+        logout = client.post(
+            "/auth/logout",
+            headers={"Cookie": f"{SESSION_COOKIE_NAME}=bad"},
+        )
+        assert logout.status_code == 200
+        assert logout.json() == {"ok": True, "logout_url": f"{ISSUER}/logout"}
+        deleted = [
+            value
+            for value in logout.headers.get_list("set-cookie")
+            if value.startswith(f"{SESSION_COOKIE_NAME}=")
+        ]
+        assert deleted
+        assert "Max-Age=0" in deleted[0]
+
+
+def test_logout_uses_explicit_post_logout_redirect_uri(monkeypatch, tmp_path: Path) -> None:
+    _fake_oidc(monkeypatch)
+    app = create_app(
+        _settings(
+            tmp_path,
+            brainid_oidc_post_logout_redirect_uri="http://testserver/logged-out",
+        )
+    )
+    with TestClient(app) as client:
+        login = client.get("/auth/brainid/login", follow_redirects=False)
+        state = _state_from_login_url(login.headers["location"])
+        client.get(
+            "/auth/brainid/callback",
+            params={"code": "authorization-code", "state": state},
+            follow_redirects=False,
+        )
+        logout = client.post("/auth/logout")
+        assert logout.status_code == 200
+        query = parse_qs(urlparse(logout.json()["logout_url"]).query)
+        assert query["post_logout_redirect_uri"] == ["http://testserver/logged-out"]
+
+
+def test_id_token_is_stored_server_side_and_consumed_once(monkeypatch, tmp_path: Path) -> None:
+    _fake_oidc(monkeypatch, id_token="unit-id-token")
+    app = create_app(_settings(tmp_path))
+    with TestClient(app) as client:
+        login = client.get("/auth/brainid/login", follow_redirects=False)
+        state = _state_from_login_url(login.headers["location"])
+        callback = client.get(
+            "/auth/brainid/callback",
+            params={"code": "authorization-code", "state": state},
+            follow_redirects=False,
+        )
+        session_cookie = callback.cookies.get("heart_admin_session")
+        assert session_cookie
+        assert "unit-id-token" not in session_cookie
+        db = app.state.container.db
+        stored = db.fetchone("SELECT id_token FROM oidc_logout_session")
+        assert stored is not None
+        assert stored["id_token"] == "unit-id-token"
+
+        logout = client.post("/auth/logout")
+        assert logout.status_code == 200
+        query = parse_qs(urlparse(logout.json()["logout_url"]).query)
+        assert query["id_token_hint"] == ["unit-id-token"]
+        assert db.fetchone("SELECT id_token FROM oidc_logout_session") is None
+
+        replay = client.post(
+            "/auth/logout",
+            headers={"Cookie": f"{SESSION_COOKIE_NAME}={session_cookie}"},
+        )
+        assert replay.status_code == 200
+        assert replay.json() == {"ok": True, "logout_url": f"{ISSUER}/logout"}
+
+
+def test_logout_url_uses_in_memory_id_token_when_no_database(monkeypatch, tmp_path: Path) -> None:
+    _fake_oidc(monkeypatch)
+    service = BrainIdOidcService(_settings(tmp_path))
+    state = _state_from_login_url(service.build_login_url(CALLBACK))
+    result = service.complete_login("authorization-code", state, CALLBACK)
+    logout_url = urlparse(service.build_logout_url(result["access_token"]))
+    assert f"{logout_url.scheme}://{logout_url.netloc}{logout_url.path}" == f"{ISSUER}/logout"
+    query = parse_qs(logout_url.query)
+    assert query["id_token_hint"] == ["unit-id-token"]
+    assert query["client_id"] == ["heart-admin"]
+    assert query["post_logout_redirect_uri"] == ["http://testserver/"]
+    assert service.build_logout_url(result["access_token"]) == f"{ISSUER}/logout"
 
 
 def test_brainid_oidc_user_type_alias_is_accepted(monkeypatch, tmp_path: Path) -> None:

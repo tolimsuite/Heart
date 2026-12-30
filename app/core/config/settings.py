@@ -197,6 +197,8 @@ class Settings:
     brainid_oidc_client_id: str | None = None
     brainid_oidc_client_secret: str | None = None
     brainid_oidc_redirect_uri: str | None = None
+    brainid_oidc_post_logout_redirect_uri: str | None = None
+    brainid_oidc_logout_jwks_uri: str | None = None
     brainid_oidc_success_redirect_uri: str = "/"
     brainid_oidc_scopes: str = "openid profile email"
     brainid_oidc_state_ttl_seconds: int = 300
@@ -546,6 +548,14 @@ def get_settings() -> Settings:
         brainid_oidc_client_id=(os.getenv("BRAINID_OIDC_CLIENT_ID") or "").strip() or None,
         brainid_oidc_client_secret=(os.getenv("BRAINID_OIDC_CLIENT_SECRET") or "").strip() or None,
         brainid_oidc_redirect_uri=(os.getenv("BRAINID_OIDC_REDIRECT_URI") or "").strip() or None,
+        brainid_oidc_post_logout_redirect_uri=(
+            os.getenv("BRAINID_OIDC_POST_LOGOUT_REDIRECT_URI") or ""
+        ).strip()
+        or None,
+        brainid_oidc_logout_jwks_uri=(
+            os.getenv("BRAINID_OIDC_LOGOUT_JWKS_URI") or ""
+        ).strip()
+        or None,
         brainid_oidc_success_redirect_uri=os.getenv("HEART_OIDC_SUCCESS_REDIRECT_URI", "/"),
         brainid_oidc_scopes=os.getenv("BRAINID_OIDC_SCOPES", "openid profile email"),
         brainid_oidc_state_ttl_seconds=max(30, _env_int("BRAINID_OIDC_STATE_TTL_SECONDS", 300)),
