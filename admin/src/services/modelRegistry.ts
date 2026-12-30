@@ -265,8 +265,13 @@ export function deleteProviderCredential(envName: string) {
   });
 }
 
+export interface HeartLogoutResponse {
+  ok: boolean;
+  logout_url?: string;
+}
+
 export function logoutHeartSession() {
-  return apiRequest<{ ok: boolean }>('/auth/logout', { method: 'POST' });
+  return apiRequest<HeartLogoutResponse>('/auth/logout', { method: 'POST' });
 }
 
 export function validationIssuesFromError(error: unknown): ModelRegistryValidationIssue[] {

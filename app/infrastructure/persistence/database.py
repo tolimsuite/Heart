@@ -792,6 +792,28 @@ CREATE TABLE IF NOT EXISTS oidc_login_state (
 CREATE INDEX IF NOT EXISTS idx_oidc_login_state_expires_at
     ON oidc_login_state(expires_at);
 
+CREATE TABLE IF NOT EXISTS oidc_logout_session (
+    session_id TEXT PRIMARY KEY,
+    id_token TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_oidc_logout_session_expires_at
+    ON oidc_logout_session(expires_at);
+
+CREATE TABLE IF NOT EXISTS oidc_logout_revocation (
+    kind TEXT NOT NULL,
+    value TEXT NOT NULL,
+    revoked_before INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (kind, value)
+);
+
+CREATE INDEX IF NOT EXISTS idx_oidc_logout_revocation_expires_at
+    ON oidc_logout_revocation(expires_at);
+
 CREATE TABLE IF NOT EXISTS outbox_message (
     id TEXT PRIMARY KEY,
     tenant_id TEXT NOT NULL,

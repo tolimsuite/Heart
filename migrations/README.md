@@ -20,7 +20,7 @@
 - 默认 `MEMORY_GATEWAY_PROFILE=local`、`MEMORY_GATEWAY_DB_URL=`（空）：使用 SQLite，`init_schema()` 自动创建全量表/索引；已有 SQLite 文件通过可重复的 `CREATE TABLE IF NOT EXISTS` 与 `_ensure_columns` 兼容补列。
 - SQLite 为本地开发/测试路径；生产持久化与 pgvector 见下文。
 
-## PostgreSQL 迁移清单（001–026）
+## PostgreSQL 迁移清单（001–028）
 
 所有迁移均只做加法、使用 `IF NOT EXISTS` / 可重复执行；新增列可空或带非空默认值，不改名/不删除既有必需列。执行前备份；回滚只针对本次新增对象（或恢复备份），不得回滚 V1 既有数据。
 
@@ -52,6 +52,8 @@
 | 024 | `024_model_registry_admin.sql` | 新增 `model_registry_override` 表（route_key 主键、payload JSONB、revision、status、enabled、source、created_by/updated_by、created_at/updated_at）及 `(status,enabled)` 索引，保存管理端模型注册表覆盖记录；configs/models 文件基线不被改写。 | 迁移执行器；SQLite 自动建表；admin 模型注册表写接口使用。 |
 | 025 | `025_model_registry_change_log.sql` | 新增 `model_registry_change_log`（seq 主键、version、previous_version、route_key、change、changed_at、reason）与 `(version,seq)` 索引，以及 `model_registry_change_state`（route_key 主键、digest）；保存模型注册表版本变更日志（含 removed tombstone）与最后记录状态摘要，供 `GET /api/v1/models/registry?since=<version>` 增量同步。 | 迁移执行器；SQLite 自动建表；`ModelRegistryStore` 每次 reload/刷新写日志与 state；不修改既有表数据。 |
 | 026 | `026_model_registry_change.sql` | 新增 `model_registry_change`（revision 自增主键、route_key、change_type、previous_revision、changed_at、actor、source、detail_json）与 `(route_key,revision)` 索引；保存整数 `registry_revision` 兼容层的管理端与 reload 变更日志。 | 迁移执行器；SQLite 自动建表；`ModelRegistryStore` 写入；不修改既有表数据。 |
+| 027 | `027_oidc_logout_session.sql` | 新增 `oidc_logout_session`（session_id 主键、id_token、expires_at、created_at）及过期索引；服务端保存 BrainID OIDC 登录得到的 id_token 供 RP-initiated logout 使用，不写入 Cookie 或日志。 | 迁移执行器；SQLite 自动建表；未执行迁移前 Heart 会在登出时降级为无 `id_token_hint` 的 BrainID `/connect/logout`。 |
+| 028 | `028_oidc_logout_revocation.sql` | 新增 `oidc_logout_revocation`（kind/value 复合主键、revoked_before、expires_at、created_at）及过期索引；持久化 BrainID back-channel logout 的 sid 撤销与 sub+签发时间兜底撤销，供 `verify_session` 拒绝已撤销会话。 | 迁移执行器；SQLite 自动建表；未执行迁移前 Heart 无法持久化 back-channel 撤销记录。 |
 
 ### 011 回滚
 
@@ -117,3 +119,23 @@ DELETE FROM schema_migration WHERE version = '026_model_registry_change';
 ```
 
 仅丢弃整数 `registry_revision` 兼容层日志；`model_registry_change_log`、`model_registry_change_state`、`model_registry_override` 与模型注册表基线不受影响。回滚前须同时把 Heart 应用退回不写 026 表的版本。
+
+### 027 回滚
+
+```sql
+DROP INDEX IF EXISTS idx_oidc_logout_session_expires_at;
+DROP TABLE IF EXISTS oidc_logout_session;
+DELETE FROM schema_migration WHERE version = '027_oidc_logout_session';
+```
+
+仅丢弃服务端 OIDC 登出 id_token 记录（均为短期会话数据）；回滚后登出响应降级为 BrainID `/connect/logout`（不带 `id_token_hint`），已登录的 Heart 会话 cookie 仍会被清除。回滚前须同时把 Heart 应用退回不写 027 表的版本。
+
+### 028 回滚
+
+```sql
+DROP INDEX IF EXISTS idx_oidc_logout_revocation_expires_at;
+DROP TABLE IF EXISTS oidc_logout_revocation;
+DELETE FROM schema_migration WHERE version = '028_oidc_logout_revocation';
+```
+
+仅丢弃持久化的 back-channel logout 撤销记录；回滚期间已撤销会话的拒绝能力会失效，需同时把 Heart 应用退回不支持 back-channel 撤销的版本。再次执行 028 可重建表。
