@@ -87,6 +87,31 @@ def test_default_health_quality_backends_and_metrics_visible(client) -> None:
     } <= set(body)
 
 
+def test_builtin_ayase_quality_backend_health_ready_and_generation(tmp_path) -> None:
+    app = _app(tmp_path, quality_backend="ayase_builtin")
+    with TestClient(app) as client:
+        health = client.get("/health").json()
+        status = health["backends"]["quality_backend"]
+        assert status["requested"] == "ayase_builtin"
+        assert status["effective"] == "ayase_builtin"
+        assert status["degraded"] is False
+        assert status["reason"] is None
+        assert health["degraded"] is False
+        ready = client.get("/health/ready")
+        assert ready.status_code == 200
+        assert ready.json()["status"] == "ready"
+        assert ready.json()["blockers"] == []
+
+        response = client.post("/api/v1/generation/tasks", json={"raw_prompt": NORMAL_PROMPT})
+        assert response.status_code == 200, response.text
+        quality = response.json()["quality_result"]
+        fast_gate = quality["details"]["fast_gate"]
+        assert fast_gate["degraded"] is False
+        assert fast_gate["requested_backend"] == "ayase_builtin"
+        assert fast_gate["backend"] == "ayase_builtin"
+        assert quality["details"]["degraded"] is False
+
+
 def test_requested_ayase_without_dependency_degrades_visibly_and_audits(tmp_path) -> None:
     app = _app(tmp_path, quality_backend="ayase")
     with TestClient(app) as client:

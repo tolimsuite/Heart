@@ -151,6 +151,51 @@ def test_production_readiness_passes_when_real_runtime_backends_are_selected(mon
     assert report.errors == ()
 
 
+def test_default_production_quality_backend_is_builtin_and_not_degraded(
+    monkeypatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("MEMORY_GATEWAY_API_KEY_PEPPER", "unit-test-pepper-value")
+    compose = (ROOT / "deploy" / "docker-compose.yml").read_text(encoding="utf-8")
+    assert 'MEMORY_GATEWAY_QUALITY_BACKEND: "${MEMORY_GATEWAY_QUALITY_BACKEND:-ayase_builtin}"' in compose
+    env_example = (ROOT / "deploy" / ".env.example").read_text(encoding="utf-8")
+    assert "MEMORY_GATEWAY_QUALITY_BACKEND=ayase_builtin" in env_example
+
+    settings = _secure_production_settings(
+        tmp_path,
+        provider="doubao",
+        callback_signing_secret="unit-callback-secret",
+        preprocess_backend="pyav",
+        scene_backend="pyav",
+        keyframe_backend="heuristic",
+        ocr_backend="openai_compatible",
+        asr_backend="openai_compatible",
+        caption_backend="openai_compatible",
+        summary_backend="openai_compatible",
+        embedding_backend="doubao",
+        video_fingerprinter="provena_audit",
+        quality_backend="ayase_builtin",
+        quality_judge="llm",
+        vlm_judge="vlm",
+        task_engine="durable",
+        object_store="s3",
+        s3_bucket="unit-bucket",
+        s3_access_key="unit-access",
+        s3_secret_key="unit-secret",
+        redis_url="redis://127.0.0.1:6379/0",
+    )
+    report = evaluate_production_readiness(settings)
+    assert report.ok, report.as_dict()
+    assert report.errors == ()
+    assert "rule_quality" not in {finding.code for finding in report.warnings}
+
+    from app.infrastructure.quality.ayase_adapter import AyaseMetricsAdapter
+
+    adapter = AyaseMetricsAdapter("ayase_builtin")
+    assert adapter.effective_backend == "ayase_builtin"
+    assert adapter.degraded is False
+    assert adapter.degradation_reason is None
+
+
 def test_readiness_rejects_legacy_media_backend_field_without_real_nodes(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv("MEMORY_GATEWAY_API_KEY_PEPPER", "unit-test-pepper-value")
     settings = _secure_production_settings(

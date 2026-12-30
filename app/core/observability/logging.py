@@ -4,6 +4,7 @@ import contextlib
 import contextvars
 import json
 import logging
+import re
 from typing import Any, Iterator
 
 from app.domain.ids import iso_now
@@ -25,6 +26,33 @@ _SECRET_KEY_FRAGMENTS = (
     "access_token",
     "refresh_token",
 )
+
+_ACCESS_QUERY_SECRET_PATTERN = re.compile(
+    r"([?&](?:code|state|token|id_token|id_token_hint|secret|password|key|"
+    r"client_secret|logout_token|session)=)[^&\s\"']+",
+    re.IGNORECASE,
+)
+
+
+class AccessLogRedactionFilter(logging.Filter):
+    """Mask OIDC/session query values in Uvicorn access log paths."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if isinstance(args, tuple) and len(args) >= 3:
+            path = args[2]
+            if isinstance(path, str) and "?" in path:
+                redacted = _ACCESS_QUERY_SECRET_PATTERN.sub(r"\1<redacted>", path)
+                if redacted != path:
+                    values = list(args)
+                    values[2] = redacted
+                    record.args = tuple(values)
+        elif isinstance(args, dict):
+            for key in ("path", "full_path", "request_line"):
+                value = args.get(key)
+                if isinstance(value, str) and "?" in value:
+                    args[key] = _ACCESS_QUERY_SECRET_PATTERN.sub(r"\1<redacted>", value)
+        return True
 
 
 def redact_mapping(value: Any) -> Any:
@@ -65,10 +93,17 @@ def trace_scope(trace_id: str | None) -> Iterator[None]:
         reset_trace_id(token)
 
 
+def _configure_access_log_redaction() -> None:
+    access_logger = logging.getLogger("uvicorn.access")
+    if not any(isinstance(item, AccessLogRedactionFilter) for item in access_logger.filters):
+        access_logger.addFilter(AccessLogRedactionFilter())
+
+
 def configure_structured_logging(level: int | None = None) -> logging.Logger:
     """Attach one JSON-lines handler to the dedicated gateway logger."""
 
     global _logging_configured
+    _configure_access_log_redaction()
     logger = logging.getLogger(_LOGGER_NAME)
     logger.setLevel(level if level is not None else logging.INFO)
     logger.propagate = True
@@ -113,6 +148,7 @@ def log_event(event: str, /, level: str = "info", **fields: Any) -> None:
 
 
 __all__ = [
+    "AccessLogRedactionFilter",
     "configure_structured_logging",
     "get_trace_id",
     "log_event",

@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import logging
+
+from app.core.observability.logging import AccessLogRedactionFilter
+
 import json
 from types import SimpleNamespace
 from typing import Any
@@ -194,3 +198,28 @@ def test_snapshot_helpers_degrade_safely_when_queries_fail() -> None:
     assert quota["available"] is False
     assert quota["usage"]["calls"] == 0
     assert quota["max_usage_ratio"] == 0.0
+
+
+def test_access_log_redaction_filter_masks_oidc_query_values() -> None:
+    record = logging.LogRecord(
+        "uvicorn.access",
+        logging.INFO,
+        __file__,
+        1,
+        '%s - "%s %s HTTP/%s" %d',
+        (
+            "127.0.0.1:1234",
+            "GET",
+            "/auth/brainid/callback?code=unit-code&state=unit-state&page=2",
+            "1.1",
+            302,
+        ),
+        None,
+    )
+    assert AccessLogRedactionFilter().filter(record) is True
+    rendered = record.getMessage()
+    assert "unit-code" not in rendered
+    assert "unit-state" not in rendered
+    assert "code=<redacted>" in rendered
+    assert "state=<redacted>" in rendered
+    assert "page=2" in rendered

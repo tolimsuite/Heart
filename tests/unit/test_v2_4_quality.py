@@ -137,6 +137,37 @@ def test_ayase_adapter_rule_mode_exposes_all_metric_groups() -> None:
     assert {"nsfw", "sensitive", "toxicity"} <= set(report.safety)
 
 
+def test_ayase_adapter_builtin_backend_is_real_and_not_degraded(monkeypatch) -> None:
+    import app.infrastructure.quality.ayase_adapter as ayase_module
+
+    def unexpected_optional_probe():
+        raise AssertionError("builtin backend must not probe external modules")
+
+    monkeypatch.setattr(ayase_module, "_has_optional_module", unexpected_optional_probe)
+    adapter = AyaseMetricsAdapter("ayase_builtin")
+    assert adapter.degraded is False
+    assert adapter.effective_backend == "ayase_builtin"
+    assert adapter.degradation_reason is None
+    report = adapter.analyze(GOOD_METRICS)
+    assert report.requested_backend == "ayase_builtin"
+    assert report.backend == "ayase_builtin"
+    assert report.source == "builtin_ayase"
+    assert report.degraded is False
+    assert report.degradation_reason is None
+    assert report.visual["blur"] == 0.95
+    assert report.temporal["av_sync"] == 0.97
+    assert report.audio["clipping"] == 0.95
+    assert report.safety["nsfw"] == 0.0
+    assert report.metric_count == 18
+
+
+def test_ayase_adapter_unknown_backend_stays_degraded() -> None:
+    adapter = AyaseMetricsAdapter("unknown")
+    assert adapter.degraded is True
+    assert adapter.effective_backend == "rule"
+    assert adapter.degradation_reason == "unsupported_quality_backend:unknown"
+
+
 def test_ayase_adapter_missing_dependency_degrades_to_rule(monkeypatch) -> None:
     import app.infrastructure.quality.ayase_adapter as ayase_module
 
