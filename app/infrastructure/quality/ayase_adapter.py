@@ -1,9 +1,15 @@
 """Lazy, optional Ayase-style metric adapter (V2-4).
 
 The adapter never imports the optional metric package at module import time.
-`MEMORY_GATEWAY_QUALITY_BACKEND=ayase` requests the real package; when it is
-not installed (or fails at runtime) the adapter falls back to the existing
-rule/mock metric computation and reports an explicit degraded flag.
+Three modes are supported:
+
+- `rule`: the deterministic built-in rule metric groups (local default).
+- `ayase_builtin`: the built-in Ayase-compatible metric groups computed
+  in-process from supplied quality metrics with explicit `builtin_ayase`
+  source; no external package or network dependency.
+- `ayase`: requests an optional external `ayase`/`ayase_metrics` package;
+  when it is not installed (or fails at runtime) the adapter falls back to
+  the existing rule metric computation and reports an explicit degraded flag.
 """
 
 from __future__ import annotations
@@ -18,6 +24,8 @@ from pydantic import BaseModel, Field
 
 
 AYASE_MODULES: tuple[str, ...] = ("ayase", "ayase_metrics")
+AYASE_BUILTIN_BACKEND = "ayase_builtin"
+AYASE_BUILTIN_SOURCE = "builtin_ayase"
 
 
 def _clamp(value: Any, default: float) -> float:
@@ -99,6 +107,20 @@ def rule_metric_groups(metrics: Mapping[str, Any] | None) -> dict[str, dict[str,
     }
 
 
+def builtin_ayase_metric_groups(
+    metrics: Mapping[str, Any] | None,
+) -> dict[str, dict[str, float]]:
+    """Compute Ayase-shaped metric groups in-process from quality_metrics.
+
+    The implementation reuses the deterministic rule metric definitions
+    (visual/temporal/audio/safety) and is explicitly labelled as
+    ``builtin_ayase`` so `/health` and quality gate details never claim an
+    external Ayase package or service was used.
+    """
+
+    return rule_metric_groups(metrics)
+
+
 def _has_optional_module() -> str | None:
     for name in AYASE_MODULES:
         if name in sys.modules:
@@ -155,6 +177,9 @@ class AyaseMetricsAdapter:
         self._module_name: str | None = None
         if self.requested_backend == "rule":
             return
+        if self.requested_backend == AYASE_BUILTIN_BACKEND:
+            self.effective_backend = AYASE_BUILTIN_BACKEND
+            return
         if self.requested_backend != "ayase":
             self.degraded = True
             self.degradation_reason = (
@@ -187,9 +212,20 @@ class AyaseMetricsAdapter:
         text: str = "",
     ) -> AyaseMetricReport:
         started = time.perf_counter()
-        groups = rule_metric_groups(metrics)
+        groups = (
+            builtin_ayase_metric_groups(metrics)
+            if self.requested_backend == AYASE_BUILTIN_BACKEND
+            else rule_metric_groups(metrics)
+        )
         if self.requested_backend == "rule":
             return self._report(groups, backend="rule", source="rule", started=started)
+        if self.requested_backend == AYASE_BUILTIN_BACKEND:
+            return self._report(
+                groups,
+                backend=AYASE_BUILTIN_BACKEND,
+                source=AYASE_BUILTIN_SOURCE,
+                started=started,
+            )
         if self.degraded and self.effective_backend != "ayase":
             return self._report(
                 groups,
@@ -269,8 +305,11 @@ class AyaseMetricsAdapter:
 
 
 __all__ = [
+    "AYASE_BUILTIN_BACKEND",
+    "AYASE_BUILTIN_SOURCE",
     "AYASE_MODULES",
     "AyaseMetricReport",
     "AyaseMetricsAdapter",
+    "builtin_ayase_metric_groups",
     "rule_metric_groups",
 ]
