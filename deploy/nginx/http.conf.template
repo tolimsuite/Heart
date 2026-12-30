@@ -81,6 +81,24 @@ server {
         proxy_pass http://${HEART_UPSTREAM_HOST}:${HEART_UPSTREAM_PORT};
     }
 
+    location ^~ /logout/ {
+        add_header Cache-Control "no-store" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 30s;
+        proxy_read_timeout 30s;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host              $http_host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $heart_forwarded_proto;
+        proxy_set_header X-Forwarded-Host  $http_host;
+        proxy_pass http://${HEART_UPSTREAM_HOST}:${HEART_UPSTREAM_PORT};
+    }
+
     location ~ ^/(health|health/ready|metrics|alerts|docs|docs/oauth2-redirect|redoc|openapi\.json)$ {
         add_header X-Content-Type-Options nosniff always;
         add_header X-Frame-Options SAMEORIGIN always;

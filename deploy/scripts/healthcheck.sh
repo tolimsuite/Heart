@@ -6,3 +6,7 @@ if ! grep -Eq '"service"[[:space:]]*:[[:space:]]*"heart"' <<<"${response}"; then
   echo "Heart /health response did not identify service=heart" >&2
   exit 1
 fi
+if grep -Eq '"degraded"[[:space:]]*:[[:space:]]*true' <<<"${response}"; then
+  echo "Heart /health response reports degraded=true" >&2
+  exit 1
+fi

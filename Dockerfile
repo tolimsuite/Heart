@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1.7
-
 ARG NODE_IMAGE=node:22-bookworm-slim
 ARG PYTHON_IMAGE=python:3.12-slim
 
@@ -12,7 +10,7 @@ RUN --mount=type=cache,target=/root/.npm \
     && test -s dist/index.html
 
 FROM ${PYTHON_IMAGE} AS backend-deps
-ARG HEART_EXTRAS="v2_3,v2_4,media"
+ARG HEART_EXTRAS="v2_3,v2_4,media,vault"
 ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /opt/venv
@@ -65,7 +63,7 @@ ENV TZ=Asia/Shanghai \
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-      nginx supervisor curl gettext-base ca-certificates tzdata; \
+      nginx supervisor curl gettext-base ca-certificates tzdata socat; \
     rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/default /etc/nginx/conf.d/*; \
     mkdir -p /app /app/run/nginx /data /etc/nginx/conf.d /etc/nginx/templates \
       /var/lib/nginx/body /var/lib/nginx/fastcgi /var/lib/nginx/proxy \
