@@ -207,3 +207,106 @@ body,
   border: 1px solid var(--ant-color-border-secondary);
   border-radius: 4px;
 }
+
+/* 模型注册表列表页：页头下方紧凑摘要区（颜色与间距全部引用 antd CSS 变量） */
+.heart-gateway-models-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.heart-registry-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.heart-registry-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 108px;
+  padding: 8px 12px;
+  background: var(--ant-color-bg-container);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 8px;
+}
+
+.heart-registry-summary-label {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ant-color-text-secondary);
+}
+
+.heart-registry-summary-value {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--ant-color-text);
+}
+
+.heart-registry-reload {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--ant-color-bg-container);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 8px;
+}
+
+.heart-registry-reload-title {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ant-color-text-secondary);
+}
+
+.heart-registry-reload-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.heart-registry-reload-field {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.heart-registry-reload-value {
+  font-size: 13px;
+}
+
+/* 筛选区按钮组：重置 / 查询 / 展开收起始终横排、右对齐、不换行 */
+.heart-gateway-models-search {
+  .ant-pro-query-filter-actions,
+  .ant-pro-query-filter-collapse-button,
+  .heart-gateway-models-search-actions {
+    white-space: nowrap;
+  }
+
+  /* optionRender 返回单节点时 ProTable 不会包默认的 flex+gap 容器，这里自带间距对齐默认视觉。 */
+  .heart-gateway-models-search-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ant-pro-query-filter-actions .ant-space {
+    flex-wrap: nowrap;
+  }
+}
+
+.heart-gateway-models-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.heart-gateway-models-status-switch {
+  display: inline-flex;
+  align-items: center;
+}
