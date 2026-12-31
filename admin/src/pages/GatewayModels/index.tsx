@@ -1,17 +1,17 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { PageContainer, ProTable, type ActionType, type ProColumns } from '@ant-design/pro-components';
-import { Badge, Button, Dropdown, Popconfirm, Tag, Tooltip, Typography } from 'antd';
+import { Alert, Button, Dropdown, Popconfirm, Switch, Tag, Tooltip, Typography } from 'antd';
 import type { MenuProps } from 'antd';
-import { DownOutlined, LoginOutlined, PlusOutlined, ReloadOutlined, SyncOutlined } from '@ant-design/icons';
+import { DownOutlined, PlusOutlined, ReloadOutlined, SyncOutlined } from '@ant-design/icons';
 import { history } from '@umijs/max';
 import {
   deleteModelRegistry,
   getModelRegistryDetail,
   listModelRegistry,
-  logoutHeartSession,
   reloadModelRegistry,
   updateModelRegistryStatus,
   type ModelRegistryDetailResponse,
+  type ModelRegistryReloadResponse,
   type ModelRegistrySummary,
 } from '../../services/modelRegistry';
 import { feedback } from '../../utils/feedback';
@@ -21,21 +21,33 @@ import { FIELD_LABELS as L, FIELD_TOOLTIPS as T } from './labels';
 import CreateModelStepsDrawer from './CreateModelStepsDrawer';
 import ModelDetailDrawer, { formatDateTime } from './ModelDetailDrawer';
 import ModelFormDrawer, { type ModelEditState } from './ModelFormDrawer';
-import { invalidateRegistryCatalog } from './registryCatalog';
-import AppearanceControl from '../../components/AppearanceControl';
+import RegistryReloadPanel from './RegistryReloadPanel';
+import RegistrySummaryBar from './RegistrySummaryBar';
+import { uniqueProviders, uniqueVendors } from './registryCatalog';
+import { useRefreshableRegistryCatalog } from './useRefreshableRegistryCatalog';
 
-const COLUMNS_STATE_STORAGE_KEY = 'heart-gateway-models-columns-v2';
+const COLUMNS_STATE_STORAGE_KEY = 'heart-gateway-models-columns-v3';
 
 const DEFAULT_COLUMNS_STATE = {
   provider: { show: false },
+  capability_revision: { show: false },
+  updated: { show: false },
   capability_count: { show: false },
   revision: { show: false },
   updated_by: { show: false },
   updated_at: { show: false },
 };
 
+const SEARCH_SPAN = { xs: 24, sm: 12, md: 8, lg: 8, xl: 6, xxl: 6 };
+
 export default function GatewayModelsPage() {
   const actionRef = useRef<ActionType>();
+  // 来自审计记录「在模型列表中查看」的跳转参数；只在挂载时读取一次，重置后清空并移除 URL 参数。
+  const initialRouteKey = useMemo(() => {
+    if (typeof window === 'undefined') return '';
+    return (new URLSearchParams(window.location.search).get('route_key') || '').trim();
+  }, []);
+  const [routeKeyFilter, setRouteKeyFilter] = useState(initialRouteKey);
   const [createOpen, setCreateOpen] = useState(false);
   const [copyFromKey, setCopyFromKey] = useState<string | null>(null);
   const [editState, setEditState] = useState<ModelEditState | null>(null);
@@ -47,10 +59,30 @@ export default function GatewayModelsPage() {
   const [editLoading, setEditLoading] = useState<string | null>(null);
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null);
   const [reloadLoading, setReloadLoading] = useState(false);
-  const [pendingConfirm, setPendingConfirm] = useState<{
-    kind: 'status' | 'delete';
-    record: ModelRegistrySummary;
-  } | null>(null);
+  const [reloadRecord, setReloadRecord] = useState<ModelRegistryReloadResponse | null>(null);
+  const [pendingDeleteKey, setPendingDeleteKey] = useState<string | null>(null);
+
+  /** 清除来自审计记录的 route_key 筛选：同时去掉 URL 参数，避免刷新后再次带入。 */
+  const clearRouteKeyFilter = useCallback(() => {
+    if (!routeKeyFilter) return;
+    setRouteKeyFilter('');
+    if (typeof window !== 'undefined' && window.location.search) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('route_key');
+      history.replace(`${url.pathname}${url.search}${url.hash}`);
+    }
+  }, [routeKeyFilter]);
+
+  const catalog = useRefreshableRegistryCatalog();
+  const catalogUnavailable = Boolean(catalog.errorText);
+  const vendorOptions = useMemo(
+    () => uniqueVendors(catalog.items).map((value) => ({ value, label: value })),
+    [catalog.items],
+  );
+  const providerOptions = useMemo(
+    () => uniqueProviders(catalog.items).map((value) => ({ value, label: value })),
+    [catalog.items],
+  );
 
   const fetchList = useCallback(async (params: Record<string, any>) => {
     try {
@@ -110,13 +142,16 @@ export default function GatewayModelsPage() {
           ? `已停用 ${record.route_key}（修订号 ${response.revision}）`
           : `已启用 ${record.route_key}（修订号 ${response.revision}）`,
       );
+      catalog.refresh();
       actionRef.current?.reload();
     } catch (error: unknown) {
       if (isApiRequestError(error)) {
         if (error.status === 409) {
           const details = error.details as { expected_revision?: number; current_revision?: number };
+          const expected = details?.expected_revision ?? record.revision;
+          const current = details?.current_revision;
           feedback.error(
-            `修订号冲突（409）：期望修订号=${details?.expected_revision ?? record.revision}，当前修订号=${details?.current_revision ?? '?'}，已刷新列表，请重试。`,
+            `该模型已被其他操作修改：提交时基于修订号 ${expected}，服务器当前修订号为 ${current ?? '未知'}。已刷新列表，请重试。`,
           );
           actionRef.current?.reload();
         } else if (!error.notified) {
@@ -136,22 +171,23 @@ export default function GatewayModelsPage() {
       const response = await deleteModelRegistry(record.route_key, record.revision);
       feedback.success(
         response.reverted_to === 'config'
-          ? `已删除 ${response.route_key} 的管理端覆盖（原修订号=${response.previous_revision}），已回退文件基线`
-          : `已删除 ${response.route_key}（原修订号=${response.previous_revision}），已从注册表移除`,
+          ? `已删除 ${response.route_key} 的管理端覆盖（原修订号 ${response.previous_revision}），已回退文件基线`
+          : `已删除 ${response.route_key}（原修订号 ${response.previous_revision}），已从注册表移除`,
       );
-      invalidateRegistryCatalog();
+      catalog.refresh();
       actionRef.current?.reload();
     } catch (error: unknown) {
       if (isApiRequestError(error)) {
-        if (error.status === 409 && error.code === 'conflict') {
+        if (error.status === 409) {
           const details = error.details as { expected_revision?: number; current_revision?: number };
+          const expected = details?.expected_revision ?? record.revision;
+          const current = details?.current_revision;
           feedback.error(
-            `删除冲突（409）：期望修订号=${details?.expected_revision ?? record.revision}，当前修订号=${details?.current_revision ?? '?'}，已刷新列表，请重试。`,
+            `删除冲突：该模型已被其他操作修改（提交时基于修订号 ${expected}，服务器当前修订号为 ${current ?? '未知'}）。已刷新列表，请重试。`,
           );
           actionRef.current?.reload();
         } else if (!error.notified) {
           feedback.error(error.message);
-          if (error.status === 409) actionRef.current?.reload();
         }
       } else {
         feedback.error((error as Error)?.message ?? '删除失败');
@@ -165,9 +201,14 @@ export default function GatewayModelsPage() {
     setReloadLoading(true);
     try {
       const response = await reloadModelRegistry();
-      feedback.success(
-        `注册表已重载：文件基线 ${response.base_count} 条，管理端覆盖 ${response.override_count} 条，生效模型 ${response.effective_count} 条`,
-      );
+      setReloadRecord(response);
+      const summary = `文件基线 ${response.base_count} 条，管理端覆盖 ${response.override_count} 条，生效模型 ${response.effective_count} 条`;
+      if (response.degraded) {
+        feedback.warning(`注册表已重载，但结果为降级：${summary}`);
+      } else {
+        feedback.success(`注册表已重载：${summary}`);
+      }
+      catalog.refresh();
       actionRef.current?.reload();
     } catch (error: unknown) {
       if (!isApiRequestError(error) || !error.notified) {
@@ -185,23 +226,7 @@ export default function GatewayModelsPage() {
   const handleMoreAction = (key: string, record: ModelRegistrySummary) => {
     if (key === 'copy') openCopy(record);
     else if (key === 'history') openHistory(record);
-    else if (key === 'status' || key === 'delete') {
-      setPendingConfirm({ kind: key, record });
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      const response = await logoutHeartSession();
-      feedback.success('已退出 BrainID 管理员会话');
-      const logoutUrl = typeof response?.logout_url === 'string' ? response.logout_url.trim() : '';
-      window.location.assign(logoutUrl || '/login');
-    } catch (error: unknown) {
-      if (!isApiRequestError(error) || !error.notified) {
-        feedback.error((error as Error)?.message ?? '退出登录失败');
-      }
-      window.location.assign('/login');
-    }
+    else if (key === 'delete') setPendingDeleteKey(record.route_key);
   };
 
   const columns: ProColumns<ModelRegistrySummary>[] = [
@@ -217,14 +242,36 @@ export default function GatewayModelsPage() {
       tooltip: T.vendor,
       dataIndex: 'vendor',
       hideInTable: true,
-      fieldProps: { placeholder: '例如 hunyuan' },
+      valueType: catalogUnavailable ? undefined : 'select',
+      fieldProps: catalogUnavailable
+        ? { placeholder: '例如 hunyuan' }
+        : {
+            allowClear: true,
+            showSearch: true,
+            optionFilterProp: 'label',
+            placeholder: '选择或搜索厂商',
+            options: vendorOptions,
+            loading: catalog.loading,
+            notFoundContent: catalog.loading ? '正在加载目录…' : '没有匹配的厂商',
+          },
     },
     {
       title: L.provider,
       tooltip: T.provider,
       dataIndex: 'provider',
       hideInTable: true,
-      fieldProps: { placeholder: '例如 tencent' },
+      valueType: catalogUnavailable ? undefined : 'select',
+      fieldProps: catalogUnavailable
+        ? { placeholder: '例如 tencent' }
+        : {
+            allowClear: true,
+            showSearch: true,
+            optionFilterProp: 'label',
+            placeholder: '选择或搜索接入渠道',
+            options: providerOptions,
+            loading: catalog.loading,
+            notFoundContent: catalog.loading ? '正在加载目录…' : '没有匹配的接入渠道',
+          },
     },
     {
       title: L.modality,
@@ -246,28 +293,32 @@ export default function GatewayModelsPage() {
       title: '模型',
       key: 'model',
       hideInSearch: true,
-      width: 244,
-      render: (_, record) => (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-          <Typography.Text strong ellipsis={{ tooltip: record.display_name || '—' }} style={{ maxWidth: '100%' }}>
-            {record.display_name || '—'}
-          </Typography.Text>
-          <Typography.Text
-            type="secondary"
-            copyable={{ text: record.route_key }}
-            ellipsis={{ tooltip: record.route_key }}
-            style={{ fontSize: 12, maxWidth: '100%' }}
-          >
-            {record.route_key}
-          </Typography.Text>
-        </div>
-      ),
+      width: 260,
+      fixed: 'left',
+      render: (_, record) => {
+        const primaryText = record.display_name || record.model_name || '—';
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+            <Typography.Text strong ellipsis={{ tooltip: primaryText }} style={{ maxWidth: '100%' }}>
+              {primaryText}
+            </Typography.Text>
+            <Typography.Text
+              type="secondary"
+              copyable={{ text: record.route_key }}
+              ellipsis={{ tooltip: record.route_key }}
+              style={{ fontSize: 12, maxWidth: '100%' }}
+            >
+              {record.route_key}
+            </Typography.Text>
+          </div>
+        );
+      },
     },
     {
       title: L.vendor,
       tooltip: T.vendor,
       dataIndex: 'vendor',
-      width: 80,
+      width: 96,
       ellipsis: true,
       hideInSearch: true,
     },
@@ -284,10 +335,40 @@ export default function GatewayModelsPage() {
       tooltip: T.enabled,
       dataIndex: 'enabled',
       hideInSearch: true,
-      width: 76,
-      render: (_, record) => (
-        <Badge status={record.enabled ? 'success' : 'default'} text={record.enabled ? '启用' : '停用'} />
-      ),
+      width: 92,
+      render: (_, record) => {
+        const loading = statusLoading === record.route_key;
+        const control = (
+          <Switch
+            size="small"
+            checked={record.enabled}
+            loading={loading}
+            disabled={loading}
+            checkedChildren="启用"
+            unCheckedChildren="停用"
+            onChange={record.enabled ? undefined : () => void handleToggleStatus(record)}
+          />
+        );
+        if (!record.enabled) return control;
+        return (
+          <Popconfirm
+            title="确认停用该模型？"
+            description={(
+              <div>
+                <div>路由键：{record.route_key}</div>
+                <div>当前修订号：{record.revision}</div>
+                <div>停用后该模型不再参与路由。</div>
+              </div>
+            )}
+            okText="确认停用"
+            okButtonProps={{ danger: true, loading }}
+            cancelText="取消"
+            onConfirm={() => void handleToggleStatus(record)}
+          >
+            <span className="heart-gateway-models-status-switch">{control}</span>
+          </Popconfirm>
+        );
+      },
     },
     {
       title: '能力 / 修订',
@@ -379,15 +460,12 @@ export default function GatewayModelsPage() {
       title: '操作',
       key: 'operation',
       valueType: 'option',
-      width: 144,
+      width: 148,
       fixed: 'right',
       render: (_, record) => {
-        const pending = pendingConfirm?.record.route_key === record.route_key ? pendingConfirm : null;
-        const isDelete = pending?.kind === 'delete';
         const menuItems: MenuProps['items'] = [
           { key: 'copy', label: '复制' },
           { key: 'history', label: '历史' },
-          { key: 'status', label: record.enabled ? '停用' : '启用', danger: record.enabled },
           { type: 'divider' },
           record.source === 'database'
             ? { key: 'delete', label: '删除', danger: true, disabled: deleteLoading === record.route_key }
@@ -403,15 +481,14 @@ export default function GatewayModelsPage() {
               },
         ];
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
-            <Button key="detail" type="link" size="small" style={{ paddingInline: 0, fontSize: 12 }} onClick={() => openDetail(record)}>
+          <div className="heart-gateway-models-actions">
+            <Button key="detail" type="link" size="small" onClick={() => openDetail(record)}>
               查看详情
             </Button>
             <Button
               key="edit"
               type="link"
               size="small"
-              style={{ paddingInline: 0, fontSize: 12 }}
               loading={editLoading === record.route_key}
               onClick={() => void openEdit(record.route_key)}
             >
@@ -419,34 +496,24 @@ export default function GatewayModelsPage() {
             </Button>
             <Popconfirm
               key="more-confirm"
-              open={Boolean(pending)}
-              title={isDelete ? '确认删除该模型的管理端覆盖？' : record.enabled ? '确认停用该模型？' : '确认启用该模型？'}
-              description={
+              open={pendingDeleteKey === record.route_key}
+              title="确认删除该模型的管理端覆盖？"
+              description={(
                 <div>
-                  <div>
-                    路由键（<Typography.Text type="secondary">route_key</Typography.Text>）：{record.route_key}
-                  </div>
-                  <div>
-                    期望修订号（<Typography.Text type="secondary">expected_revision</Typography.Text>）：{record.revision}
-                  </div>
-                  {isDelete ? <div>只删除管理端数据库中的覆盖记录，不会修改 configs/models 文件。</div> : null}
+                  <div>路由键：{record.route_key}</div>
+                  <div>当前修订号：{record.revision}</div>
+                  <div>只删除管理端数据库中的覆盖记录，不会修改 configs/models 文件。</div>
                 </div>
-              }
-              okText={isDelete ? '确认删除' : '确认'}
-              okButtonProps={{
-                danger: isDelete,
-                loading: isDelete ? deleteLoading === record.route_key : statusLoading === record.route_key,
-              }}
+              )}
+              okText="确认删除"
+              okButtonProps={{ danger: true, loading: deleteLoading === record.route_key }}
               cancelText="取消"
               onOpenChange={(open) => {
-                if (!open) setPendingConfirm(null);
+                if (!open) setPendingDeleteKey(null);
               }}
               onConfirm={async () => {
-                const action = pending;
-                if (!action) return;
-                if (action.kind === 'delete') await handleDelete(record);
-                else await handleToggleStatus(record);
-                setPendingConfirm(null);
+                await handleDelete(record);
+                setPendingDeleteKey(null);
               }}
             >
               <Dropdown
@@ -456,7 +523,7 @@ export default function GatewayModelsPage() {
                   onClick: ({ key }) => handleMoreAction(key, record),
                 }}
               >
-                <Button type="link" size="small" style={{ paddingInline: 0, fontSize: 12 }}>
+                <Button type="link" size="small">
                   更多 <DownOutlined />
                 </Button>
               </Dropdown>
@@ -469,23 +536,46 @@ export default function GatewayModelsPage() {
   return (
     <PageContainer
       header={{
-        title: '网关管控',
+        title: '模型注册表',
         subTitle: 'Heart 模型注册表 · 管理接口',
-        extra: [
-          <AppearanceControl key="appearance" />,
-          <Button key="logout" size="small" icon={<LoginOutlined />} onClick={() => void handleLogout()}>
-            退出登录
-          </Button>,
-        ],
       }}
     >
+      <div className="heart-gateway-models-overview">
+        <RegistrySummaryBar items={catalog.items} loading={catalog.loading} errorText={catalog.errorText} />
+        <RegistryReloadPanel record={reloadRecord} />
+      </div>
+
+      {routeKeyFilter ? (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={`已按路由键筛选：${routeKeyFilter}（来自审计记录）`}
+          action={
+            <Button size="small" onClick={clearRouteKeyFilter}>
+              清除筛选
+            </Button>
+          }
+        />
+      ) : null}
+
       <ProTable<ModelRegistrySummary>
-        headerTitle="模型注册表"
+        key={routeKeyFilter ? 'models-route-key-filtered' : 'models-plain'}
         actionRef={actionRef}
         rowKey="route_key"
         columns={columns}
         request={fetchList}
-        search={{ labelWidth: 'auto', span: 8, defaultCollapsed: false }}
+        form={routeKeyFilter ? { initialValues: { keyword: routeKeyFilter } } : undefined}
+        onReset={clearRouteKeyFilter}
+        search={{
+          labelWidth: 'auto',
+          span: SEARCH_SPAN,
+          defaultCollapsed: false,
+          className: 'heart-gateway-models-search',
+          // 返回长度 1 的数组时 ProTable 会直接渲染该节点、绕过默认的 flex gap 容器，
+          // 因此这里自己给出 flex + gap，保证「重置 / 查询 / 展开收起」横排且有间距。
+          optionRender: (_searchConfig, _props, dom) => [<span key="heart-search-actions" className="heart-gateway-models-search-actions">{dom}</span>],
+        }}
         pagination={{ defaultPageSize: 20, showSizeChanger: true, pageSizeOptions: [10, 20, 50, 100] }}
         options={{ reload: false, density: false, setting: true, fullScreen: false }}
         columnsState={{
@@ -498,9 +588,19 @@ export default function GatewayModelsPage() {
           <Button key="refresh" icon={<ReloadOutlined />} onClick={() => actionRef.current?.reload()}>
             刷新
           </Button>,
-          <Button key="reload" icon={<SyncOutlined />} loading={reloadLoading} onClick={() => void handleReload()}>
-            重载注册表
-          </Button>,
+          <Popconfirm
+            key="reload"
+            title="确认重载注册表？"
+            description="将重新读取 configs/models 文件基线与数据库中的管理端覆盖，重载期间模型路由可能短暂受影响。"
+            okText="确认重载"
+            okButtonProps={{ loading: reloadLoading }}
+            cancelText="取消"
+            onConfirm={() => void handleReload()}
+          >
+            <Button icon={<SyncOutlined />} loading={reloadLoading}>
+              重载注册表
+            </Button>
+          </Popconfirm>,
           <Button
             key="create"
             type="primary"
@@ -526,7 +626,7 @@ export default function GatewayModelsPage() {
           onSaved={() => {
             setCreateOpen(false);
             setCopyFromKey(null);
-            invalidateRegistryCatalog();
+            catalog.refresh();
             actionRef.current?.reload();
           }}
         />
@@ -539,7 +639,7 @@ export default function GatewayModelsPage() {
           onClose={() => setEditState(null)}
           onSaved={() => {
             setEditState(null);
-            invalidateRegistryCatalog();
+            catalog.refresh();
             actionRef.current?.reload();
           }}
           onRefreshDetail={(detail: ModelRegistryDetailResponse) => {

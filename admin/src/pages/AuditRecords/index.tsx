@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { PageContainer, ProTable, type ActionType, type ProColumns } from '@ant-design/pro-components';
-import { Alert, Button, Tag, Tooltip, Typography } from 'antd';
+import { Alert, Button, Collapse, Descriptions, Space, Tag, Tooltip, Typography } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
+import { history } from '@umijs/max';
 import dayjs from 'dayjs';
 import { listModelRegistryAudit, type ModelRegistryAuditItem } from '../../services/modelRegistry';
 import { feedback } from '../../utils/feedback';
@@ -10,13 +11,46 @@ import {
   ACTION_LABELS,
   AUDIT_FIELD_LABELS as AL,
   AUDIT_FIELD_TOOLTIPS as AT,
+  FIELD_LABELS,
+  FIELD_TOOLTIPS,
+  STATUS_LABELS,
   actionLabel,
+  boolLabel,
+  enumLabel,
+  registrySourceLabel,
+  type LabelDict,
 } from '../GatewayModels/labels';
-import AppearanceControl from '../../components/AppearanceControl';
+import { FieldLabel } from '../GatewayModels/FieldLabel';
 
 const ACTION_VALUE_ENUM: Record<string, { text: string }> = Object.fromEntries(
   Object.entries(ACTION_LABELS).map(([value, text]) => [value, { text }]),
 );
+
+// 审计 detail 只含标量字段，这里补齐 labels.ts 未登记的 key，不改动已有文案。
+const DETAIL_FIELD_LABELS: LabelDict = {
+  ...FIELD_LABELS,
+  ...AL,
+  previous_revision: '原修订号',
+  reverted_to: '回退到',
+  base_count: '文件基线数',
+  override_count: '管理端覆盖数',
+  effective_count: '生效模型数',
+};
+
+const DETAIL_FIELD_TOOLTIPS: LabelDict = {
+  ...FIELD_TOOLTIPS,
+  ...AT,
+  previous_revision: '原修订号（previous_revision）：本次动作发生前的模型修订号。',
+  reverted_to: '回退到（reverted_to）：删除管理端覆盖后模型回到的状态；文件基线（config）或已移除（removed）。',
+  base_count: '文件基线数（base_count）：重载后配置文件中的模型数量。',
+  override_count: '管理端覆盖数（override_count）：重载后管理端数据库中的覆盖记录数量。',
+  effective_count: '生效模型数（effective_count）：重载后实际参与路由的模型数量。',
+};
+
+const REVERTED_TO_LABELS: LabelDict = {
+  config: '文件基线',
+  removed: '已移除',
+};
 
 function actionColor(action: string): string {
   if (action.endsWith('.created')) return 'green';
@@ -41,14 +75,57 @@ function toIso(value: unknown): string | undefined {
   return parsed.isValid() ? parsed.toISOString() : text;
 }
 
-function detailSummary(detail: Record<string, any> | null | undefined): string {
-  if (!detail || Object.keys(detail).length === 0) return '{}';
+function jsonBlock(value: unknown): string {
   try {
-    const text = JSON.stringify(detail);
-    return text.length > 180 ? `${text.slice(0, 180)}…` : text;
+    return JSON.stringify(value ?? null, null, 2);
   } catch {
-    return String(detail);
+    return String(value);
   }
+}
+
+function detailFieldLabel(key: string): string {
+  return DETAIL_FIELD_LABELS[key] ?? key;
+}
+
+function detailValueText(key: string, value: unknown): string {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'boolean') return boolLabel(value);
+  if (key === 'status') return enumLabel(STATUS_LABELS, String(value));
+  if (key === 'source') return registrySourceLabel(String(value));
+  if (key === 'reverted_to') return enumLabel(REVERTED_TO_LABELS, String(value));
+  if (typeof value === 'object') return jsonBlock(value);
+  return String(value);
+}
+
+function detailFieldNode(key: string): React.ReactNode {
+  if (key in DETAIL_FIELD_LABELS) {
+    return <FieldLabel label={DETAIL_FIELD_LABELS[key]} tooltip={DETAIL_FIELD_TOOLTIPS[key]} />;
+  }
+  return <FieldLabel label={key} tooltip={`未登记的字段（${key}）：labels.ts 中暂无中文标签，按原字段名展示。`} />;
+}
+
+function detailValueNode(key: string, value: unknown): React.ReactNode {
+  if (value === null || value === undefined || value === '') {
+    return <Typography.Text type="secondary">—</Typography.Text>;
+  }
+  if (typeof value === 'object') {
+    return <pre className="heart-json">{jsonBlock(value)}</pre>;
+  }
+  const text = detailValueText(key, value);
+  const raw = String(value);
+  if (text === raw) return text;
+  return (
+    <Tooltip title={`原值：${raw}`}>
+      <span>{text}</span>
+    </Tooltip>
+  );
+}
+
+function detailSummary(detail: Record<string, any> | null | undefined): string {
+  const entries = Object.entries(detail ?? {});
+  if (entries.length === 0) return '{}';
+  const text = entries.map(([key, value]) => `${detailFieldLabel(key)}：${detailValueText(key, value)}`).join(' · ');
+  return text.length > 180 ? `${text.slice(0, 180)}…` : text;
 }
 
 export default function AuditRecordsPage() {
@@ -166,7 +243,7 @@ export default function AuditRecordsPage() {
       width: 280,
       ellipsis: true,
       render: (_, record) => (
-        <Typography.Text code type="secondary" style={{ fontSize: 12 }}>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
           {detailSummary(record.detail)}
         </Typography.Text>
       ),
@@ -178,7 +255,6 @@ export default function AuditRecordsPage() {
       header={{
         title: '审计记录',
         subTitle: '模型注册表审计 · 按创建时间倒序',
-        extra: [<AppearanceControl key="appearance" />],
       }}
     >
       {initialRouteKey ? (
@@ -202,9 +278,38 @@ export default function AuditRecordsPage() {
         options={{ reload: false, density: false, setting: true, fullScreen: false }}
         scroll={{ x: 1310 }}
         expandable={{
-          expandedRowRender: (record) => (
-            <pre className="heart-json">{JSON.stringify(record.detail ?? {}, null, 2)}</pre>
-          ),
+          expandedRowRender: (record) => {
+            const entries = Object.entries(record.detail ?? {});
+            return (
+              <Space direction="vertical" size={8} style={{ width: '100%' }}>
+                <Descriptions size="small" column={2} bordered>
+                  {entries.map(([key, value]) => (
+                    <Descriptions.Item key={key} label={detailFieldNode(key)}>
+                      {detailValueNode(key, value)}
+                    </Descriptions.Item>
+                  ))}
+                </Descriptions>
+                <Collapse
+                  size="small"
+                  items={[
+                    {
+                      key: 'raw',
+                      label: '原始 JSON',
+                      children: <pre className="heart-json">{jsonBlock(record.detail)}</pre>,
+                    },
+                  ]}
+                />
+                {record.route_key && record.route_key !== '*' ? (
+                  <Button
+                    size="small"
+                    onClick={() => history.push(`/gateway/models?route_key=${encodeURIComponent(record.route_key as string)}`)}
+                  >
+                    在模型列表中查看
+                  </Button>
+                ) : null}
+              </Space>
+            );
+          },
           rowExpandable: (record) => Boolean(record.detail && Object.keys(record.detail).length > 0),
         }}
         toolBarRender={() => [

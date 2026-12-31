@@ -18,7 +18,6 @@ import {
   enumLabel,
 } from '../GatewayModels/labels';
 import CredentialFormDrawer, { type CredentialFormState } from './CredentialFormDrawer';
-import AppearanceControl from '../../components/AppearanceControl';
 
 function formatTime(value?: string | null): string {
   if (!value) return '—';
@@ -42,7 +41,7 @@ export default function ProviderCredentialsPage() {
       if (isApiRequestError(error)) {
         if (!error.notified) feedback.error(error.message);
       } else {
-        feedback.error((error as Error)?.message ?? '加载接入渠道凭证失败');
+        feedback.error((error as Error)?.message ?? '加载接入凭证失败');
       }
       return { data: [], total: 0, success: false };
     }
@@ -203,9 +202,8 @@ export default function ProviderCredentialsPage() {
   return (
     <PageContainer
       header={{
-        title: '接入渠道凭证',
+        title: '接入凭证',
         subTitle: '凭证引用（环境变量 / Vault）· 不保存、不返回明文密钥',
-        extra: [<AppearanceControl key="appearance" />],
       }}
     >
       <Alert

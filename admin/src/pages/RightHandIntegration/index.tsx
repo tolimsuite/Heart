@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PageContainer, ProTable, type ProColumns } from '@ant-design/pro-components';
-import { Alert, Button, Card, Col, Descriptions, Empty, Row, Select, Space, Statistic, Table, Tag, Tooltip, Typography, theme } from 'antd';
+import { Alert, Button, Card, Col, Descriptions, Empty, Row, Select, Space, Statistic, Switch, Table, Tag, Tooltip, Typography, theme } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -31,6 +31,8 @@ const LIMIT_OPTIONS = [
   { value: 50, label: '最近 50 条' },
   { value: 100, label: '最近 100 条' },
 ];
+
+const AUTO_REFRESH_INTERVAL_MS = 30_000;
 
 function formatDateTime(value: string | null | undefined): string {
   if (!value) return '—';
@@ -71,6 +73,7 @@ export default function RightHandIntegrationPage() {
   const [data, setData] = useState<RightHandIntegrationResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [autoRefresh, setAutoRefresh] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -94,6 +97,14 @@ export default function RightHandIntegrationPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!autoRefresh) return undefined;
+    const timer = window.setInterval(() => {
+      void load();
+    }, AUTO_REFRESH_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [autoRefresh, load]);
 
   const checks = useMemo(() => {
     const map: Record<string, RightHandIntegrationCheck> = {};
@@ -150,13 +161,15 @@ export default function RightHandIntegrationPage() {
 
   const callColumns: ProColumns<RightHandRecentCall>[] = [
     {
-      title: 'time',
+      title: '时间',
+      tooltip: '原始字段 time',
       dataIndex: 'time',
       width: 180,
       render: (_, record) => formatDateTime(record.time),
     },
     {
-      title: 'trace_id',
+      title: '追踪 ID',
+      tooltip: '原始字段 trace_id',
       dataIndex: 'trace_id',
       width: 220,
       render: (_, record) =>
@@ -167,14 +180,16 @@ export default function RightHandIntegrationPage() {
         ),
     },
     {
-      title: 'task_id',
+      title: '任务 ID',
+      tooltip: '原始字段 task_id',
       dataIndex: 'task_id',
       width: 210,
       render: (_, record) =>
         record.task_id ? <Typography.Text copyable>{record.task_id}</Typography.Text> : '—',
     },
     {
-      title: 'route_key / model',
+      title: '路由与模型',
+      tooltip: '原始字段 route_key / model',
       dataIndex: 'route_key',
       width: 260,
       render: (_, record) => (
@@ -185,13 +200,15 @@ export default function RightHandIntegrationPage() {
       ),
     },
     {
-      title: 'status',
+      title: '状态',
+      tooltip: '原始字段 status',
       dataIndex: 'status',
       width: 110,
       render: (_, record) => <Tag color={statusColor(record.status)}>{record.status || '—'}</Tag>,
     },
     {
-      title: 'duration_ms',
+      title: '耗时',
+      tooltip: '原始字段 duration_ms',
       dataIndex: 'duration_ms',
       width: 120,
       render: (_, record) =>
@@ -200,7 +217,8 @@ export default function RightHandIntegrationPage() {
           : `${record.duration_ms} ms`,
     },
     {
-      title: 'error',
+      title: '错误',
+      tooltip: '原始字段 error_code / error_message',
       dataIndex: 'error_code',
       width: 240,
       render: (_, record) =>
@@ -219,9 +237,18 @@ export default function RightHandIntegrationPage() {
 
   const topErrorColumns: ColumnsType<RightHandTopError> = [
     { title: '排名', width: 70, render: (_value: unknown, _record: RightHandTopError, index: number) => index + 1 },
-    { title: 'error_code', dataIndex: 'error_code', render: (code: string) => <Typography.Text code>{code}</Typography.Text> },
+    {
+      title: '错误码',
+      dataIndex: 'error_code',
+      render: (code: string) => <Typography.Text code>{code}</Typography.Text>,
+    },
     { title: '次数', dataIndex: 'count', width: 80 },
-    { title: '最近发生', dataIndex: 'last_seen', width: 190, render: (value: string | null) => formatDateTime(value) },
+    {
+      title: '最近发生',
+      dataIndex: 'last_seen',
+      width: 190,
+      render: (value: string | null) => formatDateTime(value),
+    },
   ];
 
   const consumer = data?.consumer;
@@ -231,6 +258,14 @@ export default function RightHandIntegrationPage() {
       title="RightHand 对接"
       subTitle="只读自检：Heart 当前运行配置、模型注册表与最近交互"
       extra={[
+        <Space key="auto-refresh" size={4}>
+          <Typography.Text type="secondary">自动刷新（30 秒）</Typography.Text>
+          <Switch
+            size="small"
+            checked={autoRefresh}
+            onChange={(checked: boolean) => setAutoRefresh(checked)}
+          />
+        </Space>,
         <Button
           key="refresh"
           icon={<ReloadOutlined />}
@@ -283,7 +318,7 @@ export default function RightHandIntegrationPage() {
               <Card size="small">
                 <Statistic
                   title="调度器"
-                  value={checks.scheduler_enabled?.ok ? 'true' : 'false'}
+                  value={checks.scheduler_enabled?.ok ? '已启用' : '已停用'}
                   valueStyle={{ color: checks.scheduler_enabled?.ok ? token.colorSuccess : token.colorError }}
                 />
               </Card>
