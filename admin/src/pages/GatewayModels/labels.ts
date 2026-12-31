@@ -76,6 +76,13 @@ export const FIELD_LABELS: LabelDict = {
   action: '动作',
   detail: '详情',
   created_range: '时间范围',
+  reloaded: '重载结果',
+  registry_version: '注册表版本',
+  base_count: '文件基线条数',
+  override_count: '管理端覆盖条数',
+  effective_count: '生效模型条数',
+  degraded: '是否降级',
+  refreshed_at: '重载时间',
 };
 
 export const FIELD_TOOLTIPS: LabelDict = {
@@ -153,6 +160,13 @@ export const FIELD_TOOLTIPS: LabelDict = {
   action: '动作（action）：审计记录的动作类型；可选创建模型、更新模型、启停模型、删除模型、重载注册表；默认不限。',
   detail: '详情（detail）：该动作的详细内容；点击行左侧的「+」展开完整 JSON。',
   created_range: '时间范围（created_from / created_to）：按审计记录的创建时间筛选；示例：2026-12-25 00:00:00 ～ 23:59:59；默认不限。',
+  reloaded: '重载结果（reloaded）：最近一次「重载注册表」是否成功执行；未重载过时显示 —。',
+  registry_version: '注册表版本（registry_version）：最近一次重载后 Heart 注册表的版本标识；仅重载接口返回，列表接口不提供。',
+  base_count: '文件基线条数（base_count）：最近一次重载读取到的 configs/models 文件基线模型数量。',
+  override_count: '管理端覆盖条数（override_count）：最近一次重载读取到的数据库管理端覆盖记录数量。',
+  effective_count: '生效模型条数（effective_count）：最近一次重载后实际生效的模型数量。',
+  degraded: '是否降级（degraded）：最近一次重载是否以降级方式完成；为是时说明部分数据源不可用，需检查。',
+  refreshed_at: '重载时间（refreshed_at）：最近一次重载完成的时间；由服务端记录。',
 };
 
 export const CREDENTIAL_FIELD_LABELS: LabelDict = {

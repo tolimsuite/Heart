@@ -4,6 +4,7 @@ import type { RequestConfig, RunTimeLayoutConfig } from '@umijs/max';
 import { setFeedbackApi } from './utils/feedback';
 import { AppearanceProvider, useAppearance } from './theme/appearance';
 import { HEART_PRO_LAYOUT_TOKEN } from './theme';
+import GlobalHeaderActions from './components/GlobalHeaderActions';
 
 export const request: RequestConfig = {
   timeout: 60_000,
@@ -14,6 +15,7 @@ export const request: RequestConfig = {
 export const layout: RunTimeLayoutConfig = () => ({
   navTheme: 'light',
   token: HEART_PRO_LAYOUT_TOKEN,
+  actionsRender: () => [<GlobalHeaderActions key="heart-global-header-actions" />],
 });
 
 function FeedbackBridge() {

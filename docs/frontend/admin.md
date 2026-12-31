@@ -1,6 +1,6 @@
 # Heart 管理端（admin/）
 
-Heart 管理端是仓库根目录下的独立 UmiJS 工程，负责网关模型注册表、供应商凭据、审计记录和 RightHand 集成状态管理。它与 Python 后端分离构建、分离部署，不被 `app/` 目录导入。
+Heart 管理端是仓库根目录下的独立 UmiJS 工程，负责网关模型注册表、接入凭证、审计记录和 RightHand 集成状态管理。它与 Python 后端分离构建、分离部署，不被 `app/` 目录导入。
 
 ## 技术栈
 
@@ -20,10 +20,10 @@ admin/
 └─ src/
    ├─ app.tsx                 # 应用入口
    ├─ global.less
-   ├─ components/             # 外观设置等通用组件
+   ├─ components/             # 外观设置、全局 header 动作等通用组件
    ├─ pages/
    │  ├─ GatewayModels/        # 模型注册表管理
-   │  ├─ ProviderCredentials/  # 供应商凭据
+   │  ├─ ProviderCredentials/  # 接入凭证
    │  ├─ AuditRecords/         # 审计记录
    │  ├─ RightHandIntegration/ # RightHand 集成状态
    │  ├─ Login/
@@ -59,17 +59,21 @@ Umi dev server 专业代理到本地 Heart 后端：
 
 ## 后端接口
 
-管理端调用 `app/api/v1/admin.py` 中的模型注册表管理接口，主要包括：
+管理端调用 `app/api/v1/admin.py` 中的管理接口，主要包括：
 
 - `GET /api/v1/admin/model-registry`
 - `GET /api/v1/admin/model-registry/{route_key}`
 - `POST /api/v1/admin/model-registry/validate?mode=create|update`
+- `POST /api/v1/admin/model-registry/reload`
 - `POST /api/v1/admin/model-registry/models`
 - `PUT /api/v1/admin/model-registry/models/{route_key}`
 - `POST /api/v1/admin/model-registry/models/{route_key}/status`
-- `DELETE /api/v1/admin/model-registry/models/{route_key}`
+- `DELETE /api/v1/admin/model-registry/models/{route_key}`（query 带 `expected_revision`）
 - `GET /api/v1/admin/model-registry/audit`
-- `GET /api/v1/admin/integration/righthand`
+- `GET /api/v1/admin/provider-credentials`（可选 `provider` 过滤）
+- `PUT /api/v1/admin/provider-credentials/{env_name}`
+- `DELETE /api/v1/admin/provider-credentials/{env_name}`
+- `GET /api/v1/admin/integration/righthand`（`limit` 取值 1..100）
 
 接口实现和契约测试分别位于 `app/api/v1/admin.py` 与 `tests/integration/`。
 

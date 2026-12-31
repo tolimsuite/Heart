@@ -3,16 +3,20 @@ import { listModelRegistry, type ModelRegistrySummary } from '../../services/mod
 
 let cachedCatalog: ModelRegistrySummary[] | null = null;
 let inflight: Promise<ModelRegistrySummary[]> | null = null;
+let catalogGeneration = 0;
 
-/** Clear the cache after creating/editing/deleting registry entries so selectors stay fresh. */
+// 递增代次并丢弃在途请求：invalidate 之前发出的请求完成时不得再写回缓存，否则刷新会重新缓存过期目录。
 export function invalidateRegistryCatalog(): void {
   cachedCatalog = null;
+  catalogGeneration += 1;
+  inflight = null;
 }
 
-/** Load the real registry catalog (list API, page_size=200; loops only if total exceeds one page). */
+// 同一代次内的并发调用共享同一个在途请求；跨代次不复用，保证 invalidate 之后的调用一定发起新请求。
 export async function fetchRegistryCatalog(): Promise<ModelRegistrySummary[]> {
   if (cachedCatalog) return cachedCatalog;
   if (inflight) return inflight;
+  const requestGeneration = catalogGeneration;
   const request = (async () => {
     const all: ModelRegistrySummary[] = [];
     let page = 1;
@@ -25,7 +29,8 @@ export async function fetchRegistryCatalog(): Promise<ModelRegistrySummary[]> {
       page += 1;
       if (items.length === 0) break;
     } while (all.length < total && page <= 20);
-    cachedCatalog = all;
+    // 仅当代次未变才写回缓存：invalidate 之后才完成的结果属于失效数据，不能污染下一次读取。
+    if (catalogGeneration === requestGeneration) cachedCatalog = all;
     return all;
   })();
   inflight = request;

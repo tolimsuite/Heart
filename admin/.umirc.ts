@@ -15,13 +15,13 @@ export default defineConfig({
     { path: '/', redirect: '/gateway/models' },
     {
       path: '/gateway/models',
-      name: '网关管控',
-      icon: 'ApiOutlined',
+      name: '模型注册表',
+      icon: 'DatabaseOutlined',
       component: './GatewayModels',
     },
     {
       path: '/gateway/credentials',
-      name: '凭证管理',
+      name: '接入凭证',
       icon: 'KeyOutlined',
       component: './ProviderCredentials',
     },
@@ -34,7 +34,7 @@ export default defineConfig({
     {
       path: '/gateway/righthand',
       name: 'RightHand 对接',
-      icon: 'ApiOutlined',
+      icon: 'LinkOutlined',
       component: './RightHandIntegration',
     },
     { path: '/login', layout: false, component: './Login' },
